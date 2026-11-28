@@ -25,7 +25,7 @@ export interface IEngineFrameRenderHost {
 
 /**
  * Executes decoupled Canvas 2D scene rendering pass with camera tracking and sub-pixel interpolation.
- * One instance per engine: the last-entered location id is per-engine frame state.
+ * Holds per-engine frame buffers only; location entry state lives in the shared asset lifecycle.
  */
 export class EngineFrameRenderer {
   private readonly fpsInfoBuffer = {
@@ -34,19 +34,13 @@ export class EngineFrameRenderer {
     showFps: false,
   };
 
-  /** Id of the location last handed to `enterLocation()`; `enterLocation()` runs only when it changes. */
-  private lastEnteredLocationId: string | undefined;
-
   public render(host: IEngineFrameRenderHost, interpolationAlpha: number = 1.0): void {
     const renderer = host.getRenderer();
     if (!renderer) return;
 
-    // Starts layer preload/eviction on a location switch only; the id is remembered so steady frames skip it.
+    // Starts layer preload/eviction only when the lifecycle's current location differs (allocation-free check).
     const locationId = host.currentLocation?.id;
-    if (locationId === undefined) {
-      this.lastEnteredLocationId = undefined;
-    } else if (locationId !== this.lastEnteredLocationId) {
-      this.lastEnteredLocationId = locationId;
+    if (locationId !== undefined && locationId !== defaultLocationAssetLifecycle.currentLocationId) {
       void defaultLocationAssetLifecycle.enterLocation(locationId);
     }
 

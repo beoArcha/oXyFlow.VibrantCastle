@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
+import { describe, it, expect, afterEach, spyOn } from "bun:test";
 import { EngineFrameRenderer, IEngineFrameRenderHost } from "../engineFrameRenderer";
 import { defaultLocationAssetLifecycle } from "../../locations/locationAssetLifecycle";
 import type { LocationDefinition } from "../../locations";
@@ -30,18 +30,24 @@ function makeHost(location: LocationDefinition | undefined): IEngineFrameRenderH
   };
 }
 
-describe("EngineFrameRenderer location entry", () => {
-  let enterSpy: ReturnType<typeof spyOn>;
+/**
+ * Spies on the real shared lifecycle without replacing it, so `currentLocationId` tracks what was entered.
+ * Ids used here are unique per test because the lifecycle is a process-wide singleton.
+ */
+function spyEnterLocation() {
+  return spyOn(defaultLocationAssetLifecycle, "enterLocation");
+}
 
-  beforeEach(() => {
-    enterSpy = spyOn(defaultLocationAssetLifecycle, "enterLocation").mockImplementation(() => Promise.resolve());
-  });
+describe("EngineFrameRenderer location entry", () => {
+  let enterSpy: ReturnType<typeof spyEnterLocation> | undefined;
 
   afterEach(() => {
-    enterSpy.mockRestore();
+    enterSpy?.mockRestore();
+    enterSpy = undefined;
   });
 
   it("enters the location once across several frames of the same location", () => {
+    enterSpy = spyEnterLocation();
     const frameRenderer = new EngineFrameRenderer();
     const host = makeHost(makeLocation("courtyard_frame_test"));
 
@@ -49,11 +55,13 @@ describe("EngineFrameRenderer location entry", () => {
       frameRenderer.render(host);
     }
 
-    expect(enterSpy).toHaveBeenCalledTimes(1);
-    expect(enterSpy).toHaveBeenCalledWith("courtyard_frame_test");
+    expect(enterSpy.mock.calls.length).toBe(1);
+    expect(enterSpy.mock.calls[0]?.[0]).toBe("courtyard_frame_test");
+    expect(defaultLocationAssetLifecycle.currentLocationId).toBe("courtyard_frame_test");
   });
 
   it("enters again when the location id changes", () => {
+    enterSpy = spyEnterLocation();
     const frameRenderer = new EngineFrameRenderer();
     const first = makeHost(makeLocation("loc_a_frame_test"));
     const second = makeHost(makeLocation("loc_b_frame_test"));
@@ -63,23 +71,31 @@ describe("EngineFrameRenderer location entry", () => {
     frameRenderer.render(second);
     frameRenderer.render(second);
 
-    expect(enterSpy).toHaveBeenCalledTimes(2);
-    expect(enterSpy).toHaveBeenLastCalledWith("loc_b_frame_test");
+    expect(enterSpy.mock.calls.length).toBe(2);
+    expect(enterSpy.mock.calls[1]?.[0]).toBe("loc_b_frame_test");
   });
 
-  it("re-enters the same location after the location was cleared", () => {
+  it("re-enters when the lifecycle's current location was changed elsewhere", () => {
+    enterSpy = spyEnterLocation();
     const frameRenderer = new EngineFrameRenderer();
-    const withLocation = makeHost(makeLocation("loc_reset_frame_test"));
-    const withoutLocation = makeHost(undefined);
+    const host = makeHost(makeLocation("loc_elsewhere_home_test"));
 
-    frameRenderer.render(withLocation);
-    frameRenderer.render(withoutLocation);
-    frameRenderer.render(withLocation);
+    frameRenderer.render(host);
+    frameRenderer.render(host);
+    expect(enterSpy.mock.calls.length).toBe(1);
 
-    expect(enterSpy).toHaveBeenCalledTimes(2);
+    // Another consumer of the shared lifecycle moves it to a different location.
+    void defaultLocationAssetLifecycle.enterLocation("loc_elsewhere_other_test");
+    expect(defaultLocationAssetLifecycle.currentLocationId).toBe("loc_elsewhere_other_test");
+
+    frameRenderer.render(host);
+    expect(enterSpy.mock.calls.length).toBe(3);
+    expect(enterSpy.mock.calls[2]?.[0]).toBe("loc_elsewhere_home_test");
+    expect(defaultLocationAssetLifecycle.currentLocationId).toBe("loc_elsewhere_home_test");
   });
 
-  it("keeps the last-entered id per instance so two engines do not share it", () => {
+  it("does not re-enter from a second engine when the lifecycle already holds the location", () => {
+    enterSpy = spyEnterLocation();
     const engineA = new EngineFrameRenderer();
     const engineB = new EngineFrameRenderer();
     const host = makeHost(makeLocation("shared_loc_frame_test"));
@@ -87,6 +103,6 @@ describe("EngineFrameRenderer location entry", () => {
     engineA.render(host);
     engineB.render(host);
 
-    expect(enterSpy).toHaveBeenCalledTimes(2);
+    expect(enterSpy.mock.calls.length).toBe(1);
   });
 });

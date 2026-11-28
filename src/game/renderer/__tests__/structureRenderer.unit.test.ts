@@ -2,6 +2,19 @@ import { describe, it, expect } from "bun:test";
 import { StructureRenderer, defaultStructureRenderer } from "../structureRenderer";
 import { Entity, CollisionType } from "@game/types";
 import { createMockContext2D as createMockContext } from "@test-utils";
+import type { IAtlasSpriteRenderer } from "../atlasSpriteRenderer";
+
+/** Full atlas renderer stub: unspecified members report "no atlas" so each test overrides only what it needs. */
+function createAtlasStub(overrides: Partial<IAtlasSpriteRenderer>): IAtlasSpriteRenderer {
+  return {
+    render: () => false,
+    renderRegion: () => false,
+    getBodyAspect: () => 0,
+    hasAtlas: () => false,
+    hasAnimation: () => false,
+    ...overrides,
+  };
+}
 
 describe("StructureRenderer", () => {
   it("renders goal portal via atlas when atlas is present", () => {
@@ -14,7 +27,7 @@ describe("StructureRenderer", () => {
       },
     };
 
-    const renderer = new StructureRenderer(mockAtlasRenderer as any);
+    const renderer = new StructureRenderer(createAtlasStub(mockAtlasRenderer));
     const ctx = createMockContext();
 
     const portal: Entity = {
@@ -40,7 +53,7 @@ describe("StructureRenderer", () => {
       render: () => false,
     };
 
-    const renderer = new StructureRenderer(mockAtlasRenderer as any);
+    const renderer = new StructureRenderer(createAtlasStub(mockAtlasRenderer));
     const ctx = createMockContext();
 
     const portal: Entity = {
@@ -73,7 +86,7 @@ describe("StructureRenderer", () => {
         return true;
       },
     };
-    const renderer = new StructureRenderer(mockAtlasRenderer as any);
+    const renderer = new StructureRenderer(createAtlasStub(mockAtlasRenderer));
     const portal: Entity = {
       id: "gate_reuse",
       type: CollisionType.Goal,
@@ -92,7 +105,7 @@ describe("StructureRenderer", () => {
   });
 
   it("builds the procedural portal gradient once across repeated frames", () => {
-    const renderer = new StructureRenderer({ hasAtlas: () => false, render: () => false } as any);
+    const renderer = new StructureRenderer(createAtlasStub({}));
     const ctx = createMockContext();
     const portal: Entity = {
       id: "gate_proc_repeat",
