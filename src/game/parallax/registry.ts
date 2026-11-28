@@ -1,5 +1,4 @@
 import { resolveVariantTier } from "@game/engine/atlas/atlasVariantResolver";
-import type { BackgroundLayerTier } from "@game/locations/schema/locationSchema";
 import type { WorldId } from "@game/locations/types";
 import { assetsLogger } from "@game/logger/gameLogger";
 import type { ResolvedParallaxQuality } from "@game/types";

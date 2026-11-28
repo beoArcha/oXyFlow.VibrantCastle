@@ -235,7 +235,7 @@ describe("ParallaxLoadQueue", () => {
 
   it("should compute 200 ms fade-in alpha deterministically against an injected fake clock", async () => {
     // Arrange
-    let fakeNow = 1000;
+    const fakeNow = 1000;
     const decoder: IParallaxTextureDecoder = {
       async loadAndDecode(url) {
         return makeDecodeResult(url);
