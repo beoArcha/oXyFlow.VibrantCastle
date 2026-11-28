@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach } from "bun:test";
 import { gameSave, GameSaveSystem } from "../save";
-import { attemptCastSpell, castMagicSpell } from "../magic";
+import { attemptCastSpell, castMagicSpell, ProjectileIdSource } from "../magic";
 import {
   createDefaultInventory,
   equipItem,
@@ -257,7 +257,7 @@ describe("Domain & Gameplay Result", () => {
 
     it("returns Err with GAMEPLAY_INVALID_ACTION when spellId is unregistered", () => {
       const player = createMockPlayer();
-      const res = attemptCastSpell(player, "non_existent_spell", mockInputs, mockAudio);
+      const res = attemptCastSpell(player, "non_existent_spell", mockInputs, mockAudio, new ProjectileIdSource());
 
       expect(res.ok).toBe(false);
       if (!res.ok) {
@@ -268,7 +268,7 @@ describe("Domain & Gameplay Result", () => {
 
     it("returns Err with GAMEPLAY_COOLDOWN_ACTIVE when player is on magic cooldown", () => {
       const player = createMockPlayer({ magicCooldown: 15 });
-      const res = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio);
+      const res = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio, new ProjectileIdSource());
 
       expect(res.ok).toBe(false);
       if (!res.ok) {
@@ -279,7 +279,7 @@ describe("Domain & Gameplay Result", () => {
 
     it("returns Err with GAMEPLAY_INSUFFICIENT_MANA when mana is too low", () => {
       const player = createMockPlayer({ mana: 5 }); // solar_flare costs 15
-      const res = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio);
+      const res = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio, new ProjectileIdSource());
 
       expect(res.ok).toBe(false);
       if (!res.ok) {
@@ -290,7 +290,7 @@ describe("Domain & Gameplay Result", () => {
 
     it("successfully casts offensive spell and returns Ok with projectiles and resource deductions", () => {
       const player = createMockPlayer({ mana: 50, stamina: 50 });
-      const res = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio);
+      const res = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio, new ProjectileIdSource());
 
       expect(res.ok).toBe(true);
       if (res.ok) {
@@ -304,7 +304,7 @@ describe("Domain & Gameplay Result", () => {
 
     it("successfully casts defensive shield spell and returns Ok without projectiles", () => {
       const player = createMockPlayer({ mana: 50, stamina: 50 });
-      const res = attemptCastSpell(player, "prismatic_shield", mockInputs, mockAudio);
+      const res = attemptCastSpell(player, "prismatic_shield", mockInputs, mockAudio, new ProjectileIdSource());
 
       expect(res.ok).toBe(true);
       if (res.ok) {
@@ -316,7 +316,7 @@ describe("Domain & Gameplay Result", () => {
 
     it("preserves backwards compatibility in castMagicSpell", () => {
       const player = createMockPlayer({ mana: 50 });
-      const projectiles = castMagicSpell(player, "solar_flare", mockInputs, mockAudio);
+      const projectiles = castMagicSpell(player, "solar_flare", mockInputs, mockAudio, new ProjectileIdSource());
       expect(Array.isArray(projectiles)).toBe(true);
       expect(projectiles.length).toBeGreaterThan(0);
     });

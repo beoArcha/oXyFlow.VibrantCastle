@@ -1,5 +1,4 @@
 import { Projectile, Player, InputMap, SoundType, MagicSkill } from "@game/types";
-import { gameAudio } from "@game/engine/audioEngine";
 import spellsData from "@data/skills/spells.json";
 import { Result, ok, err, GameplayError, ErrorCode } from "@lib/errors";
 import { magicLogger } from "@game/logger/gameLogger";
@@ -19,6 +18,23 @@ export const SPELL_REGISTRY: Record<string, MagicSkill> =
 
 export interface IMagicAudio {
   playSFX(type: SoundType): void;
+}
+
+/**
+ * Monotonic projectile id counter. Owned by the engine (one instance per GameEngine) and reset on level
+ * reset, so ids are reproducible per engine and never shared between engines through module state.
+ */
+export class ProjectileIdSource {
+  private sequence = 0;
+
+  public next(): string {
+    this.sequence += 1;
+    return `proj_${this.sequence}`;
+  }
+
+  public reset(): void {
+    this.sequence = 0;
+  }
 }
 
 export interface CastOutcome {
@@ -66,7 +82,8 @@ export function attemptCastSpell(
   player: Player,
   spellId: string,
   inputs: InputMap,
-  audio: IMagicAudio = gameAudio
+  audio: IMagicAudio,
+  ids: ProjectileIdSource
 ): Result<CastOutcome, GameplayError> {
   const skill = SPELL_REGISTRY[spellId];
   if (!skill) {
@@ -164,7 +181,7 @@ export function attemptCastSpell(
     for (let i = 0; i < 8; i++) {
       const angle = (i * Math.PI) / 4;
       projectiles.push({
-        id: `proj_${Date.now()}_${Math.random()}`,
+        id: ids.next(),
         ownerId: player.id,
         x: startX,
         y: startY,
@@ -186,7 +203,7 @@ export function attemptCastSpell(
     [-0.2, 0, 0.2].forEach(spread => {
       const finalAngle = aim.angleRad + spread;
       projectiles.push({
-        id: `proj_${Date.now()}_${Math.random()}`,
+        id: ids.next(),
         ownerId: player.id,
         x: startX,
         y: startY,
@@ -209,7 +226,7 @@ export function attemptCastSpell(
       skill.id === "celestial_comet";
 
     projectiles.push({
-      id: `proj_${Date.now()}_${Math.random()}`,
+      id: ids.next(),
       ownerId: player.id,
       x: startX,
       y: startY,
@@ -249,8 +266,9 @@ export function castMagicSpell(
   player: Player,
   spellId: string,
   inputs: InputMap,
-  audio: IMagicAudio = gameAudio
+  audio: IMagicAudio,
+  ids: ProjectileIdSource
 ): Projectile[] {
-  const result = attemptCastSpell(player, spellId, inputs, audio);
+  const result = attemptCastSpell(player, spellId, inputs, audio, ids);
   return result.ok ? result.value.projectiles : [];
 }

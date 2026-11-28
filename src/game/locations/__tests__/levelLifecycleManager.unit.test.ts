@@ -43,6 +43,7 @@ describe("LevelLifecycleManager", () => {
     reactNotifications = 0;
 
     context = {
+      onLevelReset: () => {},
       getPlayers: () => players,
       setPlayers: (p) => {
         players = p;

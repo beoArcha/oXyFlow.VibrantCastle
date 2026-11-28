@@ -12,7 +12,7 @@ import {
   consumePotion,
   discardItem,
 } from "../inventory";
-import { attemptCastSpell } from "../magic";
+import { attemptCastSpell, ProjectileIdSource } from "../magic";
 import { Player, InputMap, SoundType } from "../../types";
 
 function createMockPlayer(overrides: Partial<Player> = {}): Player {
@@ -193,7 +193,7 @@ describe("Domain Logging", () => {
     it("logs DEBUG on casting offensive spells", () => {
       const player = createMockPlayer({ mana: 100, stamina: 100, magicCooldown: 0 });
 
-      const castRes = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio);
+      const castRes = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio, new ProjectileIdSource());
       expect(castRes.ok).toBe(true);
 
       const log = records.find(
@@ -208,7 +208,7 @@ describe("Domain Logging", () => {
     it("logs DEBUG on casting defensive shield spells", () => {
       const player = createMockPlayer({ mana: 100, stamina: 100, magicCooldown: 0 });
 
-      const castRes = attemptCastSpell(player, "prismatic_shield", mockInputs, mockAudio);
+      const castRes = attemptCastSpell(player, "prismatic_shield", mockInputs, mockAudio, new ProjectileIdSource());
       expect(castRes.ok).toBe(true);
 
       const log = records.find(
@@ -222,7 +222,7 @@ describe("Domain Logging", () => {
     it("logs WARN on insufficient mana", () => {
       const player = createMockPlayer({ mana: 5, stamina: 100, magicCooldown: 0 });
 
-      const castRes = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio);
+      const castRes = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio, new ProjectileIdSource());
       expect(castRes.ok).toBe(false);
 
       const log = records.find(
@@ -236,7 +236,7 @@ describe("Domain Logging", () => {
     it("logs WARN on active cooldown", () => {
       const player = createMockPlayer({ mana: 100, stamina: 100, magicCooldown: 25 });
 
-      const castRes = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio);
+      const castRes = attemptCastSpell(player, "solar_flare", mockInputs, mockAudio, new ProjectileIdSource());
       expect(castRes.ok).toBe(false);
 
       const log = records.find(
@@ -250,7 +250,7 @@ describe("Domain Logging", () => {
     it("logs WARN on unregistered spell", () => {
       const player = createMockPlayer({ mana: 100, stamina: 100, magicCooldown: 0 });
 
-      const castRes = attemptCastSpell(player, "unknown_dark_magic", mockInputs, mockAudio);
+      const castRes = attemptCastSpell(player, "unknown_dark_magic", mockInputs, mockAudio, new ProjectileIdSource());
       expect(castRes.ok).toBe(false);
 
       const log = records.find(

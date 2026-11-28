@@ -38,6 +38,8 @@ export interface ILevelLifecycleContext {
   startEngine(): void;
   isRunning(): boolean;
   notifyReact(): void;
+  /** Called on every level reset (load, reset, portal, two-player toggle) to restart simulation randomness. */
+  onLevelReset(): void;
 }
 
 /**
@@ -120,6 +122,7 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
     if (locationId) {
       this.currentLocationId = locationId;
     }
+    this.context.onLevelReset();
     const targetLocId = this.currentLocationId || "courtyard";
     const resolvedP1Char =
       p1CharacterId ??

@@ -1,4 +1,5 @@
 import { Player } from "../types";
+import { SeededRng } from "./random/seededRng";
 
 export interface CameraState {
   x: number;
@@ -41,6 +42,8 @@ export class CameraManager {
   public shakeOffsetX: number = 0;
   public shakeOffsetY: number = 0;
 
+  constructor(private readonly rng: SeededRng = new SeededRng()) {}
+
   public triggerShake(duration: number, intensity: number) {
     this.shakeTime = duration;
     this.shakeIntensity = intensity;
@@ -79,8 +82,8 @@ export class CameraManager {
 
     // Screen shake update
     if (this.shakeTime > 0) {
-      this.shakeOffsetX = (Math.random() * 2 - 1) * this.shakeIntensity;
-      this.shakeOffsetY = (Math.random() * 2 - 1) * this.shakeIntensity;
+      this.shakeOffsetX = this.rng.range(-1, 1) * this.shakeIntensity;
+      this.shakeOffsetY = this.rng.range(-1, 1) * this.shakeIntensity;
       this.shakeTime--;
     } else {
       this.shakeOffsetX = 0;

@@ -13,6 +13,8 @@ import { EnvironmentCollisionSystem, IEnvironmentCollisionSystem } from "../phys
 import { GameRenderer } from "../renderer/renderer";
 import { ParticleSystem } from "./../engine/particleSystem";
 import { CameraManager } from "../engine/cameraManager";
+import { DEFAULT_SIMULATION_SEED, SeededRng } from "../engine/random/seededRng";
+import { ProjectileIdSource } from "../logic/magic";
 import { DebugCheatsController } from "../debug/debugCheatsController";
 import { IPlayerCommandController } from "../controllers/playerCommandController";
 import { statsManager } from "../logic/stats";
@@ -72,8 +74,12 @@ export class GameEngine implements IEngineSubsystemHost {
 
   // Renderer & scene systems
   private renderer: GameRenderer | null = null;
-  public readonly particleSystem: ParticleSystem = new ParticleSystem();
-  public readonly cameraManager: CameraManager = new CameraManager();
+  // Engine-owned deterministic RNG for particles and camera shake. Declared before its consumers.
+  public readonly rng: SeededRng = new SeededRng();
+  // Engine-owned projectile id counter. Reset with the level so ids restart from proj_1.
+  public readonly projectileIds: ProjectileIdSource = new ProjectileIdSource();
+  public readonly particleSystem: ParticleSystem = new ParticleSystem(this.rng);
+  public readonly cameraManager: CameraManager = new CameraManager(this.rng);
   private readonly frameRenderer: EngineFrameRenderer = new EngineFrameRenderer();
 
   // Primary player archetype preference for new runs & level resets
@@ -268,6 +274,17 @@ export class GameEngine implements IEngineSubsystemHost {
   public resetLevel(locationId?: LocationId, customSpawnPoint?: { x: number; y: number }, preservePlayerStats: boolean = false): void {
     this.c.levelLifecycleManager.resetLevel(locationId, customSpawnPoint, preservePlayerStats);
     this.eventBus.emit("LEVEL_RESET", { locationId: this.currentLocationId });
+  }
+
+  /**
+   * Restarts simulation randomness: reseeds the RNG and restarts projectile ids at proj_1.
+   * Called by the level lifecycle on every level reset, so every load path gets the same state.
+   */
+  public resetSimulationRandomness(): void {
+    this.rng.reseed(DEFAULT_SIMULATION_SEED);
+    this.projectileIds.reset();
+    // Must run after reseed: ambient particles are regenerated from the reseeded RNG.
+    this.particleSystem.reset();
   }
 
   public setTwoPlayerMode(enabled: boolean, preserveStats: boolean = true): void {
