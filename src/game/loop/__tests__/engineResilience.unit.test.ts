@@ -96,13 +96,9 @@ describe("GameEngine Error Resilience & Logging", () => {
   describe("GameEngine Loop Error Trapping", () => {
     it("injects custom logger and loopCircuitBreaker via IGameDependencies", () => {
       const customLogger = manager.getLogger("game:engine:custom");
-      let onTripCalled = false;
       const customBreaker = new LoopCircuitBreaker({
         logger: customLogger,
         maxConsecutiveErrors: 2,
-        onTrip: () => {
-          onTripCalled = true;
-        },
       });
 
       const engine = new GameEngine({
@@ -165,52 +161,55 @@ describe("GameEngine Error Resilience & Logging", () => {
   });
 
   describe("Game Logic Subsystems Logging", () => {
-    it("logs error when save state parsing fails in save.ts", () => {
-      const origWindow = (globalThis as any).window;
-      const origStorage = (globalThis as any).localStorage;
+    function withMockStorage(storedValue: string, run: () => void): void {
+      const hadWindow = Object.prototype.hasOwnProperty.call(globalThis, "window");
+      const origWindow: unknown = Reflect.get(globalThis, "window");
+      const hadStorage = Object.prototype.hasOwnProperty.call(globalThis, "localStorage");
+      const origStorage: unknown = Reflect.get(globalThis, "localStorage");
       const mockStorage = {
-        getItem: () => "invalid-non-json{{{",
+        getItem: () => storedValue,
         setItem: () => { },
         removeItem: () => { },
       };
-      (globalThis as any).window = { localStorage: mockStorage };
-      (globalThis as any).localStorage = mockStorage;
+      Reflect.set(globalThis, "window", { localStorage: mockStorage });
+      Reflect.set(globalThis, "localStorage", mockStorage);
 
       try {
+        run();
+      } finally {
+        if (hadWindow) {
+          Reflect.set(globalThis, "window", origWindow);
+        } else {
+          Reflect.deleteProperty(globalThis, "window");
+        }
+        if (hadStorage) {
+          Reflect.set(globalThis, "localStorage", origStorage);
+        } else {
+          Reflect.deleteProperty(globalThis, "localStorage");
+        }
+      }
+    }
+
+    it("logs error when save state parsing fails in save.ts", () => {
+      withMockStorage("invalid-non-json{{{", () => {
         const result = gameSave.loadFromLocalStorage();
         expect(result).toBeNull();
 
         const errLog = records.find((r) => r.category === "game:save" && r.level === LogLevel.ERROR);
         expect(errLog).toBeDefined();
         expect(errLog?.message).toContain("Failed to parse LocalStorage save");
-      } finally {
-        (globalThis as any).window = origWindow;
-        (globalThis as any).localStorage = origStorage;
-      }
+      });
     });
 
     it("logs warning when stats parsing fails in stats.ts", () => {
-      const origWindow = (globalThis as any).window;
-      const origStorage = (globalThis as any).localStorage;
-      const mockStorage = {
-        getItem: () => "corrupt-json",
-        setItem: () => { },
-        removeItem: () => { },
-      };
-      (globalThis as any).window = { localStorage: mockStorage };
-      (globalThis as any).localStorage = mockStorage;
-
-      try {
+      withMockStorage("corrupt-json", () => {
         const result = statsManager.loadFromLocalStorage();
         expect(result).toBe(false);
 
         const warnLog = records.find((r) => r.category === "game:stats" && r.level === LogLevel.WARN);
         expect(warnLog).toBeDefined();
         expect(warnLog?.message).toContain("Failed to load game statistics from localStorage");
-      } finally {
-        (globalThis as any).window = origWindow;
-        (globalThis as any).localStorage = origStorage;
-      }
+      });
     });
   });
 });

@@ -1,14 +1,12 @@
 import { describe, it, expect, beforeEach } from "bun:test";
 import {
   StatsStorage,
-  sanitizeSessionStats,
 } from "../statsStorage";
 import { StatsManager } from "../StatsManager";
 import {
   createInitialSessionStats,
   IStatsStorageProvider,
   IStatsStorage,
-  GameSessionStats,
 } from "../statsTypes";
 import { createMockStorageProvider, MockStorageProvider } from "@test-utils";
 
@@ -138,20 +136,16 @@ describe("StatsStorage & StatsManager", () => {
 
   describe("StatsManager - Dependency Inversion & Domain Orchestration", () => {
     let mockIStatsStorage: IStatsStorage;
-    let savedInMock: GameSessionStats | null = null;
     let clearedMock = false;
 
     beforeEach(() => {
-      savedInMock = null;
       clearedMock = false;
       mockIStatsStorage = {
         load: () => null,
-        save: (stats) => {
-          savedInMock = stats;
+        save: (_stats) => {
           return true;
         },
-        scheduleSave: (stats) => {
-          savedInMock = stats;
+        scheduleSave: (_stats) => {
         },
         clear: () => {
           clearedMock = true;

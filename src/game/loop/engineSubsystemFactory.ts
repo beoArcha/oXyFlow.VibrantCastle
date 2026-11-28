@@ -1,6 +1,6 @@
 import { IGameDependencies } from "./types";
 import { EngineSettingsController } from "./engineSettingsController";
-import { DebugCheatsController, IDebugCheatsContext } from "../debug/debugCheatsController";
+import { DebugCheatsController } from "../debug/debugCheatsController";
 import { PlayerCommandController, IPlayerCommandController } from "../controllers/playerCommandController";
 import { LevelLifecycleManager, ILevelLifecycleManager } from "../locations/levelLifecycleManager";
 import { EngineSaveController } from "./engineSaveController";
