@@ -36,7 +36,7 @@ export const HUDOverlay: React.FC<HUDOverlayProps> = ({
     restart,
     restartFromCheckpoint,
     advanceLocation,
-    useQuickPotion,
+    consumeQuickPotion,
   } = useGameSession();
 
   const { isTwoPlayer, displaySettings, hudSettings } = useSettings();
@@ -93,9 +93,9 @@ export const HUDOverlay: React.FC<HUDOverlayProps> = ({
 
   const handlePotionClick = useCallback(
     (playerIndex: number, slotIndex: number) => {
-      useQuickPotion(playerIndex, slotIndex);
+      consumeQuickPotion(playerIndex, slotIndex);
     },
-    [useQuickPotion]
+    [consumeQuickPotion]
   );
 
   const handleResume = useCallback(() => {

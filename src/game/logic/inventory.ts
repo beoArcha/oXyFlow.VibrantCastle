@@ -260,7 +260,7 @@ export function consumePotion(player: Player, slotIndex: number): Result<PotionC
 /**
  * Consumes a potion from quick belt slot (backwards-compatible wrapper).
  */
-export function useQuickPotion(player: Player, slotIndex: number): boolean {
+export function consumeQuickPotion(player: Player, slotIndex: number): boolean {
   return consumePotion(player, slotIndex).ok;
 }
 
