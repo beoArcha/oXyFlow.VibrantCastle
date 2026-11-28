@@ -245,4 +245,42 @@ describe("Zone variant parallax textures across enter, leave and quality upgrade
     // Then
     expect(attempts).toHaveLength(2);
   });
+
+  it("evicts zone variant textures held by the external loader when quality drops to off", async () => {
+    // Given
+    const registry = new ParallaxRegistry(makeDiscovery(), "high");
+    const cached = new Set<string>();
+    const evicted: string[] = [];
+    const loader = {
+      async loadTexture(url: string): Promise<unknown> {
+        cached.add(url);
+        return {};
+      },
+      evictTexture(url: string): boolean {
+        evicted.push(url);
+        return cached.delete(url);
+      },
+      getTextureStats: () => ({ textureCount: cached.size, decodedBytes: 0, pendingCount: 0 }),
+    };
+    const courtyard = makeCourtyard();
+    const lifecycle = new LocationAssetLifecycle({
+      registry,
+      loader,
+      parallaxQuality: "high",
+      resolveLocation: (id) => (id === COURTYARD ? courtyard : undefined),
+      scheduleIdle: (task) => task(),
+    });
+    await lifecycle.enterLocation(COURTYARD);
+    await loader.loadTexture(BOSS_HIGH_URL);
+    await loader.loadTexture(BOSS_MID_URL);
+
+    // When
+    await lifecycle.setParallaxQuality("off");
+
+    // Then
+    expect(evicted).toContain(BOSS_HIGH_URL);
+    expect(evicted).toContain(BOSS_MID_URL);
+    expect(cached.has(BOSS_HIGH_URL)).toBe(false);
+    expect(cached.has(BOSS_MID_URL)).toBe(false);
+  });
 });

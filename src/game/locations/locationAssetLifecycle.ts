@@ -629,14 +629,21 @@ export class LocationAssetLifecycle {
   }
 
   private evictAllTrackedFromExternalLoader(): void {
-    if (!this.externalLoader) return;
+    const loader = this.externalLoader;
+    if (!loader) return;
     for (const locationId of this.tracked) {
-      const layers = this.resolveLocation(locationId)?.parallaxBackground?.layers ?? [];
+      const def = this.resolveLocation(locationId);
+      const layers = def?.parallaxBackground?.layers ?? [];
       for (const layer of layers) {
         for (const tier of QUALITY_TIERS) {
           const target = resolveLayerTargetForTier(layer, tier, this.registry, this.customResolveTierUrl);
-          if (target) this.externalLoader.evictTexture(target.url);
+          if (target) loader.evictTexture(target.url);
         }
+      }
+      if (def) {
+        forEachZoneVariantTarget(def, this.registry, (_cacheKey, url) => {
+          loader.evictTexture(url);
+        });
       }
     }
   }
