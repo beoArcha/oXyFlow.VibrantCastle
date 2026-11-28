@@ -410,9 +410,10 @@ The cards are in sections B2 to I below.
 - **How (AI):** move `HUDNarratorBanner` to an unobtrusive upper band below the header, add Jump (`Space`) and Magic (`U`/`O`) to `HUDControlsHint`, update the app brand i18n key to `"Vibrant Castle"`, and verify with headless screenshots.
 
 ### VC-157 · Honor portal `activation: "interact"` and implement `checkpoint_mid` respawn
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** partial (2026-11-28, #177): portal interact part done, `checkpoint_mid` respawn open
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28): part 1 (interact portals, #177) and part 2 (`checkpoint_mid` respawn, VC-238)
 - **Goal:** portals require explicit interact input (preventing accidental back-portal exits) and players respawn at `checkpoint_mid` instead of restarting the whole map on a single pit fall.
-- **Progress (2026-11-28):** `activation: "interact"` portals fire only on overlap plus an Up press edge (Up pressed this tick, not held from before), with a HUD prompt badge. Interact portals ignore the post-load cooldown (the edge prevents a bounce); touch portals keep it. Not done: `handlePitFall` has only the lethal branch (VC-212 dying), and the defeat restart shares `restart()` with the explicit "Restart location" button, so there is no non-lethal hook yet. Also no location data contains a `checkpoint_mid` entry yet.
+- **Rule:** a hero who passes a location's `checkpoint_mid` while alive activates it. The defeat restart respawns there with full vitals and kept progression, or at the map start if none was passed. The settings "Restart location" always restarts at the map start and clears the checkpoint, as does any location change.
+- **Progress (2026-11-28):** `activation: "interact"` portals fire only on overlap plus an Up press edge (Up pressed this tick, not held from before), with a HUD prompt badge. Interact portals ignore the post-load cooldown (the edge prevents a bounce); touch portals keep it. Part 2 (VC-238): `checkpoint_mid` runtime (`LevelLifecycleManager.updateCheckpointProgress`, `restartFromCheckpoint`), a defeat-only `onRestartFromCheckpoint` UI path, data on `courtyard` and `thorn_chasm`, and integration tests in `checkpointRespawn.integration.test.ts`. The other six maps still lack `checkpoint_mid` data.
 - **How (AI):** require `up` / interact input when `portal.activation === "interact"` (with a clear on-screen prompt badge), add runtime activation + respawn for `checkpoint_mid` entries (`VC-020`), and add integration tests.
 
 ### VC-158 · Harmonize `aether_sanctuary` / `sanctuary_crystal` autumn palette and upgrade boss placeholders
@@ -938,8 +939,10 @@ The cards below fix the real issues and record the accepted false positives in o
   3. Wire `eslint` into `lint` and check that CI runs it.
 
 ### VC-238 · Respawn at `checkpoint_mid` after a defeat (VC-157 part 2)
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** in progress (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Owner (2026-11-28):** the restart after death uses the checkpoint; the settings "Restart location" still restarts from the map start.
+- **Rule:** a hero who passes a location's `checkpoint_mid` while alive activates it. The defeat restart respawns there with full vitals and kept progression, or at the map start if none was passed. The settings "Restart location" always restarts at the map start and clears the checkpoint, as does any location change.
+- **Follow-up:** `checkpoint_mid` still missing on 6 maps (the contract requires it on every map); not saved in the save game.
 - **Goal:** a defeat in a location that has a `checkpoint_mid` entry respawns the hero at that checkpoint.
 - **Description:** VC-157 part 1 made `activation: "interact"` portals work. The `checkpoint_mid` respawn is still open: `handlePitFall` has only the lethal branch, and the defeat restart shares `restart()` with the "Restart location" button. No location data has a `checkpoint_mid` entry yet.
 - **How (AI):**
