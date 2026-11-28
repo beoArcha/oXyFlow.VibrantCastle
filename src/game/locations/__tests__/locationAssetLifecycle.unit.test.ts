@@ -261,6 +261,31 @@ describe("LocationAssetLifecycle simplified quality", () => {
     expect(loader.loadCalls).toEqual(layerUrls);
   });
 
+  it("honours an explicit tier override for simplified lookups and keeps the low tier by default", async () => {
+    // Arrange: the custom tier resolver encodes the tier into the URL, so a tier mismatch is visible.
+    const loader = new FakeLoader();
+    const idleTasks: Array<() => void> = [];
+    const lifecycle = new LocationAssetLifecycle({
+      loader,
+      parallaxQuality: "simplified",
+      resolveLocation: () => simplifiedLocation,
+      resolveTierUrl: (layer, tier) => `${layer.id}@${tier}.png`,
+      scheduleIdle: (task) => idleTasks.push(task),
+    });
+
+    // Act
+    const defaultUrls = lifecycle.getLayerUrls(asId("simple"));
+    const highUrls = lifecycle.getLayerUrls(asId("simple"), "high");
+    await lifecycle.enterLocation(asId("simple"));
+    while (idleTasks.length) idleTasks.shift()!();
+    await new Promise((r) => setTimeout(r, 0));
+
+    // Assert: no override stays on low and matches what is loaded; an explicit override is honoured.
+    expect(defaultUrls).toEqual(["far_main@low.png"]);
+    expect(loader.loadCalls).toEqual(defaultUrls);
+    expect(highUrls).toEqual(["far_main@high.png"]);
+  });
+
   it("widens back to every tier's layers when quality leaves simplified", () => {
     // Arrange
     const lifecycle = new LocationAssetLifecycle({

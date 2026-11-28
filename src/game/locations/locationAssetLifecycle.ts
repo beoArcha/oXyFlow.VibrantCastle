@@ -183,17 +183,19 @@ function buildSurfaceSpec(
 }
 
 /**
- * The single layer a `simplified` location draws: its first far layer, resolved at the low tier.
+ * The single layer a `simplified` location draws: its first far layer, resolved at `tier`
+ * (the low tier unless a caller passes an explicit override).
  * Shared by load-task building and layer URL lookup so the two cannot drift apart.
  */
 function resolveSimplifiedLayerTarget(
   def: LocationDefinition,
   registry: IParallaxRegistry,
-  resolveTierUrl?: (layer: ParallaxLayerSchema, tier: ParallaxQualityTier) => string | undefined
+  resolveTierUrl: ((layer: ParallaxLayerSchema, tier: ParallaxQualityTier) => string | undefined) | undefined,
+  tier: ParallaxQualityTier = "low"
 ): { layer: ParallaxLayerSchema; target: ResolvedLayerTarget } | undefined {
-  const layer = def.parallaxBackground?.layers?.find((candidate) => resolveBackgroundTier(candidate) === "far");
+  const layer = def.parallaxBackground?.layers.find((candidate) => resolveBackgroundTier(candidate) === "far");
   if (!layer) return undefined;
-  const target = resolveLayerTargetForTier(layer, "low", registry, resolveTierUrl);
+  const target = resolveLayerTargetForTier(layer, tier, registry, resolveTierUrl);
   return target ? { layer, target } : undefined;
 }
 
@@ -458,7 +460,7 @@ export class LocationAssetLifecycle {
     const urls: string[] = [];
     if (!def || !layers) return urls;
     if (this.parallaxQuality === "simplified") {
-      const simplified = resolveSimplifiedLayerTarget(def, this.registry, this.customResolveTierUrl);
+      const simplified = resolveSimplifiedLayerTarget(def, this.registry, this.customResolveTierUrl, tierOverride);
       return simplified ? [simplified.target.url] : urls;
     }
     const targetTier: ParallaxQualityTier = tierOverride ?? this.parallaxQuality;
