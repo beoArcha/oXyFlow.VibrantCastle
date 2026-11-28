@@ -104,6 +104,7 @@ Cards: [phase-5-0.4.x.md](./phase-5-0.4.x.md).
 | [Gameplay feel & playtest polish](./phase-5-0.4.x.md#j-gameplay-feel-combat-narration--hud-from-vc-084-playtest) | VC-150 … VC-159, VC-190 … VC-194 | |
 | [Parallax perf follow-ups](./phase-5-0.4.x.md#l-parallax-perf-follow-ups-from-vc-108-round-3) | VC-195, VC-196, VC-197 | |
 | [Owner requests 2026-11-28](./phase-5-0.4.x.md#n-owner-requests-2026-11-28) | VC-212 … VC-222 | |
+| [Static analysis fixes](./phase-5-0.4.x.md#p-static-analysis-critical-findings-2026-11-28) | VC-229 … VC-233 | |
 | Gameplay gaps (card to be written) | pad layout with bumpers as selectors in gameplay | |
 | [Quality gate](./phase-5-0.4.x.md#z-phase-gate) | VC-199 | |
 
