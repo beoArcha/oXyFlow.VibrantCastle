@@ -131,7 +131,3 @@ export interface HUDViewportCanvasProps {
   readonly children?: React.ReactNode;
 }
 
-export interface HUDControlsHintProps {
-  readonly isAudioInitialized: boolean;
-  readonly onInitializeAudio: () => void;
-}

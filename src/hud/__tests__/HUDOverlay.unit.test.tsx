@@ -58,6 +58,23 @@ describe("HUDOverlay Orchestrator Component", () => {
     await unmount();
   });
 
+  it("does not render a floating audio prompt while audio is uninitialized (header #top-audio-btn is the single prompt, VC-194)", async () => {
+    const { container, unmount } = await renderIntoDom(
+      <TestProviders>
+        <HUDOverlay
+          onOpenInventory={() => {}}
+          onOpenSkillTree={() => {}}
+          onOpenHelp={() => {}}
+          onOpenMenu={() => {}}
+        />
+      </TestProviders>
+    );
+
+    expect(container.textContent).not.toContain("Włącz Dźwięk");
+
+    await unmount();
+  });
+
   describe("HUD toggles (showControlsHint / showRpgButtons)", () => {
     const SETTINGS_KEY = "vibrant_castle_full_settings";
 

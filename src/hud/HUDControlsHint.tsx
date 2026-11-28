@@ -1,18 +1,17 @@
 import React from "react";
-import { Swords, Wind, VolumeX } from "lucide-react";
-import { Badge, Button, IconText } from "@ui";
+import { Swords, Wind } from "lucide-react";
+import { Badge, IconText } from "@ui";
 import { useI18n } from "@context/I18nContext";
 import { useKeyboard, formatKeyLabel } from "@game-menu/controls";
 import { PlayerId } from "@game/types";
 import { HUDPanel } from "./components/common/HUDPanel";
-import type { HUDControlsHintProps } from "./types";
 
-export type { HUDControlsHintProps };
-
-export const HUDControlsHint: React.FC<HUDControlsHintProps> = React.memo(({
-  isAudioInitialized,
-  onInitializeAudio,
-}) => {
+/**
+ * Single-player badge and attack/dash key reminders on the right HUD edge.
+ * The audio-enable prompt lives only in the header (#top-audio-btn), so it is
+ * not repeated here (VC-194).
+ */
+export const HUDControlsHint: React.FC = React.memo(() => {
   const { t } = useI18n();
   const { bindings } = useKeyboard(PlayerId.Player1);
 
@@ -34,17 +33,6 @@ export const HUDControlsHint: React.FC<HUDControlsHintProps> = React.memo(({
         <Badge variant="amber" icon={<Swords size={12} />}>
           {t("singlePlayerMode")}
         </Badge>
-        {!isAudioInitialized && (
-          <Button
-            size="sm"
-            variant="accent"
-            onClick={onInitializeAudio}
-            leftIcon={<VolumeX size={13} />}
-            className="h-6 px-2 py-0.5 rounded-lg animate-pulse"
-          >
-            {t("enableAudio")}
-          </Button>
-        )}
       </HUDPanel>
 
       <HUDPanel
