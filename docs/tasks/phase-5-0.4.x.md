@@ -974,7 +974,7 @@ The cards below fix the real issues and record the accepted false positives in o
   4. One PR per stage. Turn the flag on for the whole project in the last stage.
 
 ### VC-241 · Record the remaining Codacy findings in the VC-232 accepted list
-- **Phase:** 5 · **Type:** chore · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** chore · **Class:** small · **Status:** partial (2026-11-28): open: unnamed high findings on #167/#180 need the Codacy UI to identify
 - **Outcome (2026-11-28):** the first three groups are recorded in [`static-analysis-accepted.md`](../design/static-analysis-accepted.md) (section 2). The "high" findings on #167 and #180 are still open there: the review did not name the rule, and the Codacy lookup was not done in this change.
 - **Goal:** the findings below are triaged, each with a one-line reason, in the accepted list that VC-232 creates (`docs/design/static-analysis-accepted.md`), so they stop showing as open.
 - **Description:** left over from the Codacy review of PRs #160, #164, #167, #179 and #180:
