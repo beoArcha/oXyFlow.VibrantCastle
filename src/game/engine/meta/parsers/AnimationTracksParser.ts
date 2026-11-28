@@ -10,14 +10,18 @@ export class AnimationTracksParser implements ISectionParser<IAnimationTracks> {
 
   public canParse(raw: unknown): boolean {
     if (typeof raw !== "object" || raw === null) return false;
-    const doc = raw as Record<string, any>;
+    const doc = raw as Record<string, unknown>;
     return !!doc.animations || !!doc.layout;
   }
 
   public parse(raw: unknown): IAnimationTracks {
-    const doc = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, any>;
-    const rawAnimations = doc.animations || {};
-    const rawLayout = doc.layout || {};
+    const doc = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+    const rawAnimations = typeof doc.animations === "object" && doc.animations !== null
+      ? doc.animations as Record<string, Record<string, unknown>>
+      : {};
+    const rawLayout = typeof doc.layout === "object" && doc.layout !== null
+      ? doc.layout as Record<string, Record<string, unknown>>
+      : {};
 
     const trackKeys = new Set<string>([
       ...Object.keys(rawAnimations),
