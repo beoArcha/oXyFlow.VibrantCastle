@@ -33,7 +33,7 @@ describe("Modal Component & Compound Dialogue Architecture", () => {
     });
 
     it("renders modal dialog, title, subtitle, icon, and body when isOpen is true", async () => {
-      const { container } = await renderIntoDom(
+      await renderIntoDom(
         <Modal
           isOpen={true}
           onClose={() => {}}

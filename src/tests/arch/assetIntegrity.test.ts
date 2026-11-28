@@ -8,7 +8,6 @@ import { IUniversalMetaDocument } from "@game/engine/meta/types";
 import { stripComments } from "./helpers/archScanner";
 
 describe("Asset Integrity & Schema Contracts", () => {
-  const rootDir = process.cwd();
   const assetsDir = repoPath("src", "assets");
   const manifestPath = path.join(assetsDir, "atlas_manifest.json");
 
