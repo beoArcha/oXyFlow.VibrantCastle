@@ -21,12 +21,21 @@ export interface IMagicAudio {
   playSFX(type: SoundType): void;
 }
 
-// Monotonic projectile id source. Replaces the old timestamp-plus-random ids so ids are reproducible.
-let projectileSequence = 0;
+/**
+ * Monotonic projectile id counter. Owned by the engine (one instance per GameEngine) and reset on level
+ * reset, so ids are reproducible per engine and never shared between engines through module state.
+ */
+export class ProjectileIdSource {
+  private sequence = 0;
 
-function nextProjectileId(): string {
-  projectileSequence += 1;
-  return `proj_${projectileSequence}`;
+  public next(): string {
+    this.sequence += 1;
+    return `proj_${this.sequence}`;
+  }
+
+  public reset(): void {
+    this.sequence = 0;
+  }
 }
 
 export interface CastOutcome {
@@ -74,7 +83,8 @@ export function attemptCastSpell(
   player: Player,
   spellId: string,
   inputs: InputMap,
-  audio: IMagicAudio = gameAudio
+  audio: IMagicAudio = gameAudio,
+  ids: ProjectileIdSource = new ProjectileIdSource()
 ): Result<CastOutcome, GameplayError> {
   const skill = SPELL_REGISTRY[spellId];
   if (!skill) {
@@ -172,7 +182,7 @@ export function attemptCastSpell(
     for (let i = 0; i < 8; i++) {
       const angle = (i * Math.PI) / 4;
       projectiles.push({
-        id: nextProjectileId(),
+        id: ids.next(),
         ownerId: player.id,
         x: startX,
         y: startY,
@@ -194,7 +204,7 @@ export function attemptCastSpell(
     [-0.2, 0, 0.2].forEach(spread => {
       const finalAngle = aim.angleRad + spread;
       projectiles.push({
-        id: nextProjectileId(),
+        id: ids.next(),
         ownerId: player.id,
         x: startX,
         y: startY,
@@ -217,7 +227,7 @@ export function attemptCastSpell(
       skill.id === "celestial_comet";
 
     projectiles.push({
-      id: nextProjectileId(),
+      id: ids.next(),
       ownerId: player.id,
       x: startX,
       y: startY,
@@ -257,8 +267,9 @@ export function castMagicSpell(
   player: Player,
   spellId: string,
   inputs: InputMap,
-  audio: IMagicAudio = gameAudio
+  audio: IMagicAudio = gameAudio,
+  ids: ProjectileIdSource = new ProjectileIdSource()
 ): Projectile[] {
-  const result = attemptCastSpell(player, spellId, inputs, audio);
+  const result = attemptCastSpell(player, spellId, inputs, audio, ids);
   return result.ok ? result.value.projectiles : [];
 }

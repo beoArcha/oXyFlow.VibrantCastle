@@ -2,6 +2,8 @@ import { describe, it, expect } from "bun:test";
 import { SeededRng } from "../random/seededRng";
 import { ParticleSystem } from "../particleSystem";
 import { CameraManager } from "../cameraManager";
+import { ProjectileIdSource } from "../../logic/magic";
+import { GameEngine } from "../../loop/engine";
 
 function drawSequence(rng: SeededRng, count: number): number[] {
   const values: number[] = [];
@@ -97,5 +99,38 @@ describe("CameraManager shake determinism", () => {
       expect(Math.abs(cam.shakeOffsetX)).toBeLessThanOrEqual(4);
       expect(Math.abs(cam.shakeOffsetY)).toBeLessThanOrEqual(4);
     }
+  });
+});
+
+describe("ProjectileIdSource", () => {
+  it("counts up from proj_1 and restarts after reset", () => {
+    const ids = new ProjectileIdSource();
+    expect(ids.next()).toBe("proj_1");
+    expect(ids.next()).toBe("proj_2");
+    ids.reset();
+    expect(ids.next()).toBe("proj_1");
+  });
+
+  it("keeps separate sequences per instance", () => {
+    const a = new ProjectileIdSource();
+    const b = new ProjectileIdSource();
+    a.next();
+    a.next();
+    expect(b.next()).toBe("proj_1");
+  });
+});
+
+describe("GameEngine projectile ids", () => {
+  it("a new engine starts ids at proj_1", () => {
+    const engine = new GameEngine();
+    expect(engine.projectileIds.next()).toBe("proj_1");
+  });
+
+  it("resetLevel restarts ids at proj_1", () => {
+    const engine = new GameEngine();
+    engine.projectileIds.next();
+    engine.projectileIds.next();
+    engine.resetLevel("courtyard");
+    expect(engine.projectileIds.next()).toBe("proj_1");
   });
 });

@@ -9,6 +9,7 @@ import { EngineSimulationStep } from "./engineSimulationStep";
 import { EngineLoopRunner } from "./engineLoopRunner";
 import { createDebugCheatsContext, createLevelLifecycleContext, IEngineContextHost } from "./engineContextFactory";
 import { PlayerId, Projectile, ResolvedParallaxQuality } from "@game/types";
+import { ProjectileIdSource } from "../logic/magic";
 import { LocationId, LocationDefinition } from "../locations";
 import { GameAudioEngine } from "@game/engine/audioEngine";
 import { GameInputEngine } from "./input";
@@ -34,6 +35,7 @@ export interface IEngineSubsystemHost extends IEngineContextHost {
   playerController: IPlayerController;
   environmentCollisionSystem: IEnvironmentCollisionSystem;
   projectiles: Projectile[];
+  projectileIds: ProjectileIdSource;
   currentLocationId: LocationId;
   currentLocation: LocationDefinition;
   portalCooldownTimer: number;
@@ -120,6 +122,7 @@ export function createEngineControllers(
     getPlayerController: () => host.playerController,
     getAudio: () => host.audio,
     particleSystem: host.particleSystem,
+    projectileIds: host.projectileIds,
     getLevelDimensions: () => ({ width: host.levelWidth, height: host.levelHeight }),
     getSpawnPoint: () => host.spawnPoint,
     triggerNarration: (key) => host.triggerNarration(key),

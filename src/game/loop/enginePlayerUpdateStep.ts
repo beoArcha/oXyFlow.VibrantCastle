@@ -5,7 +5,7 @@ import { IPlayerController } from "../engine/playerController";
 import { IPlayerCommandController } from "../controllers/playerCommandController";
 import { GameAudioEngine } from "@game/engine/audioEngine";
 import { ParticleSystem } from "../engine/particleSystem";
-import { attemptCastSpell } from "../logic/magic";
+import { attemptCastSpell, ProjectileIdSource } from "../logic/magic";
 import { getCharacterProfile } from "../characters";
 import { statsManager } from "../logic/stats";
 import { debugManager } from "../debug/debugManager";
@@ -17,6 +17,7 @@ export interface IEnginePlayerUpdateContext {
   getPlayerController(): IPlayerController;
   getAudio(): GameAudioEngine;
   particleSystem: ParticleSystem;
+  projectileIds: ProjectileIdSource;
   getLevelDimensions(): { width: number; height: number };
   getSpawnPoint(): { x: number; y: number };
   triggerNarration(key: string): void;
@@ -165,7 +166,7 @@ export class EnginePlayerUpdateStep {
     particleColor: string
   ): void {
     if (!spellId) return;
-    const castRes = attemptCastSpell(player, spellId, inputs, this.context.getAudio());
+    const castRes = attemptCastSpell(player, spellId, inputs, this.context.getAudio(), this.context.projectileIds);
     if (!castRes.ok) return;
 
     player.isCasting = true;
