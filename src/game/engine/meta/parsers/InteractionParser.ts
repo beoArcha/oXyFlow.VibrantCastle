@@ -32,7 +32,7 @@ export class InteractionParser implements ISectionParser<IInteractionConfig | un
 
     let effects: IInteractionEffects | undefined;
     if (typeof rawInteraction.effects === "object" && rawInteraction.effects !== null) {
-      effects = rawInteraction.effects as IInteractionEffects;
+      effects = { ...(rawInteraction.effects as IInteractionEffects) };
     }
 
     return {

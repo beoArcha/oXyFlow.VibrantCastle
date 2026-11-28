@@ -20,8 +20,8 @@ export class MetaInfoParser implements ISectionParser<IMetaInfo> {
 
     const doc = raw as Record<string, unknown>;
     const idValue = doc.id || doc.characterId || doc.entityId;
-    const id = typeof idValue === "string" ? idValue : "unnamed_entity";
-    const entityType: EntityType = typeof doc.entityType === "string" ? doc.entityType : "humanoid";
+    const id = idValue ? String(idValue) : "unnamed_entity";
+    const entityType: EntityType = typeof doc.entityType === "string" && doc.entityType !== "" ? doc.entityType : "humanoid";
     const version = String(doc.version || "1.0");
     const description = String(doc.description || "");
 
