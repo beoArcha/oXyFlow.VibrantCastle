@@ -1,0 +1,177 @@
+import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { GameEngine } from "../engine";
+import { GameInputEngine } from "../input";
+import { PlayerId } from "@game/types";
+
+const SETTLE_STEPS = 240;
+const MEASURED_STEPS = 120;
+
+/** Runs fixed steps until the hero has landed and the arrival narration has finished typing. */
+function settle(engine: GameEngine): void {
+  for (let i = 0; i < SETTLE_STEPS; i++) {
+    engine.fixedUpdate(1);
+  }
+}
+
+describe("GameEngine.getUiSnapshot", () => {
+  let engine: GameEngine;
+
+  beforeEach(() => {
+    engine = new GameEngine();
+  });
+
+  afterEach(() => {
+    engine.stop();
+  });
+
+  it("should return the same reference when no change was notified", () => {
+    // Arrange
+    const first = engine.getUiSnapshot();
+
+    // Act
+    const second = engine.getUiSnapshot();
+
+    // Assert
+    expect(second).toBe(first);
+  });
+
+  it("should return a new snapshot with the new value when a mutation is notified", () => {
+    // Arrange
+    const before = engine.getUiSnapshot();
+    engine.players[0].mana = 12;
+
+    // Act
+    engine.notifyReact();
+    const after = engine.getUiSnapshot();
+
+    // Assert
+    expect(after).not.toBe(before);
+    expect(after.revision).toBe(before.revision + 1);
+    expect(after.players[0].mana).toBe(12);
+  });
+
+  it("should keep the old snapshot unchanged when the engine mutates without a notification", () => {
+    // Arrange
+    const snapshot = engine.getUiSnapshot();
+    const manaBefore = snapshot.players[0].mana;
+
+    // Act
+    engine.players[0].mana = manaBefore - 30;
+
+    // Assert
+    expect(engine.getUiSnapshot()).toBe(snapshot);
+    expect(snapshot.players[0].mana).toBe(manaBefore);
+  });
+
+  it("should deep-freeze the snapshot, its players and their inventory", () => {
+    // Arrange
+    const snapshot = engine.getUiSnapshot();
+
+    // Act
+    const player = snapshot.players[0];
+
+    // Assert
+    expect(Object.isFrozen(snapshot)).toBe(true);
+    expect(Object.isFrozen(snapshot.players)).toBe(true);
+    expect(Object.isFrozen(player)).toBe(true);
+    expect(Object.isFrozen(player.inventory.backpack)).toBe(true);
+    expect(Object.isFrozen(player.inventory.equipment)).toBe(true);
+    expect(Object.isFrozen(player.unlockedSkills)).toBe(true);
+  });
+
+  it("should copy players instead of freezing the engine's own objects", () => {
+    // Arrange
+    const snapshot = engine.getUiSnapshot();
+
+    // Act
+    const livePlayer = engine.players[0];
+
+    // Assert
+    expect(snapshot.players[0]).not.toBe(livePlayer);
+    expect(Object.isFrozen(livePlayer)).toBe(false);
+    expect(Object.isFrozen(livePlayer.inventory.backpack)).toBe(false);
+  });
+
+  it("should build at most one snapshot per notification when fixed steps run", () => {
+    // Arrange
+    settle(engine);
+    let notifications = 0;
+    const unsubscribe = engine.registerStateListener(() => {
+      notifications++;
+    });
+    const seen = new Set([engine.getUiSnapshot()]);
+
+    // Act
+    for (let i = 0; i < MEASURED_STEPS; i++) {
+      engine.fixedUpdate(1);
+      seen.add(engine.getUiSnapshot());
+    }
+    unsubscribe();
+
+    // Assert
+    expect(seen.size).toBeLessThanOrEqual(notifications + 1);
+    expect(seen.size).toBeLessThan(MEASURED_STEPS / 4);
+  });
+
+  it("should keep the snapshot reference stable when settled fixed steps change nothing the UI reads", () => {
+    // Arrange
+    settle(engine);
+    const snapshot = engine.getUiSnapshot();
+
+    // Act
+    for (let i = 0; i < MEASURED_STEPS; i++) {
+      engine.fixedUpdate(1);
+    }
+
+    // Assert
+    expect(engine.getUiSnapshot()).toBe(snapshot);
+  });
+});
+
+describe("GameInputEngine.getBindingsSnapshot", () => {
+  let inputs: GameInputEngine;
+
+  beforeEach(() => {
+    inputs = new GameInputEngine();
+  });
+
+  it("should return the same reference when no binding changed", () => {
+    // Arrange
+    const first = inputs.getBindingsSnapshot();
+
+    // Act
+    const second = inputs.getBindingsSnapshot();
+
+    // Assert
+    expect(second).toBe(first);
+  });
+
+  it("should return a new frozen snapshot with the new keys when a key is rebound", () => {
+    // Arrange
+    const before = inputs.getBindingsSnapshot();
+
+    // Act
+    inputs.setKeyboardBinding(PlayerId.Player1, "jump", ["KeyZ"]);
+    const after = inputs.getBindingsSnapshot();
+
+    // Assert
+    expect(after).not.toBe(before);
+    expect(after.keyboard[PlayerId.Player1].jump).toEqual(["KeyZ"]);
+    expect(before.keyboard[PlayerId.Player1].jump).not.toEqual(["KeyZ"]);
+    expect(Object.isFrozen(after.keyboard[PlayerId.Player1].jump)).toBe(true);
+  });
+
+  it("should return a new snapshot with the new button when a pad button is rebound", () => {
+    // Arrange
+    const before = inputs.getBindingsSnapshot();
+
+    // Act
+    inputs.setGamepadBinding(PlayerId.Player2, "jump", 3);
+    const after = inputs.getBindingsSnapshot();
+
+    // Assert
+    expect(after).not.toBe(before);
+    expect(after.gamepad[PlayerId.Player2].jump).toBe(3);
+    expect(Object.isFrozen(after.gamepad[PlayerId.Player2])).toBe(true);
+  });
+});
