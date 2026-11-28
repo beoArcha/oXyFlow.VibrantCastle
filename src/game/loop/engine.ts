@@ -130,9 +130,15 @@ export class GameEngine implements IEngineSubsystemHost {
   public get environmentCollisions(): IEnvironmentCollisionSystem { return this.environmentCollisionSystem; }
 
   public get currentLocationId(): LocationId { return this.c.levelLifecycleManager.currentLocationId; }
-  public set currentLocationId(val: LocationId) { this.c.levelLifecycleManager.currentLocationId = val; }
+  public set currentLocationId(val: LocationId) {
+    this.c.levelLifecycleManager.currentLocationId = val;
+    this.notifyReact();
+  }
   public get currentLocation(): LocationDefinition { return this.c.levelLifecycleManager.currentLocation; }
-  public set currentLocation(val: LocationDefinition) { this.c.levelLifecycleManager.currentLocation = val; }
+  public set currentLocation(val: LocationDefinition) {
+    this.c.levelLifecycleManager.currentLocation = val;
+    this.notifyReact();
+  }
   public get levelWidth(): number { return this.c.levelLifecycleManager.levelWidth; }
   public set levelWidth(val: number) { this.c.levelLifecycleManager.levelWidth = val; }
   public get levelHeight(): number { return this.c.levelLifecycleManager.levelHeight; }
@@ -140,9 +146,15 @@ export class GameEngine implements IEngineSubsystemHost {
   public get spawnPoint(): { x: number; y: number } { return this.c.levelLifecycleManager.spawnPoint; }
   public set spawnPoint(val: { x: number; y: number }) { this.c.levelLifecycleManager.spawnPoint = val; }
   public get isVictory(): boolean { return this.c.levelLifecycleManager.isVictory; }
-  public set isVictory(val: boolean) { this.c.levelLifecycleManager.isVictory = val; }
+  public set isVictory(val: boolean) {
+    this.c.levelLifecycleManager.isVictory = val;
+    this.notifyReact();
+  }
   public get isDefeat(): boolean { return this.c.levelLifecycleManager.isDefeat; }
-  public set isDefeat(val: boolean) { this.c.levelLifecycleManager.isDefeat = val; }
+  public set isDefeat(val: boolean) {
+    this.c.levelLifecycleManager.isDefeat = val;
+    this.notifyReact();
+  }
   public get isLevelTransitionPending(): boolean { return this.c.levelLifecycleManager.isLevelTransitionPending; }
   public set isLevelTransitionPending(val: boolean) { this.c.levelLifecycleManager.isLevelTransitionPending = val; }
   public get portalCooldownTimer(): number { return this.c.levelLifecycleManager.portalCooldownTimer; }
@@ -326,6 +338,7 @@ export class GameEngine implements IEngineSubsystemHost {
 
   public resetNarration(): void {
     this.narrationSystem.reset();
+    this.notifyReact();
   }
 
   public triggerNarration(key: string): void {

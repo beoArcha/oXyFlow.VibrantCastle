@@ -53,6 +53,8 @@ export class EnginePlayerUpdateStep {
 
       if (advancePlayerDying(player, effectiveDt)) {
         this.context.setDefeat(true);
+        // Defeat must reach the UI even when the narration key is missing and triggers nothing.
+        this.context.notifyReact();
         this.context.triggerNarration("defeat");
       }
       advancePlayerInvulnerability(player, effectiveDt);

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { GameEngine } from "../engine";
 import { GameInputEngine } from "../input";
 import { PlayerId } from "@game/types";
+import { getLocation } from "@game/locations";
 
 const SETTLE_STEPS = 240;
 const MEASURED_STEPS = 120;
@@ -131,6 +132,96 @@ describe("GameEngine.getUiSnapshot", () => {
 
     // Assert
     expect(engine.getUiSnapshot()).toBe(snapshot);
+  });
+});
+
+describe("GameEngine UI invalidation of direct state writes", () => {
+  let engine: GameEngine;
+  let notifications: number;
+
+  beforeEach(() => {
+    engine = new GameEngine();
+    notifications = 0;
+    engine.registerStateListener(() => {
+      notifications++;
+    });
+  });
+
+  afterEach(() => {
+    engine.stop();
+  });
+
+  it("should publish isDefeat when the setter is used", () => {
+    // Arrange
+    const before = engine.getUiSnapshot();
+
+    // Act
+    engine.isDefeat = true;
+
+    // Assert
+    expect(notifications).toBe(1);
+    expect(engine.getUiSnapshot()).not.toBe(before);
+    expect(engine.getUiSnapshot().isDefeat).toBe(true);
+  });
+
+  it("should publish isVictory when the setter is used", () => {
+    // Arrange
+    const before = engine.getUiSnapshot();
+
+    // Act
+    engine.isVictory = true;
+
+    // Assert
+    expect(notifications).toBe(1);
+    expect(engine.getUiSnapshot()).not.toBe(before);
+    expect(engine.getUiSnapshot().isVictory).toBe(true);
+  });
+
+  it("should publish the location id and definition when their setters are used", () => {
+    // Arrange
+    const location = getLocation("courtyard");
+
+    // Act
+    engine.currentLocationId = "courtyard";
+    engine.currentLocation = location;
+
+    // Assert
+    expect(notifications).toBe(2);
+    expect(engine.getUiSnapshot().currentLocationId).toBe("courtyard");
+    expect(engine.getUiSnapshot().currentLocation).toBe(location);
+  });
+
+  it("should publish cleared narration when the narration is reset", () => {
+    // Arrange
+    engine.triggerNarration("defeat");
+    const before = engine.getUiSnapshot();
+    notifications = 0;
+
+    // Act
+    engine.resetNarration();
+
+    // Assert
+    expect(before.narration).not.toBe("");
+    expect(notifications).toBe(1);
+    expect(engine.getUiSnapshot().narration).toBe("");
+  });
+
+  it("should publish the defeat after the frame flush even when the defeat narration triggers nothing", () => {
+    // Arrange
+    settle(engine);
+    engine.triggerNarration = () => {};
+    const hero = engine.players[0];
+    hero.isDying = true;
+    hero.dyingTicksRemaining = 1;
+    notifications = 0;
+
+    // Act
+    step(engine);
+
+    // Assert
+    expect(engine.isDefeat).toBe(true);
+    expect(notifications).toBe(1);
+    expect(engine.getUiSnapshot().isDefeat).toBe(true);
   });
 });
 
