@@ -178,6 +178,47 @@ describe("EngineLoopRunner notification flush", () => {
     // Assert
     expect(order).toEqual(["step", "flush", "render"]);
   });
+
+  it("should notify a state change when the loop starts", () => {
+    // Arrange
+    const order: string[] = [];
+    const runner = new EngineLoopRunner(aRecordingLoopContext(order));
+
+    // Act
+    runner.start();
+
+    // Assert
+    expect(runner.running).toBe(true);
+    expect(order).toEqual(["notify"]);
+    runner.stop();
+  });
+
+  it("should notify a state change when a running loop stops", () => {
+    // Arrange
+    const order: string[] = [];
+    const runner = new EngineLoopRunner(aRecordingLoopContext(order));
+    runner.start();
+    order.length = 0;
+
+    // Act
+    runner.stop();
+
+    // Assert
+    expect(runner.running).toBe(false);
+    expect(order).toEqual(["notify"]);
+  });
+
+  it("should not notify when a loop that is not running is stopped", () => {
+    // Arrange
+    const order: string[] = [];
+    const runner = new EngineLoopRunner(aRecordingLoopContext(order));
+
+    // Act
+    runner.stop();
+
+    // Assert
+    expect(order).toEqual([]);
+  });
 });
 
 describe("GameEngine deferred UI notifications", () => {

@@ -66,6 +66,7 @@ export class EngineLoopRunner {
     this.context.logger.info("Starting GameEngine loop");
     this.isRunning = true;
     this.pendingWorkMs = 0;
+    this.context.notifyStateChanged();
 
     fpsManager.setTargetFps(this.context.getTargetFps());
     fpsManager.reset();
@@ -98,6 +99,7 @@ export class EngineLoopRunner {
 
   public stop(): void {
     this.context.logger.info("Stopping GameEngine loop");
+    const wasRunning = this.isRunning;
     this.isRunning = false;
     this.pendingWorkMs = 0;
 
@@ -109,6 +111,9 @@ export class EngineLoopRunner {
     }
 
     this.context.onLoopStop();
+    if (wasRunning) {
+      this.context.notifyStateChanged();
+    }
   }
 
   public tick(dtMultiplier: number = 1.0): void {
