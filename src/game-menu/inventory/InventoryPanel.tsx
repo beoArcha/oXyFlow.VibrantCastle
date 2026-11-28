@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Backpack as BackpackIcon, Shield, Sparkles } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent, EmptyState, ConfirmDialog, Code, IconText, Text } from "@ui";
 import { useGameSession, useSettings, useInventory } from "@context/GameContext";
@@ -40,6 +40,7 @@ export const InventoryPanel: React.FC = () => {
   } = useInventory();
   const { t } = useI18n();
   const [pendingDiscardIdx, setPendingDiscardIdx] = useState<number | null>(null);
+  const inspectorRef = useRef<HTMLDivElement>(null);
 
   const {
     selection,
@@ -65,6 +66,21 @@ export const InventoryPanel: React.FC = () => {
     if (selectedPotionIdx !== null) return activeInventory?.quickPotions[selectedPotionIdx] ?? null;
     return null;
   }, [activeInventory, selectedBackpackIdx, selectedEquipSlot, selectedPotionIdx]);
+
+  const selectionKey =
+    selectedBackpackIdx !== null
+      ? `backpack:${selectedBackpackIdx}`
+      : selectedEquipSlot !== null
+        ? `equipment:${selectedEquipSlot}`
+        : selectedPotionIdx !== null
+          ? `potion:${selectedPotionIdx}`
+          : null;
+
+  useEffect(() => {
+    if (selectionKey === null) return;
+    // Keep the inspector reachable inside the dialog's own scroll container at short viewports.
+    inspectorRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [selectionKey]);
 
   const paperdollVM = useMemo(() => resolvePaperdollVM(activeInventory?.equipment), [activeInventory?.equipment]);
   const statsVM = useMemo(
@@ -117,7 +133,7 @@ export const InventoryPanel: React.FC = () => {
   const characterId = activePlayer.characterId || (activePlayerIndex === 0 ? "valen" : "aurelia");
 
   return (
-    <div id="inventory-container" className="flex flex-col gap-2.5">
+    <div id="inventory-container" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-stone-800">
         <InventoryPlayerTabs
           p1={p1}
@@ -133,7 +149,7 @@ export const InventoryPanel: React.FC = () => {
         </Text>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
         <div className="lg:col-span-5 flex flex-col">
           <Card variant="default" className="p-3">
             <CardHeader className="pb-1.5">
@@ -204,19 +220,21 @@ export const InventoryPanel: React.FC = () => {
           </Card>
 
           {itemDetailsVM ? (
-            <InventoryItemDetails
-              details={itemDetailsVM}
-              comparison={itemComparisonVM}
-              showDetails={showDetails}
-              onToggleDetails={toggleDetails}
-              selectedBackpackIdx={selectedBackpackIdx}
-              selectedEquipSlot={selectedEquipSlot}
-              selectedPotionIdx={selectedPotionIdx}
-              onEquip={onEquip}
-              onUnequip={onUnequip}
-              onUsePotion={onUsePotion}
-              onDiscard={setPendingDiscardIdx}
-            />
+            <div ref={inspectorRef}>
+              <InventoryItemDetails
+                details={itemDetailsVM}
+                comparison={itemComparisonVM}
+                showDetails={showDetails}
+                onToggleDetails={toggleDetails}
+                selectedBackpackIdx={selectedBackpackIdx}
+                selectedEquipSlot={selectedEquipSlot}
+                selectedPotionIdx={selectedPotionIdx}
+                onEquip={onEquip}
+                onUnequip={onUnequip}
+                onUsePotion={onUsePotion}
+                onDiscard={setPendingDiscardIdx}
+              />
+            </div>
           ) : (
             <EmptyState
               compact

@@ -146,4 +146,42 @@ describe("Given the Inventory tab (Ekwipunek)", () => {
       await unmount();
     });
   });
+
+  describe("When selecting an item in the backpack to inspect", () => {
+    it("Then it should scroll the inspector into view with nearest block alignment inside the dialog", async () => {
+      // Given
+      const scrollCalls: { target: HTMLElement; options: ScrollIntoViewOptions | undefined }[] = [];
+      const originalScrollIntoView = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
+      Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+        configurable: true,
+        writable: true,
+        value(this: HTMLElement, options?: ScrollIntoViewOptions) {
+          scrollCalls.push({ target: this, options });
+        },
+      });
+
+      const { container, click, unmount } = await renderIntoDom(
+        <IntegrationTestProviders defaultLanguage="pl">
+          <InventoryModalView />
+        </IntegrationTestProviders>
+      );
+
+      // When
+      await click(container.querySelector('[data-inv-slot="backpack:0"]') as HTMLElement);
+
+      // Then
+      const lastCall = scrollCalls[scrollCalls.length - 1];
+      expect(lastCall).toBeDefined();
+      expect(lastCall?.target.querySelector('[data-testid="inventory-inspector"]')).not.toBeNull();
+      expect(lastCall?.options).toEqual({ block: "nearest" });
+
+      // Cleanup
+      if (originalScrollIntoView) {
+        Object.defineProperty(HTMLElement.prototype, "scrollIntoView", originalScrollIntoView);
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+      }
+      await unmount();
+    });
+  });
 });
