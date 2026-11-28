@@ -1006,7 +1006,7 @@ The cards below fix the real issues and record the accepted false positives in o
   2. Re-run the Codacy analysis and note the count in the PR.
 
 ### VC-242 · Oxlint fix batches OX-01..OX-19
-- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** todo
+- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** todo; errors at 0 (2026-11-28), Oxlint made blocking
 - **Goal:** every Oxlint finding on `main` is fixed, batch by batch, so Oxlint can become a blocking lint gate (VC-237).
 - **Description:** the plan [`docs/design/oxlint-fix-plan.md`](../design/oxlint-fix-plan.md) splits the 447 findings (128 errors, 319 warnings, 151 files) into 19 batches (OX-01 .. OX-19). Batches with errors come first, and each file is in one batch only. The CI report job `oxlint-report` shows the remaining count until the last batch lands.
 - **How (AI):**
