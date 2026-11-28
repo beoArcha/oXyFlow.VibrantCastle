@@ -120,6 +120,21 @@ describe("GameEngine.getUiSnapshot", () => {
     expect([locationWritable, spawnPointWritable, themeWritable]).toEqual([false, false, false]);
   });
 
+  it("should deep-freeze the enemy copies when the snapshot is built", () => {
+    // Arrange
+    const liveEnemies = engine.enemies;
+
+    // Act
+    const snapshot = engine.getUiSnapshot();
+
+    // Assert
+    expect(liveEnemies.length).toBeGreaterThan(0);
+    expect(Object.isFrozen(snapshot.enemies)).toBe(true);
+    expect(snapshot.enemies.every((enemy) => Object.isFrozen(enemy))).toBe(true);
+    expect(snapshot.enemies[0]).not.toBe(liveEnemies[0]);
+    expect(Object.isFrozen(liveEnemies[0])).toBe(false);
+  });
+
   it("should build at most one snapshot per notification when fixed steps run", () => {
     // Arrange
     settle(engine);
