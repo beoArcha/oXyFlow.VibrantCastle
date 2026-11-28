@@ -377,7 +377,7 @@ The cards are in sections B2 to I below.
 - **How (AI):** extract a direct lever activation helper on `LeverCollisionStrategy` (or call `onLeverActivated` directly from `CombatSystem` when `isHit` is true), preserve `isActivated` idempotency + SFX/narration, and add AAA unit + integration tests for ranged sword and spell lever hits.
 
 ### VC-151 · Add player post-hit invulnerability frames (i-frames)
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** players gain `~60 ticks` (`1.0 s`) of invulnerability after taking hazard or enemy damage instead of losing `60+ HP` in `3 ticks` (`50 ms`).
 - **How (AI):** add `invulnTimer` on `Player`, guard `HazardCollisionStrategy` and incoming enemy damage while `invulnTimer > 0`, decrement in `PlayerController`, blink/tint the player sprite during i-frames, and add unit tests.
 

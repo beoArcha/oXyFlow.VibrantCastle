@@ -4,10 +4,15 @@ import { assetLoader } from "@game/engine/assetLoader";
 import type { ISpriteSourceFactory } from "@game/engine/sprites";
 import { ViewCuller } from "./viewCulling";
 import { getPlayerDyingProgress } from "@game/logic/playerDeath";
+import { isPlayerInvulnerable } from "@game/logic/playerInvulnerability";
 
 /** Death fallback proportions at the end of the dying phase (width grows, height shrinks). */
 const DYING_WIDEN = 0.25;
 const DYING_COLLAPSE = 0.75;
+
+/** Invulnerability blink: the hero is drawn faded for one window and solid for the next. */
+const INVULN_BLINK_TICKS = 4;
+const INVULN_BLINK_ALPHA = 0.4;
 import { IEnemyRenderer, defaultEnemyRenderer } from "./enemyRenderer";
 
 export interface IActorRenderer {
@@ -70,6 +75,8 @@ export class ActorRenderer implements IActorRenderer {
         scaleX *= 1 + DYING_WIDEN * dyingProgress;
         scaleY *= 1 - DYING_COLLAPSE * dyingProgress;
         ctx.globalAlpha = 1 - dyingProgress;
+      } else if (isPlayerInvulnerable(player) && Math.floor(tickCount / INVULN_BLINK_TICKS) % 2 === 0) {
+        ctx.globalAlpha = INVULN_BLINK_ALPHA;
       }
 
       ctx.translate(feetX, feetY);

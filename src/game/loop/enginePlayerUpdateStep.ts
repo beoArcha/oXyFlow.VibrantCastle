@@ -10,6 +10,7 @@ import { getCharacterProfile } from "../characters";
 import { statsManager } from "../logic/stats";
 import { debugManager } from "../debug/debugManager";
 import { advancePlayerDying, beginPlayerDying } from "../logic/playerDeath";
+import { advancePlayerInvulnerability } from "../logic/playerInvulnerability";
 
 export interface IEnginePlayerUpdateContext {
   getInputs(playerId: string): InputMap;
@@ -56,6 +57,7 @@ export class EnginePlayerUpdateStep {
         this.context.setDefeat(true);
         this.context.triggerNarration("defeat");
       }
+      advancePlayerInvulnerability(player, effectiveDt);
 
       const inputs = this.context.getInputs(player.id);
       this.applyPlayerDebugCheats(player);

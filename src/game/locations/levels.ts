@@ -130,6 +130,7 @@ export class LevelDesigner {
                 health: p.maxHealth,
                 mana: p.maxMana,
                 stamina: p.maxStamina,
+                invulnTicks: 0,
               }
             : {}),
           x: spawn.x + offset.x,
