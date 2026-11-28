@@ -1,6 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
+import { stripComments } from "./helpers/archScanner";
 
 /**
  * ARCHITECTURAL TEST SUITE: Seeded Simulation Randomness
@@ -42,7 +43,7 @@ describe("seeded simulation randomness", () => {
     for (const file of listProductionSources(gameRoot)) {
       const relative = path.relative(repoRoot, file).split(path.sep).join("/");
       if (ALLOWED_FILES.has(relative)) continue;
-      const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+      const lines = stripComments(fs.readFileSync(file, "utf8")).split(/\r?\n/);
       lines.forEach((line, index) => {
         if (line.includes("Math.random(")) offenders.push(`${relative}:${index + 1}`);
       });

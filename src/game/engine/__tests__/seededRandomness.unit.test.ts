@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { SeededRng } from "../random/seededRng";
+import { DEFAULT_SIMULATION_SEED, SeededRng } from "../random/seededRng";
 import { ParticleSystem } from "../particleSystem";
 import { CameraManager } from "../cameraManager";
 import { ProjectileIdSource } from "../../logic/magic";
@@ -132,5 +132,28 @@ describe("GameEngine projectile ids", () => {
     engine.projectileIds.next();
     engine.resetLevel("courtyard");
     expect(engine.projectileIds.next()).toBe("proj_1");
+  });
+
+  it("loadLocation restarts ids at proj_1 and reseeds the RNG", () => {
+    const engine = new GameEngine();
+    const originalRaf = globalThis.requestAnimationFrame;
+    const originalCaf = globalThis.cancelAnimationFrame;
+    globalThis.requestAnimationFrame = () => 0;
+    globalThis.cancelAnimationFrame = () => {};
+    try {
+      engine.projectileIds.next();
+      engine.projectileIds.next();
+      engine.rng.next();
+      engine.rng.next();
+
+      engine.loadLocation("courtyard");
+
+      expect(engine.projectileIds.next()).toBe("proj_1");
+      expect(engine.rng.next()).toBe(new SeededRng(DEFAULT_SIMULATION_SEED).next());
+    } finally {
+      engine.stop();
+      globalThis.requestAnimationFrame = originalRaf;
+      globalThis.cancelAnimationFrame = originalCaf;
+    }
   });
 });

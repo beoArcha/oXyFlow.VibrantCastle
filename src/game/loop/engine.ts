@@ -272,10 +272,17 @@ export class GameEngine implements IEngineSubsystemHost {
   }
 
   public resetLevel(locationId?: LocationId, customSpawnPoint?: { x: number; y: number }, preservePlayerStats: boolean = false): void {
-    this.rng.reseed(DEFAULT_SIMULATION_SEED);
-    this.projectileIds.reset();
     this.c.levelLifecycleManager.resetLevel(locationId, customSpawnPoint, preservePlayerStats);
     this.eventBus.emit("LEVEL_RESET", { locationId: this.currentLocationId });
+  }
+
+  /**
+   * Restarts simulation randomness: reseeds the RNG and restarts projectile ids at proj_1.
+   * Called by the level lifecycle on every level reset, so every load path gets the same state.
+   */
+  public resetSimulationRandomness(): void {
+    this.rng.reseed(DEFAULT_SIMULATION_SEED);
+    this.projectileIds.reset();
   }
 
   public setTwoPlayerMode(enabled: boolean, preserveStats: boolean = true): void {
