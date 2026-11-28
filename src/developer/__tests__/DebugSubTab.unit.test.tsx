@@ -18,4 +18,18 @@ describe("DebugSubtab", () => {
     expect(html).toContain('id="subtab-content-debug"');
     expect(html).toContain("FPS");
   });
+
+  it("should show the localized hero name instead of the raw character id", () => {
+    // Arrange
+    const providers = (children: React.ReactNode) => (
+      <TestProviders>{children}</TestProviders>
+    );
+
+    // Act
+    const html = renderToString(providers(<DebugSubtab />));
+
+    // Assert
+    expect(html).toContain("P1 · Valen");
+    expect(html).not.toContain("P1 · valen");
+  });
 });

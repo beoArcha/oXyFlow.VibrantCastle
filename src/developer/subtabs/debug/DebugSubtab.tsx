@@ -205,7 +205,7 @@ export const DebugSubtab: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Text size="sm" weight="bold" className="text-amber-200">
-                      P{idx + 1} · {player.characterId ?? "valen"}
+                      {`P${idx + 1} · ${player.characterId === "aurelia" ? t("aurelia") : t("valen")}`}
                     </Text>
                     <Text size="2xs" family="mono" variant="muted">
                       {player.facingLeft
@@ -231,35 +231,20 @@ export const DebugSubtab: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col gap-1.5 pt-1">
-                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
-                      <Text size="2xs">{t("debugVitalsHp")}</Text>
-                      <Text size="2xs">
-                        {Math.round(player.health)}/{Math.round(player.maxHealth)}
-                      </Text>
-                    </div>
                     <ProgressBar
+                      label={t("debugVitalsHp")}
                       value={player.health}
                       max={Math.max(1, player.maxHealth)}
                       variant="health"
                     />
-                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
-                      <Text size="2xs">{t("debugVitalsMp")}</Text>
-                      <Text size="2xs">
-                        {Math.round(player.mana)}/{Math.round(player.maxMana)}
-                      </Text>
-                    </div>
                     <ProgressBar
+                      label={t("debugVitalsMp")}
                       value={player.mana}
                       max={Math.max(1, player.maxMana)}
                       variant="mana"
                     />
-                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
-                      <Text size="2xs">{t("debugVitalsSp")}</Text>
-                      <Text size="2xs">
-                        {Math.round(player.stamina)}/{Math.round(player.maxStamina)}
-                      </Text>
-                    </div>
                     <ProgressBar
+                      label={t("debugVitalsSp")}
                       value={player.stamina}
                       max={Math.max(1, player.maxStamina)}
                       variant="stamina"

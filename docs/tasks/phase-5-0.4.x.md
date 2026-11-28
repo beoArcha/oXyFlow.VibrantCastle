@@ -441,7 +441,7 @@ The cards are in sections B2 to I below.
 - **How (AI):** tighten vertical spacing in `InventoryPanel` / `InventoryPaperdoll` / `InventoryQuickBelt` (or auto-scroll the inspector into view on selection) and verify with a `1280×800` headless screenshot.
 
 ### VC-192 · Clean up raw hero id, duplicate vitals labels, and legacy P1 status title
-- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28)
 - **Goal:** replace `P1 · valen` and duplicate progress-bar numbers in `DebugSubtab.tsx`, and replace `"Gracz 1 (Valen - Szkarłat)"` in `src/i18n/modules/hud.ts`.
 - **Description:** observed in VC-089 (`19_dev_debug.png` and `06_dialog_tab_character.png`): `DebugSubtab.tsx` prints the raw `player.characterId` and repeats HP/MP/SP text above and inside `ProgressBar`, while `p1Status` still says `"Valen - Szkarłat"`.
 - **How (AI):** resolve localized hero names in `DebugSubtab.tsx`, render each vitals readout once, update `p1Status` in `src/i18n/modules/hud.ts`, and update affected unit tests.
