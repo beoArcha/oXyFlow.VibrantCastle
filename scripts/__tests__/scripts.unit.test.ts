@@ -196,7 +196,7 @@ describe("CI & Distribution Scripts", () => {
       }
     });
 
-    it("should keep oxlint-report non-blocking and independent when parsing ci-pr.yml", () => {
+    it("should keep oxlint blocking and independent when parsing ci-pr.yml", () => {
       // Arrange
       const prYaml = readFileSync(join(ROOT_DIR, ".github/workflows/ci-pr.yml"), "utf8");
       const lines = prYaml.split(/\r?\n/);
@@ -229,7 +229,8 @@ describe("CI & Distribution Scripts", () => {
 
       // Assert
       expect(oxlintLines.length).toBeGreaterThan(0);
-      expect(oxlintBlock).toMatch(/^\s+continue-on-error:\s*true\s*$/m);
+      expect(oxlintBlock).not.toMatch(/^\s+continue-on-error:\s*true\s*$/m);
+      expect(oxlintBlock).toMatch(/^\s+name:\s*Oxlint\s*$/m);
       expect(oxlintBlock).toMatch(/^\s+run:\s*bun run lint:oxlint\s*$/m);
       expect(dependentJobs).toEqual([]);
     });

@@ -12,7 +12,7 @@
         "preview": "vite preview",
         "clean": "rm -rf dist server.js",
         "typecheck": "tsc --noEmit",
-        "lint": "tsc --noEmit",
+        "lint": "tsc --noEmit && oxlint",
         "lint:oxlint": "oxlint",
         "lint:oxlint:json": "oxlint --format json",
         "test": "bun test",
