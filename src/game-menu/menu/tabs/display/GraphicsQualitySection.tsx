@@ -132,7 +132,7 @@ export const GraphicsQualitySection = ({
             ))}
           </div>
 
-          <div className="p-2.5 rounded-lg bg-black/40 border border-[#5c2d18]/50 text-xs text-stone-300 leading-relaxed">
+          <div className="p-2.5 rounded-lg bg-black/40 border border-border-medium/50 text-xs text-stone-300 leading-relaxed">
             <Paragraph size="xs" className="text-amber-300/95">
               {activeFps === 30 && t("fps30Desc")}
               {activeFps === 60 && t("fps60Desc")}
