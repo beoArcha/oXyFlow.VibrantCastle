@@ -7,7 +7,7 @@ This document specifies the technical architecture, execution loop, subsystem co
 ### 1.1. Engineering Goals
 
 - **Correctness**: Physics, combat calculations, and collision resolutions produce mathematically predictable results.
-- **Determinism**: Simulation logic depends strictly on fixed timesteps, never on variable frame rendering rates.
+- **Determinism**: Simulation logic depends strictly on fixed timesteps, never on variable frame rendering rates. Randomness comes from the engine's seeded PRNG (`src/game/engine/random/seededRng.ts`), not `Math.random`, so the same seed and input give the same particles, camera shake and ids (VC-229).
 - **Performance (60 FPS Stable)**: Frame times remain below `16.666 ms`, with zero Garbage Collection (GC) allocations inside `render()`.
 - **Maintainability & Modularity**: Small, focused systems interacting via decoupled events (`GameEventBus`) rather than monolithic state trees.
 - **Testability**: Pure math, vector calculations, and state machines execute under Bun with zero Canvas or DOM dependencies.

@@ -1,5 +1,18 @@
 # What's New
 
+## 0.4.x (2026-11-28): fix pass
+
+A fix day in phase 5 that corrected bugs in play and in the dev tools.
+
+- **Death and respawn.** The hero plays the death animation before the defeat flow. A map change after death no longer revives the hero at 0 HP, and the respawn is at full vitals.
+- **Invulnerability.** After a hit the hero is briefly invulnerable (i-frames).
+- **Levers.** Levers respond to sword reach and to spell projectiles.
+- **Portals.** Portals set to interact fire on Up and show a prompt on the HUD.
+- **Starter gear.** Starter gear counts toward max HP, MP and stamina from the first spawn.
+- **Menus and header.** The Inventory item inspector fits 1280×800 screens, and the header has a single audio prompt.
+- **Enemies.** Four enemies that did not fit their location were swapped for types that match the world.
+- **Parallax.** Backgrounds load through one queue and use less memory, and the `off` mode is no longer slower than `low`.
+
 ## 0.3.x (phase 4, gate review): stabilisation, parallax & art completion
 
 Phase 4 recovered from the post-0.3.0 cleanup (which removed tilesets, props, the sprite pipeline, tests and docs), rebuilt the two-level menu, unified the parallax pipeline, and closed every `hi8bit` and `hi16bit` sprite gap ahead of the Phase 4 quality gate. The most recent work is listed first.

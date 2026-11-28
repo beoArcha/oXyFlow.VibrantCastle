@@ -1,5 +1,18 @@
 # Nowości
 
+## 0.4.x (2026-11-28): przegląd poprawek
+
+Dzień poprawek w fazie 5, który usunął błędy w grze i w narzędziach deweloperskich.
+
+- **Śmierć i odrodzenie.** Bohater odgrywa animację śmierci, zanim pojawi się ekran porażki. Zmiana mapy po śmierci nie wskrzesza już bohatera z 0 punktów życia, a odrodzenie następuje z pełnym zapasem.
+- **Nietykalność.** Po trafieniu bohater przez krótki czas jest nietykalny (klatki nietykalności).
+- **Dźwignie.** Dźwignie reagują na zasięg miecza i na pociski zaklęć.
+- **Portale.** Portale z aktywacją `interact` uruchamiają się po naciśnięciu strzałki w górę i pokazują podpowiedź w interfejsie.
+- **Startowe wyposażenie.** Liczy się do maksymalnych punktów życia, many i wytrzymałości od pierwszego pojawienia się bohatera.
+- **Menu i nagłówek.** Podgląd przedmiotu w Ekwipunku mieści się na ekranie 1280×800, a w nagłówku jest jeden przycisk włączania dźwięku.
+- **Wrogowie.** Czterech wrogów, którzy nie pasowali do lokacji, zastąpiono typami zgodnymi z danym światem.
+- **Paralaksa.** Tła ładują się jedną kolejką i zużywają mniej pamięci, a tryb „off” nie jest już wolniejszy od „low”.
+
 ## 0.3.x (faza 4, bramka jakości): stabilizacja, paralaksa i uzupełnienie grafik
 
 Faza 4 odbudowała elementy utracone po porządkach 0.3.0 (tilesety, dekoracje, potok sprite'ów, testy i dokumentację), przebudowała dwupoziomowe menu, ujednoliciła potok paralaksy i domknęła wszystkie braki na poziomach `hi8bit` oraz `hi16bit` przed bramką jakości. Najnowsze zmiany są na początku listy.

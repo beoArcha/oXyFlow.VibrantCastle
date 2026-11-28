@@ -60,8 +60,7 @@ graph TD
 * **`Hazard`**: Inflicts `20` damage with knockback (`vx = ±6, vy = -5`) unless shielded by `Prismatic Barrier` or `Aether Barrier`.
 * **`Lever`**: Activated once by melee or projectile; opens the solid named by `targetGateId` (`1.2 s` / `GATE_OPEN_TICKS = 72` shrinking collision from bottom; `src/game/physics/gateState.ts`).
 * **`Trigger`**: One-shot narration volume.
-* **`Goal`**: Portal transitioning to `targetLocationId` and `targetEntryKey` (falling back to `targetSpawnPoint` when present).
-
+* **`Goal`**: Portal transitioning to `targetLocationId` and `targetEntryKey` (falling back to `targetSpawnPoint` when present). With `activation: "interact"` it fires on an Up-key press (edge, not held) while the hero overlaps it, and a HUD prompt shows (VC-157).
 ### 3.2. Current Worlds (Map 1 of 8 × 8 Campaign)
 
 | Map | Size (px) | Levers | Enemies | Portals to |
@@ -97,6 +96,11 @@ graph TD
 * **Backlog**: Enemy attacks and contact damage (Phase 5), monster D20x10 attribute scaling ([`VC-032`](../tasks/phase-5-0.4.x.md#vc-032--monsters-on-the-attribute-scale)), and balance audit ([`VC-080`](../tasks/phase-5-0.4.x.md#vc-080--balance-review-after-c4758f3)).
 
 ---
+
+### 4.4. Hero Hit Reaction & Death
+
+* **Post-hit invulnerability**: after a hit the hero is invulnerable for `PLAYER_INVULN_TICKS = 60` ticks (about 1 s at 60 Hz), `src/game/logic/playerInvulnerability.ts` (VC-151).
+* **Death**: the hero death animation plays before the defeat flow (VC-212). A map change after death respawns the hero at full vitals, never at 0 HP (VC-213). Owner decision: the restart after death uses the `checkpoint_mid` checkpoint (VC-238, in progress); the "Restart location" setting still restarts from the map start.
 
 ## 5. Champions & Skills (`src/game/characters/characterProfiles.ts`, `src/data/skills/spells.json`)
 
