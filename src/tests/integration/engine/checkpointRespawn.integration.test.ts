@@ -87,6 +87,24 @@ describe("Integration: mid-map checkpoint respawn", () => {
     });
   });
 
+  describe("when the hero spawns just before the checkpoint", () => {
+    it("activates the checkpoint when the hero crosses it on the first simulation step", () => {
+      // Given the hero spawns 60 px left of the checkpoint x
+      const checkpointX = COURTYARD_CHECKPOINT!.x;
+      engine.resetLevel("courtyard", { x: checkpointX - 60, y: COURTYARD_CHECKPOINT!.y });
+      engine.enemies = [];
+      engine.entities = [];
+      expect(engine.level.activeCheckpoint).toBeNull();
+
+      // When the hero is moved across the checkpoint and one simulation step runs
+      engine.players[0].x = checkpointX + 60;
+      engine.fixedUpdate(1.0);
+
+      // Then the checkpoint is active without needing an earlier step
+      expect(engine.level.activeCheckpoint).not.toBeNull();
+    });
+  });
+
   describe("when the hero dies before reaching the checkpoint", () => {
     it("restarts from the defeat screen at the map start", () => {
       // Given the hero never passed the checkpoint

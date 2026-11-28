@@ -116,8 +116,11 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
   public portalCooldownTimer: number = 0;
   public isInteractPromptVisible: boolean = false;
   public activeCheckpoint: Vector2D | null = null;
-  /** Hero x at the previous simulation step, per player index; undefined until the first step after a reset. */
-  private checkpointProbeX: number[] = [];
+  /**
+   * Hero x at the previous simulation step, per player slot (P1, P2). Seeded from the spawn positions on every
+   * reset so a crossing on the first step is detected; null for an empty slot.
+   */
+  private readonly checkpointProbeX: (number | null)[] = [null, null];
 
   constructor(private readonly context: ILevelLifecycleContext) {}
 
@@ -129,15 +132,22 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
   }
 
   public updateCheckpointProgress(players: Player[]): void {
-    const checkpoint = this.currentLocation?.checkpointMid;
-    for (let i = 0; i < players.length; i++) {
+    const checkpoint = this.currentLocation.checkpointMid;
+    for (let i = 0; i < this.checkpointProbeX.length && i < players.length; i++) {
       const player = players[i];
       const previousX = this.checkpointProbeX[i];
       this.checkpointProbeX[i] = player.x;
-      if (!checkpoint || previousX === undefined || !isPlayerAlive(player)) continue;
+      if (!checkpoint || previousX === null || !isPlayerAlive(player)) continue;
       if (hasCrossedCheckpointX(previousX, player.x, checkpoint.x)) {
         this.activeCheckpoint = checkpoint;
       }
+    }
+  }
+
+  /** Records each hero's spawn x as the previous-step x, so a checkpoint crossing on the first step counts. */
+  private seedCheckpointProbe(players: Player[]): void {
+    for (let i = 0; i < this.checkpointProbeX.length; i++) {
+      this.checkpointProbeX[i] = isValidIndex(i, players.length) ? players[i].x : null;
     }
   }
 
@@ -218,7 +228,7 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
     this.portalCooldownTimer = 45;
     this.isInteractPromptVisible = false;
     this.activeCheckpoint = null;
-    this.checkpointProbeX = [];
+    this.seedCheckpointProbe(data.players);
     this.context.resetNarration();
 
     this.context.snapCamera(data.players, this.levelWidth, this.levelHeight);
