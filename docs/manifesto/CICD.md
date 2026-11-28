@@ -55,7 +55,7 @@ graph TD
     subgraph Promote["3. Release Promotion (release-promote.yml)"]
         P_In["Manual workflow_dispatch (dry_run, create_tag)"]
         P_Diff["check-diff (origin/release..origin/main)"]
-        P_Ver["verify-main (typecheck, coverage, arch, validate-level, scripts, build:pages, e2e)"]
+        P_Ver["verify-main (tag-free check, typecheck, coverage, arch, validate-level, scripts, build:pages, e2e)"]
         P_Push["promote (push SHA to refs/heads/release, optional tag)"]
         P_Dep["deploy-pages.yml (GitHub Pages) + create-release (zip + vTag)"]
 
@@ -93,14 +93,16 @@ graph TD
 - **Trigger**: Manual `workflow_dispatch` (`dry_run`, `create_tag`) at phase quality gates only (scheduled cron removed in #119).
 - **Jobs**:
   1. `check-diff`: Compares `origin/release..origin/main` to detect pending commits.
-  2. `verify-main`: Checks out `target_sha` and runs `typecheck`, `test:unit:coverage`, `test:integration:coverage`, `test:arch`, `validate-level.ts --all`, `test:scripts`, `coverage:gate`, `build:pages`, and `test:e2e`.
+  2. `verify-main`: Checks out `target_sha`, fails early if the `v<version>` tag already exists on `origin`, then runs `typecheck`, `test:unit:coverage`, `test:integration:coverage`, `test:arch`, `validate-level.ts --all`, `test:scripts`, `coverage:gate`, `build:pages`, and `test:e2e`.
   3. `promote`: Unless `dry_run=true`, pushes `target_sha` to `refs/heads/release` and optionally tags `release-YYYY.MM.DD-<sha7>`.
-  4. `deploy-release`: Calls `./.github/workflows/deploy-pages.yml` with `ref: release`.
-  5. `create-release`: Builds `dist/game`, packages `vibrant-castle-<version>.zip`, creates annotated tag `v<version>`, and publishes the GitHub Release (`VC-061` #129).
+  4. `deploy-release`: Calls `./.github/workflows/deploy-pages.yml` with `ref: release`. This is the only path that deploys Pages on promotion; deploy-pages.yml has no `push` trigger on `release`, so one promotion produces one Pages deploy.
+  5. `create-release`: Builds `dist/game`, packages `vibrant-castle-<version>.zip`, re-checks that tag `v<version>` is still free (race guard), creates annotated tag `v<version>`, and publishes the GitHub Release (`VC-061` #129).
+- **Permissions**: The workflow defaults to `contents: read`. Only `promote` and `create-release` get `contents: write`; `deploy-release` passes `pages: write` and `id-token: write` to the Pages deploy.
 
 ### 3.4. `deploy-pages.yml` — GitHub Pages Deployment
 
-- **Trigger**: `push` to `release`, `workflow_dispatch`, and `workflow_call` (from `release-promote.yml`).
+- **Trigger**: `workflow_dispatch` (manual redeploy) and `workflow_call` (from `release-promote.yml`). No `push` trigger: a push to `release` does not deploy by itself.
+- **Permissions**: `contents: read` at workflow level; `deploy` job adds `pages: write` and `id-token: write`.
 - **Jobs**:
   1. `build-and-smoke`: Runs `bun run build:pages` (wiki + `/game/`), verifies `bun run test:e2e`, and uploads the `dist` artifact via `actions/upload-pages-artifact@v3`.
   2. `deploy`: Publishes to the `github-pages` environment via `actions/deploy-pages@v4`.

@@ -1,9 +1,8 @@
 name: Deploy — GitHub Pages (Release)
 
 on:
-  push:
-    branches:
-      - release
+  # No `push` trigger: release promotion deploys exactly once via workflow_call
+  # from release-promote.yml. Manual redeploys use workflow_dispatch.
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -19,14 +18,14 @@ concurrency:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build-and-smoke:
     name: Build Distribution & Smoke Test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,6 +54,9 @@ jobs:
     needs: build-and-smoke
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

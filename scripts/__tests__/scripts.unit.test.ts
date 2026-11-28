@@ -136,9 +136,12 @@ describe("CI & Distribution Scripts", () => {
       expect(releaseYaml).toContain("gh release create");
       expect(releaseYaml).toContain("cancel-in-progress: false");
       expect(releaseYaml).toContain("uses: ./.github/workflows/deploy-pages.yml");
+      expect(releaseYaml).toMatch(/^permissions:\r?\n  contents: read/m);
+      expect(releaseYaml).toContain("ls-remote --tags origin");
 
+      // Pages deploy happens once per promotion, via workflow_call only (no push trigger on release).
       const deployYaml = readFileSync(join(ROOT_DIR, ".github/workflows/deploy-pages.yml"), "utf8");
-      expect(deployYaml).toContain("- release");
+      expect(deployYaml).not.toMatch(/^on:\n  push:/m);
       expect(deployYaml).toContain("workflow_call:");
       expect(deployYaml).toContain("actions/deploy-pages@v4");
     });
