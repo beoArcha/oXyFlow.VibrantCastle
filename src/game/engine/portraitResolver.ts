@@ -196,6 +196,13 @@ function resolveRowHeight(spriteMap: SpriteAtlasMap, texture: SpriteSheetTexture
   return texture.height / PAINTED_SHEET_ROWS;
 }
 
+/** Shared, frozen "no frame" result: avoids allocating in the render path. */
+const EMPTY_FRAME_RESULT: ResolvedFrameResult = Object.freeze({
+  texture: null,
+  frame: null,
+  rowHeight: 0,
+});
+
 /**
  * Resolves frame metadata and scaled resolution for character animations.
  */
@@ -206,7 +213,7 @@ export function resolveAnimationFrame(
   getSheet: (map: SpriteAtlasMap) => SpriteSheetTexture | null,
   ensureSheetLoading: (map: SpriteAtlasMap) => void
 ): ResolvedFrameResult {
-  if (!spriteMap) return { texture: null, frame: null, rowHeight: 0 };
+  if (!spriteMap) return EMPTY_FRAME_RESULT;
 
   const resolvedName =
     animName === "move" && !spriteMap.animations.move
@@ -216,7 +223,7 @@ export function resolveAnimationFrame(
       : animName;
 
   const animTrack = spriteMap.animations[resolvedName] || spriteMap.animations.idle;
-  if (!animTrack) return { texture: null, frame: null, rowHeight: 0 };
+  if (!animTrack) return EMPTY_FRAME_RESULT;
   const safeIdx = Math.abs(frameIndex) % Math.max(1, animTrack.frameCount);
   const baseFrame = animTrack.frames[safeIdx] || animTrack.frames[0];
   const texture = getSheet(spriteMap);

@@ -92,7 +92,8 @@ const ModalRoot = React.memo(
 
     useEffect(() => {
       if (!isOpen || !closeOnEscape || closeKeys.length === 0) return;
-      const previousActiveElement = document.activeElement as HTMLElement | null;
+      const activeElement = document.activeElement;
+      const previousActiveElement = activeElement instanceof HTMLElement ? activeElement : null;
 
       const handleKeyDown = (e: KeyboardEvent) => {
         const target = e.target as HTMLElement;
@@ -108,7 +109,7 @@ const ModalRoot = React.memo(
       window.addEventListener("keydown", handleKeyDown);
       return () => {
         window.removeEventListener("keydown", handleKeyDown);
-        previousActiveElement?.focus();
+        if (previousActiveElement) previousActiveElement.focus();
       };
     }, [isOpen, closeOnEscape, closeKeys, onClose]);
 
