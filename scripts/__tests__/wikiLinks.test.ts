@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import {
   WIKI_ARTICLE_KEYS,
   WIKI_ARTICLES,
@@ -8,6 +9,8 @@ import {
   type WikiLang,
 } from "../wiki/wikiContent";
 import { renderWikiIndexHtml } from "../wiki/wikiTemplate";
+import { WIKI_MARKDOWN_JS } from "../wiki/wikiMarkdown";
+import { assembleWikiShell } from "../build-distribution";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
 const WIKI_DIR = resolve(REPO_ROOT, "docs/wiki");
@@ -36,6 +39,37 @@ function extractHeadingSlugs(markdown: string): Set<string> {
     if (slug) slugs.add(slug);
   }
   return slugs;
+}
+
+function validateMarkdownLink(
+  target: string,
+  lang: WikiLang,
+  headings: Set<string>,
+  articleDir: string,
+  validSections: Set<string>
+): boolean {
+  if (/^(https?:\/\/|mailto:)/.test(target)) return true;
+
+  if (target.startsWith("#")) {
+    const anchor = target.slice(1);
+    return headings.has(anchor) || validSections.has(anchor);
+  }
+
+  const [cleanTarget, fragment] = target.split("#");
+  const isKnownArticle = WIKI_ARTICLE_KEYS.some((k) => `${k}.md` === cleanTarget || k === cleanTarget);
+  const resolvedFile = resolve(articleDir, cleanTarget);
+  if (!isKnownArticle && !existsSync(resolvedFile)) return false;
+
+  if (!fragment) return true;
+  if (!isKnownArticle) return true;
+
+  const destination = WIKI_ARTICLES[lang][`${cleanTarget.replace(/\.md$/, "")}.md`] ?? "";
+  return extractHeadingSlugs(destination).has(decodeURIComponent(fragment));
+}
+
+function loadMdInline(): (raw: string) => string {
+  const factory = new Function(`${WIKI_MARKDOWN_JS}\nreturn mdInline;`) as () => (raw: string) => string;
+  return factory();
 }
 
 describe("Wiki internal links and navigation integrity (VC-183)", () => {
@@ -73,42 +107,62 @@ describe("Wiki internal links and navigation integrity (VC-183)", () => {
         const articleDir = resolve(WIKI_DIR, lang);
 
         for (const target of extractMarkdownLinks(content)) {
-          if (/^(https?:\/\/|mailto:)/.test(target)) continue;
-
-          if (target.startsWith("#")) {
-            const anchor = target.slice(1);
-            expect(headings.has(anchor) || validSections.has(anchor)).toBe(true);
-            continue;
-          }
-
-          const [cleanTarget] = target.split("#");
-          const isKnownArticle = WIKI_ARTICLE_KEYS.some((k) => `${k}.md` === cleanTarget || k === cleanTarget);
-          const resolvedFile = resolve(articleDir, cleanTarget);
-          expect(isKnownArticle || existsSync(resolvedFile)).toBe(true);
+          expect(validateMarkdownLink(target, lang, headings, articleDir, validSections)).toBe(true);
         }
       }
     }
   });
 
-  it("renders valid local section buttons and asset links in the generated wiki HTML", () => {
-    const html = renderWikiIndexHtml("0.4.36");
+  it("resolves local template links against assembled Pages output", () => {
     const validSections = new Set<string>(["game", ...WIKI_ARTICLE_KEYS]);
+    const outDir = mkdtempSync(join(tmpdir(), "vc-wiki-links-"));
 
-    for (const m of html.matchAll(/data-section-btn="([^"]+)"/g)) {
-      expect(validSections.has(m[1])).toBe(true);
+    try {
+      assembleWikiShell(outDir, "0.4.x");
+      const html = renderWikiIndexHtml("0.4.x");
+
+      for (const m of html.matchAll(/data-section-btn="([^"]+)"/g)) {
+        expect(validSections.has(m[1])).toBe(true);
+      }
+
+      const distGameHtml = resolve(REPO_ROOT, "dist/game/index.html");
+      const distBuilt = existsSync(resolve(REPO_ROOT, "dist/index.html"));
+
+      for (const m of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+        const target = m[1];
+        if (/^(https?:\/\/|data:)/.test(target)) continue;
+        if (target.startsWith("#")) {
+          expect(validSections.has(target.slice(1))).toBe(true);
+          continue;
+        }
+        if (target === "./game/index.html") {
+          expect(existsSync(distBuilt ? distGameHtml : resolve(REPO_ROOT, "index.html"))).toBe(true);
+          continue;
+        }
+        expect(existsSync(resolve(outDir, target))).toBe(true);
+        if (distBuilt) {
+          expect(existsSync(resolve(REPO_ROOT, "dist", target))).toBe(true);
+        }
+      }
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
     }
+  });
 
-    const expectedLocalRefs = new Set([
-      "#game",
-      "./game/index.html",
-      "styles/wiki.css",
-      "scripts/wiki-app.js",
-    ]);
+  it("rejects links to missing article fragments", () => {
+    const validSections = new Set<string>(["game", ...WIKI_ARTICLE_KEYS]);
+    const headings = extractHeadingSlugs(WIKI_ARTICLES.pl["world.md"] ?? "");
+    const articleDir = resolve(WIKI_DIR, "pl");
 
-    for (const m of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
-      const target = m[1];
-      if (/^(https?:\/\/|data:)/.test(target)) continue;
-      expect(expectedLocalRefs.has(target)).toBe(true);
-    }
+    expect(
+      validateMarkdownLink("intro.md#missing-heading", "pl", headings, articleDir, validSections)
+    ).toBe(false);
+  });
+
+  it("renders both triple delimiter nesting orders as properly nested tags", () => {
+    const mdInline = loadMdInline();
+    expect(mdInline("**bold *italic***")).toBe("<strong>bold <em>italic</em></strong>");
+    expect(mdInline("*italic **bold***")).toBe("<em>italic <strong>bold</strong></em>");
+    expect(mdInline("***both***")).toBe("<strong><em>both</em></strong>");
   });
 });
