@@ -3,7 +3,7 @@ import { statsManager } from "../logic/stats";
 import { calculatePlayerDerivedStats } from "../logic/inventory";
 import { CameraManager } from "./cameraManager";
 import { ParticleSystem } from "./particleSystem";
-import { ICollisionEngine } from "../physics/collisions";
+import { activateLever } from "../physics/collisions";
 import { isGateOpen } from "../physics/gateState";
 
 export interface ICombatAudio {
@@ -13,7 +13,6 @@ export interface ICombatAudio {
 export interface ICombatContext {
   cameraManager: CameraManager;
   particleSystem: ParticleSystem;
-  collisionEngine: ICollisionEngine;
   audio: ICombatAudio;
   triggerNarration: (key: string) => void;
   onLeverActivated: (triggerId: string, lever: Entity) => void;
@@ -122,7 +121,7 @@ export class CombatSystem implements ICombatSystem {
             attackBox.y + attackBox.height > entity.y;
 
           if (isHit) {
-            context.collisionEngine.resolve(player, entity, {
+            activateLever(entity, {
               triggerNarration: context.triggerNarration,
               onLeverActivated: context.onLeverActivated,
             });
@@ -194,8 +193,7 @@ export class CombatSystem implements ICombatSystem {
             p.y < entity.y + entity.height;
           if (hit) {
             p.life = p.maxLife;
-            const owner = players.find((pl) => pl.id === p.ownerId) || players[0];
-            context.collisionEngine.resolve(owner, entity, {
+            activateLever(entity, {
               triggerNarration: context.triggerNarration,
               onLeverActivated: context.onLeverActivated,
             });
