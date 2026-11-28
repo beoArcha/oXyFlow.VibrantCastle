@@ -96,13 +96,9 @@ describe("GameEngine Error Resilience & Logging", () => {
   describe("GameEngine Loop Error Trapping", () => {
     it("injects custom logger and loopCircuitBreaker via IGameDependencies", () => {
       const customLogger = manager.getLogger("game:engine:custom");
-      let onTripCalled = false;
       const customBreaker = new LoopCircuitBreaker({
         logger: customLogger,
         maxConsecutiveErrors: 2,
-        onTrip: () => {
-          onTripCalled = true;
-        },
       });
 
       const engine = new GameEngine({
@@ -166,15 +162,15 @@ describe("GameEngine Error Resilience & Logging", () => {
 
   describe("Game Logic Subsystems Logging", () => {
     it("logs error when save state parsing fails in save.ts", () => {
-      const origWindow = (globalThis as any).window;
-      const origStorage = (globalThis as any).localStorage;
+      const origWindow = globalThis.window;
+      const origStorage = globalThis.localStorage;
       const mockStorage = {
         getItem: () => "invalid-non-json{{{",
         setItem: () => { },
         removeItem: () => { },
       };
-      (globalThis as any).window = { localStorage: mockStorage };
-      (globalThis as any).localStorage = mockStorage;
+      Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage: mockStorage } });
+      Object.defineProperty(globalThis, "localStorage", { configurable: true, value: mockStorage });
 
       try {
         const result = gameSave.loadFromLocalStorage();
@@ -184,21 +180,21 @@ describe("GameEngine Error Resilience & Logging", () => {
         expect(errLog).toBeDefined();
         expect(errLog?.message).toContain("Failed to parse LocalStorage save");
       } finally {
-        (globalThis as any).window = origWindow;
-        (globalThis as any).localStorage = origStorage;
+        Object.defineProperty(globalThis, "window", { configurable: true, value: origWindow });
+        Object.defineProperty(globalThis, "localStorage", { configurable: true, value: origStorage });
       }
     });
 
     it("logs warning when stats parsing fails in stats.ts", () => {
-      const origWindow = (globalThis as any).window;
-      const origStorage = (globalThis as any).localStorage;
+      const origWindow = globalThis.window;
+      const origStorage = globalThis.localStorage;
       const mockStorage = {
         getItem: () => "corrupt-json",
         setItem: () => { },
         removeItem: () => { },
       };
-      (globalThis as any).window = { localStorage: mockStorage };
-      (globalThis as any).localStorage = mockStorage;
+      Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage: mockStorage } });
+      Object.defineProperty(globalThis, "localStorage", { configurable: true, value: mockStorage });
 
       try {
         const result = statsManager.loadFromLocalStorage();
@@ -208,8 +204,8 @@ describe("GameEngine Error Resilience & Logging", () => {
         expect(warnLog).toBeDefined();
         expect(warnLog?.message).toContain("Failed to load game statistics from localStorage");
       } finally {
-        (globalThis as any).window = origWindow;
-        (globalThis as any).localStorage = origStorage;
+        Object.defineProperty(globalThis, "window", { configurable: true, value: origWindow });
+        Object.defineProperty(globalThis, "localStorage", { configurable: true, value: origStorage });
       }
     });
   });
