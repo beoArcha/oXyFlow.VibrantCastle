@@ -1297,6 +1297,9 @@ export interface NarrationsI18n {
   narrationW3M1Entry: string;
   narrationW3M1Mid: string;
   narrationW3M1Goal: string;
+  narrationW5M1Entry: string;
+  narrationW5M1Mid: string;
+  narrationW5M1Goal: string;
   trainingIntro: string;
   trainingMovementSuccess: string;
   trainingCombatPrompt: string;
