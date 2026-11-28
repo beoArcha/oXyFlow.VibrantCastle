@@ -672,6 +672,103 @@ Bugs and fixes reported by the owner from play on 2026-11-28, followed by featur
 
 ---
 
+## P. Static analysis: critical findings (2026-11-28)
+
+The owner shared a static-analysis export of CRITICAL / Security findings. The full report has 1398 findings; this export holds 139 of them. Breakdown of the 139:
+
+| Subcategory | Findings |
+| :--- | ---: |
+| File Access | 98 |
+| Cryptography (weak RNG) | 21 |
+| Denial of Service (non-literal `RegExp`) | 8 |
+| Command Injection (dynamic function lookup) | 8 |
+| Insecure Storage | 2 |
+| HTTP | 1 |
+| Insecure Modules / Libraries | 1 |
+
+Most findings are false positives, for example test code that reads fixed repo paths. A few are real:
+- `Math.random` in the deterministic engine;
+- path traversal in the dev-server asset middleware.
+
+The cards below fix the real issues and record the accepted false positives in one place, so the findings stay triaged and nothing is fixed one by one.
+
+### VC-229 · Seeded RNG in the engine instead of `Math.random`
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** todo
+- **Goal:** the simulation in `src/game/` is deterministic again. Same seed plus same input gives the same particles, camera shake and ids. This covers 21 "weak RNG" findings.
+- **Description:** the weak-RNG findings are not a security risk. The real problem is determinism. Flagged files and lines:
+  - `src/game/engine/particleSystem.ts`: 21–29, 36, 37, 44, 46, 59, 63, 66;
+  - `src/game/engine/cameraManager.ts`: 82, 83;
+  - `src/game/logic/magic.ts`: 167, a projectile id;
+  - `src/game/engine/audio/bgmSynthesizer.ts`: 78;
+  - `src/game/engine/audio/sfxSynthesizer.ts`: 99.
+
+  There are 26 `Math.random` call sites in non-test `src/game/` code in total.
+- **How (AI):**
+  1. Add a small seeded PRNG module in `src/game/` (e.g. mulberry32 or xorshift). It must be allocation-free and owned by the engine, with a seed per session and per location.
+  2. Route particles and camera shake through it.
+  3. Replace random ids with a monotonic counter.
+  4. Audio synthesis is presentation-only: either seed it too, or keep `Math.random` there with an accepted-finding note (VC-232).
+  5. Add an arch test that forbids `Math.random` in `src/game/` outside the allowed files.
+  6. Add unit tests: same seed gives the same sequence.
+
+### VC-230 · Contain the dev-server character asset middleware
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Goal:** the `characterAssetsPlugin` middleware in `vite.config.ts` can no longer serve files outside `src/assets/characters`. This covers 6 findings: file access, `path.join` with user input, and `createReadStream`.
+- **Description:** `req.url` is joined into a filesystem path with no containment check. On the dev server, a path with `..` segments could read any file the process can read. The production build is not affected. Line 48, which reads `package.json`, is a false positive.
+- **How (AI):**
+  1. Decode the URL and `path.resolve` it against the base directory.
+  2. Reject (`next()` / 403) any result that is not inside the base, and do the same for the alias path.
+  3. Allow only `.png` / `.json`.
+  4. Replace the `any` middleware types with Connect / Vite types.
+  5. Add a unit test for the path guard, extracted as a pure function: a traversal attempt is rejected and a valid asset resolves.
+
+### VC-231 · Typed dispatch and allowlists for dynamic lookups
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Goal:** dynamic `obj[key](...)` calls and `obj[key] = value` writes in production code and scripts use closed, typed maps. This covers 6 "non-static function lookup" findings and 1 "prototype pollution" finding.
+- **Description:** flagged sites:
+  - `scripts/sprites/heroRender.ts`: 21;
+  - `scripts/sprites/propRender.ts`: 16;
+  - `scripts/sprites/render.ts`: 39;
+  - `scripts/sprites/tilesetRender.ts`: 18;
+  - `scripts/sprites/props/war_brazier.ts`: 601;
+  - `src/game-menu/layout/GameMenuDialog.tsx`: 242;
+  - `src/game/debug/debugCheatsController.ts`: 207 (`player[stat] = clamped`).
+
+  The 2 findings in `src/game/loop/__tests__/gameEngineLifecycle.unit.test.ts` go to VC-232.
+- **How (AI):**
+  1. Use `Record<Tier, DrawFn>` / `Record<TabId, Handler>` with own-key checks (`Object.hasOwn`) or a `switch`.
+  2. Write the debug stat setter as an explicit switch or allowlist over `PlayerStatKey`.
+  3. Keep the behaviour the same. Existing tests must pass, and add one test for an unknown key.
+
+### VC-232 · Record accepted static-analysis findings, with shared safe helpers
+- **Phase:** 5 · **Type:** chore / fix · **Class:** small · **Status:** todo
+- **Goal:** the remaining ~105 findings are false positives. Each is either removed with a shared helper or listed in an exclusion with a one-line reason.
+- **Description:** the findings in this card:
+
+  | Group | Findings | Where |
+  | :--- | ---: | :--- |
+  | Dynamic file paths in tests | ~92 | `src/tests/arch/**`, `src/tests/integration/engine/gameplayFeel.integration.test.ts` |
+  | Non-literal `RegExp` | 8 | `src/tests/arch/controlHints.test.ts`, `parallaxTaxonomy.test.ts`, `trademarkNames.test.ts`, `helpers/htmlTagBoundaryScanner.ts`, `assetReadinessAudit.unit.test.ts`, `atlasCatalog.unit.test.ts` |
+  | "Hardcoded token" | 2 | `id-token: write` in `deploy-pages.yml` and `release-promote.yml`: a GitHub OIDC permission, not a secret |
+  | HTTP | 1 | `fetch(url)` in `scripts/perf/parallaxRunner.ts`, which polls the localhost preview |
+  | Test RAF callbacks | 2 | `gameEngineLifecycle.unit.test.ts` |
+
+- **How (AI):**
+  1. Add a `repoPath(...segments)` helper in `src/tests/arch/helpers/` that resolves under the repo root and asserts containment. Use it in the arch tests where that is cheap.
+  2. Add an `escapeRegExp` helper for patterns built from tokens.
+  3. Put the analyzer exclusion (by path and rule) in the repo, with a reason per entry. Use the analyzer's config file if it supports one, otherwise a doc. List the accepted items in `docs/design/static-analysis-accepted.md`.
+  4. Re-run the analyzer and note the before / after counts in the PR.
+
+### VC-233 · Triage the rest of the static-analysis report
+- **Phase:** 5 · **Type:** review · **Class:** small · **Status:** todo (needs the full export from the owner)
+- **Goal:** the other ~1259 findings of the 1398 (not in the shared export) are grouped by rule and area the same way, as follow-up cards or accepted entries. Keep to a small number of cards.
+- **How (AI):**
+  1. Parse the full export and count by severity / category / rule / directory.
+  2. Classify each group as real, false positive or context-dependent for this codebase. Engine determinism and the passive UI count as context.
+  3. Add at most 3–4 grouped fix cards to the current phase file, and extend the VC-232 accepted list.
+
+---
+
 ## Z. Phase gate
 
 ### VC-199 · Phase 5 quality gate and 0.5.0
