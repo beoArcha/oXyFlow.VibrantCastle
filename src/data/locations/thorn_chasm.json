@@ -362,11 +362,11 @@
       },
       {
         "id": "mite_abyss",
-        "monsterKey": "gear_mite",
+        "monsterKey": "chasm_crawler",
         "x": 3320,
-        "y": 742,
+        "y": 732,
         "patrolMinX": 3270,
-        "patrolMaxX": 3430
+        "patrolMaxX": 3400
       },
       {
         "id": "gargoyle_east",
@@ -378,9 +378,9 @@
       },
       {
         "id": "warden_east",
-        "monsterKey": "aether_sentinel",
+        "monsterKey": "chasm_gargoyle",
         "x": 3920,
-        "y": 652,
+        "y": 672,
         "patrolMinX": 3640,
         "patrolMaxX": 4140
       }

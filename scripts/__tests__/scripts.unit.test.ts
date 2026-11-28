@@ -7,6 +7,9 @@ import {
   mergeCoverageRecords,
   parseLcov,
 } from "../coverage-gate";
+import { CANONICAL_ENEMY_REGISTRY } from "../../src/game/locations/parser/locationParser";
+import { validateLocation, type EnemyRegistry } from "../../src/tests/arch/helpers/levelLogic";
+import { loadLocationCatalog } from "../../src/tests/arch/helpers/levelLogic/catalog";
 import { runLevelValidation } from "../validate-level";
 import { assembleWikiShell } from "../build-distribution";
 
@@ -77,6 +80,34 @@ describe("CI & Distribution Scripts", () => {
       expect(summary.unknownIds).toEqual(["non_existent_world"]);
       expect(summary.passed).toBe(false);
     });
+
+    it("warns, without failing, when an enemy's themes exclude the location's world", () => {
+      // Arrange: courtyard places court_sentinel; tag it as belonging only to thorn_chasm.
+      const catalog = loadLocationCatalog();
+      const registry: EnemyRegistry = {
+        ...CANONICAL_ENEMY_REGISTRY,
+        court_sentinel: { ...CANONICAL_ENEMY_REGISTRY.court_sentinel, themes: ["thorn_chasm"] },
+      };
+
+      // Act
+      const violations = validateLocation(catalog["courtyard"], registry, catalog);
+      const mismatches = violations.filter((v) => v.code === "ENEMY_THEME_MISMATCH");
+
+      // Assert
+      expect(mismatches.map((v) => v.subject)).toContain("sentinel_arcade");
+      expect(mismatches.every((v) => v.severity === "warn")).toBe(true);
+    });
+
+    it("ships no enemy placed outside its themes", () => {
+      // Arrange + Act
+      const summary = runLevelValidation(["--all"]);
+      const mismatches = summary.reports.flatMap((r) =>
+        r.warnings.filter((w) => w.code === "ENEMY_THEME_MISMATCH").map((w) => `${r.locationId}:${w.subject}`)
+      );
+
+      // Assert
+      expect(mismatches).toEqual([]);
+    }, 60000);
   });
 
   describe("Wiki shell distribution assembler", () => {

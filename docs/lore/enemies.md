@@ -24,6 +24,8 @@ In *Vibrant Castle*, adversaries inside the 2034 Zone span **demons, devils, con
 
 ## 2. Shipped Enemy Roster (`src/data/enemies/enemies.json` — 19 Templates)
 
+Each template carries a `themes` tag (world ids it fits). `validate-level` warns (`ENEMY_THEME_MISMATCH`) when a placed enemy sits outside its themes. Placement counts below come from VC-216 (2026-11-28).
+
 *(Note on **N10**: Canonical PL names below come from `docs/lore/README.md` and resolve discrepancies between `src/i18n/modules/locations.ts` and `docs/wiki/pl/bestiary.md`.)*
 
 ### Training Targets (`isDummy: true`, Stationary)
@@ -34,26 +36,26 @@ In *Vibrant Castle*, adversaries inside the 2034 Zone span **demons, devils, con
 
 ### Reinterpreted Constructs & Robotics
 
-* **`gear_mite` (Gear Mite / *Trybik*):** `clockwork` · HP `35`, DEF `2`, ATK `10`, Speed `3.1`, Score `75`, XP `20` · `courtyard` (2), `thorn_chasm` (1), `ashen_catacombs` (1), `clocktower` (1). Micro-repair drone turned brass cog-beetle; `soul_gear_mite` (`bullet`, `0.20`).
+* **`gear_mite` (Gear Mite / *Trybik*):** `clockwork` · HP `35`, DEF `2`, ATK `10`, Speed `3.1`, Score `75`, XP `20` · `courtyard` (2), `ashen_catacombs` (1), `clocktower` (1). Micro-repair drone turned brass cog-beetle; `soul_gear_mite` (`bullet`, `0.20`).
 * **`lantern_warden` (Lantern Warden / *Latarniowy Stróż*):** `clockwork` (`isAerial`) · HP `70`, DEF `4`, ATK `17`, Speed `1.4`, Score `135`, XP `40` · `ashen_catacombs` (1), `alchemist_library` (1), `aether_sanctuary` (1), `eclipse_crown` (1). Autonomous patrol lamp turned floating brass beacon; `soul_lantern_warden` (`guardian`, `0.18`).
 * **`clockwork_owl_gargoyle` (Clockwork Owl Gargoyle / *Zegarowa Sowa-Gargulec*):** `clockwork` (`isAerial`) · HP `75`, DEF `4`, ATK `16`, Speed `2.4`, Score `150`, XP `45` · `courtyard` (1), `clocktower` (2), `aether_sanctuary` (1). Plant surveillance drone reimagined as a nocturnal brass owl; `soul_clockwork_owl` (`bullet`, `0.18`).
-* **`chrono_hound` (Chrono Hound / *Chrono-Ogar*):** `clockwork` · HP `85`, DEF `5`, ATK `22`, Speed `3.4`, Score `180`, XP `55` · `ashen_catacombs` (1), `clocktower` (1), `grand_bastion` (1), `eclipse_crown` (1). High-speed quadruped security robot caught in local time acceleration; `soul_chrono_hound` (`bullet`, `0.16`).
+* **`chrono_hound` (Chrono Hound / *Chrono-Ogar*):** `clockwork` · HP `85`, DEF `5`, ATK `22`, Speed `3.4`, Score `180`, XP `55` · `ashen_catacombs` (2), `clocktower` (1), `grand_bastion` (1), `eclipse_crown` (1). High-speed quadruped security robot caught in local time acceleration; `soul_chrono_hound` (`bullet`, `0.16`).
 * **`clockwork_automaton` (Clockwork Automaton / *Zegarowy Automat*):** `clockwork` · HP `130`, DEF `12`, ATK `28`, Speed `1.2`, Score `240`, XP `75` · `clocktower` (2), `alchemist_library` (1), `grand_bastion` (1). Heavy robotic factory loader recast as a steam-and-gear colossus; `soul_clockwork_automaton` (`enchant`, `0.14`).
 
 ### Cyborgs, Sentinels & Tactical Shells
 
-* **`court_sentinel` (Courtyard Sentinel / *Strażnik Dziedzińca*):** `sentinel` · HP `80`, DEF `8`, ATK `20`, Speed `1.6`, Score `160`, XP `50` · `courtyard` (2), `grand_bastion` (1). Augmented security chassis/armor fused with château plate; `soul_court_sentinel` (`guardian`, `0.15`).
-* **`aether_sentinel` (Aether Sentinel / *Strażnik Aetheru*):** `sentinel` · HP `110`, DEF `9`, ATK `24`, Speed `1.8`, Score `220`, XP `68` · `courtyard` (1), `thorn_chasm` (1), `ashen_catacombs` (1), `alchemist_library` (2), `aether_sanctuary` (2), `eclipse_crown` (1). High-tier cybernetic containment unit channeling raw rift beams; `soul_aether_sentinel` (`guardian`, `0.14`).
+* **`court_sentinel` (Courtyard Sentinel / *Strażnik Dziedzińca*):** `sentinel` · HP `80`, DEF `8`, ATK `20`, Speed `1.6`, Score `160`, XP `50` · `courtyard` (3), `grand_bastion` (1). Augmented security chassis/armor fused with château plate; `soul_court_sentinel` (`guardian`, `0.15`).
+* **`aether_sentinel` (Aether Sentinel / *Strażnik Aetheru*):** `sentinel` · HP `110`, DEF `9`, ATK `24`, Speed `1.8`, Score `220`, XP `68` · `alchemist_library` (2), `aether_sanctuary` (2), `eclipse_crown` (1). High-tier cybernetic containment unit channeling raw rift beams; `soul_aether_sentinel` (`guardian`, `0.14`).
 * **`bastion_sentinel_boss` (Bastion Sentinel Commander / *Komendant Straży Bastionu*):** `boss` · HP `280`, DEF `15`, ATK `38`, Speed `1.5`, Score `650`, XP `200` · `grand_bastion` (1), `eclipse_crown` (1). Heavy cyborg/exoskeleton commander enforcing the Sunlit Bastion perimeter and Crown approach; `soul_bastion_sentinel_boss` (`guardian`, `0.40`).
 * **`aether_archon` (Aether Archon / *Archont Aetheru*):** `boss` (`isAerial`) · HP `220`, DEF `12`, ATK `36`, Speed `2.0`, Score `500`, XP `150` · `aether_sanctuary` (1), `eclipse_crown` (1). Elevated telemetry/neural command frame bound with celestial rift power; `soul_aether_archon` (`bullet`, `0.35`).
 
 ### Demons, Devils, Rift Fauna & Echoes
 
-* **`chasm_crawler` (Chasm Crawler / *Pełzacz Rozpadliny*):** `beast` · HP `55`, DEF `3`, ATK `15`, Speed `2.5`, Score `110`, XP `32` · `thorn_chasm` (2), `ashen_catacombs` (1). Mutated trench arthropod lurking under rock ledges; `soul_chasm_crawler` (`bullet`, `0.16`).
+* **`chasm_crawler` (Chasm Crawler / *Pełzacz Rozpadliny*):** `beast` · HP `55`, DEF `3`, ATK `15`, Speed `2.5`, Score `110`, XP `32` · `thorn_chasm` (3), `ashen_catacombs` (1). Mutated trench arthropod lurking under rock ledges; `soul_chasm_crawler` (`bullet`, `0.16`).
 * **`thorn_creeper` (Thorn Creeper / *Cierniowy Pędnik*):** `flora` (stationary) · HP `65`, DEF `4`, ATK `16`, Score `115`, XP `34` · `thorn_chasm` (1). Rift-warped conservatory briar firing amber spines; `soul_thorn_creeper` (`bullet`, `0.18`).
 * **`aether_wisp` (Aether Wisp / *Iskra Aetheru*):** `spirit` (`isAerial`) · HP `30`, DEF `1`, ATK `12`, Speed `2.8`, Score `90`, XP `25` · `ashen_catacombs` (1), `alchemist_library` (2), `aether_sanctuary` (2). Condensed ambient mana and lingering rift echo; `soul_aether_wisp` (`enchant`, `0.22`).
 * **`gargoyle_scout` (Gargoyle Scout / *Zwiadowca Gargulców*):** `gargoyle` (`isAerial`) · HP `55`, DEF `3`, ATK `14`, Speed `2.9`, Score `120`, XP `36` · `thorn_chasm` (1), `clocktower` (1). Fast winged sentinel scanning high approaches; `soul_gargoyle_scout` (`enchant`, `0.18`).
-* **`chasm_gargoyle` (Chasm Gargoyle / *Gargulec z Rozpadliny*):** `gargoyle` (`isAerial`) · HP `70`, DEF `5`, ATK `18`, Speed `2.6`, Score `140`, XP `42` · `thorn_chasm` (2). Stone sculpture animated by lesser infernal hosts; `soul_chasm_gargoyle` (`bullet`, `0.15`).
+* **`chasm_gargoyle` (Chasm Gargoyle / *Gargulec z Rozpadliny*):** `gargoyle` (`isAerial`) · HP `70`, DEF `5`, ATK `18`, Speed `2.6`, Score `140`, XP `42` · `thorn_chasm` (3). Stone sculpture animated by lesser infernal hosts; `soul_chasm_gargoyle` (`bullet`, `0.15`).
 * **`bastion_gargoyle` (Bastion Gargoyle / *Gargulec Bastionu*):** `gargoyle` (`isAerial`) · HP `105`, DEF `8`, ATK `22`, Speed `2.2`, Score `200`, XP `60` · `grand_bastion` (2), `eclipse_crown` (1). Iron-reinforced gargoyle host guarding upper ramparts; `soul_bastion_gargoyle` (`guardian`, `0.15`).
 * **`shadow_knight` (Shadow Knight / *Rycerz Cienia*):** `elite` · HP `160`, DEF `10`, ATK `32`, Speed `2.2`, Score `320`, XP `110` · `ashen_catacombs` (1), `alchemist_library` (1), `grand_bastion` (1), `eclipse_crown` (1). Elite infernal duelist / void-armored echo mirroring fast blade dashes; `soul_shadow_knight` (`enchant`, `0.20`).
 

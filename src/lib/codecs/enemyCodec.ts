@@ -33,6 +33,7 @@ export interface DomainEnemyTemplate {
   };
   stats: EnemyStatsSchema;
   abilities?: string[];
+  themes?: string[];
   soulDrop?: EnemySoulDropSchema;
   elementalResistances?: Record<string, number>;
   bestiary?: EnemyBestiaryConfigSchema;
@@ -63,6 +64,7 @@ export class EnemyCodec implements Codec<EnemyJsonSchema, DomainEnemyTemplate> {
       },
       stats: { ...d.stats },
       abilities: d.abilities ? [...d.abilities] : undefined,
+      themes: d.themes ? [...d.themes] : undefined,
       soulDrop: d.soulDrop ? { ...d.soulDrop, i18n: { ...d.soulDrop.i18n } } : undefined,
       elementalResistances: d.elementalResistances ? { ...d.elementalResistances } : undefined,
       bestiary: d.bestiary ? { ...d.bestiary } : undefined,
@@ -87,6 +89,7 @@ export class EnemyCodec implements Codec<EnemyJsonSchema, DomainEnemyTemplate> {
       },
       stats: { ...domain.stats },
       abilities: domain.abilities ? [...domain.abilities] : undefined,
+      themes: domain.themes ? [...domain.themes] : undefined,
       soulDrop: domain.soulDrop ? { ...domain.soulDrop, i18n: { ...domain.soulDrop.i18n } } : undefined,
       elementalResistances: domain.elementalResistances ? { ...domain.elementalResistances } : undefined,
       bestiary: domain.bestiary ? { ...domain.bestiary } : undefined,

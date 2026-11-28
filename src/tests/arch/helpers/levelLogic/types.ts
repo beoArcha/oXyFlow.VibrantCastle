@@ -20,6 +20,8 @@ export interface EnemyTemplateLike {
   isAerial: boolean;
   dimensions: { width: number; height: number };
   stats: { speed: number };
+  /** World ids this enemy fits; when present, placement outside them is a WARN. */
+  themes?: readonly string[];
 }
 
 export type EnemyRegistry = Readonly<Record<string, EnemyTemplateLike>>;

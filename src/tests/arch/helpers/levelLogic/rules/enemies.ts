@@ -92,6 +92,19 @@ function aerialEnemyChecks(ctx: LevelContext, e: Placement, tpl: EnemyTemplateLi
   return [violation("info", "AERIAL_RANGED_ONLY", e.id, `aerial enemy '${e.id}' hovers ${Math.round(minGap)}px above the nearest reachable surface (spell-only target)`)];
 }
 
+function themeCheck(ctx: LevelContext, e: Placement, tpl: EnemyTemplateLike): Violation[] {
+  const world = ctx.blueprint.worldId ?? ctx.blueprint.id;
+  if (!tpl.themes || tpl.themes.length === 0 || tpl.themes.includes(world)) return [];
+  return [
+    violation(
+      "warn",
+      "ENEMY_THEME_MISMATCH",
+      e.id,
+      `enemy '${e.id}' (${e.monsterKey}) is tagged for [${tpl.themes.join(", ")}] but sits in world '${world}'`
+    ),
+  ];
+}
+
 export const enemyPlacement: Rule = (ctx) => {
   const out: Violation[] = [];
   for (const e of ctx.blueprint.layout.enemies ?? []) {
@@ -100,6 +113,7 @@ export const enemyPlacement: Rule = (ctx) => {
       out.push(violation("error", "ENEMY_TEMPLATE", e.id, `enemy '${e.id}' has unknown monsterKey '${e.monsterKey}'`));
       continue;
     }
+    out.push(...themeCheck(ctx, e, tpl));
     const p = patrolOf(e, tpl);
     if (!withinBounds(p.sweep, ctx.world.width, ctx.world.height)) {
       out.push(violation("error", "ENEMY_OUT_OF_BOUNDS", e.id, `enemy '${e.id}' sweep x ${p.sweep.x}..${p.sweep.x + p.sweep.w}, y ${p.sweep.y}..${p.sweep.y + p.sweep.h} leaves the world`));

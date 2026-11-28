@@ -76,6 +76,7 @@ Every portal targets an existing location and valid entry (`src/tests/arch/locat
 * **Identity**: `id`, `nameKey`, `defaultName`, `category` (`construct`, `clockwork`, `sentinel`, `gargoyle`, `beast`, `spirit`, `flora`, `elite`, `boss`).
 * **Dimensions & Physics**: `dimensions.width`, `dimensions.height`, `isAerial`, `isDummy`.
 * **Combat Stats**: `stats.health`, `maxHealth`, `speed`, `attackPower`, `scoreReward`, `defense`, `xpReward`. Today enemies patrol only (`attackPower` and `abilities` are data-only backlog).
+* **Enemy Themes (`themes`)**: optional list of world ids an enemy fits. `validate-level` warns (`ENEMY_THEME_MISMATCH`) when a placement sits outside them.
 * **Elemental Multipliers (`elementalResistances`)**: Damage multipliers (`< 1.0` resists, `> 1.0` vulnerable) across elements (`physical`, `fire`, `frost`, `lightning`, `holy`, `shadow`, `aether`, `astral`, `chrono`).
 * **Soul Drop Metadata**: `soulId`, `type` (`bullet`, `guardian`, `enchant`), `dropRate`, `grantedSkillId`, `manaCost`, and i18n keys (data-only backlog).
 * **Atlas Binding**: `atlas.presetId` selects the folder under `src/assets/enemies/<id>/`, allowing multiple templates to share a sheet. `proceduralFallback` provides fallback colors when no sheet loads.

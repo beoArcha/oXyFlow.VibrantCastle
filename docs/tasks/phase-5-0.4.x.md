@@ -612,13 +612,84 @@ Bugs and fixes reported by the owner from play on 2026-11-28, followed by featur
   5. Add unit tests.
 
 ### VC-216 · Audit enemy placement against world themes
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo (coordinates with VC-130 / VC-131)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28) (coordinates with VC-130 / VC-131)
 - **Goal:** every enemy fits the location it appears in.
 - **Description:** some monsters do not fit their location. Example: the pale crystal / ice humanoid in a castle map belongs in an ice world or the alchemist's laboratory.
 - **How (AI):**
   1. List enemies per location, with a theme tag per enemy in `src/data/enemies`.
   2. Move or replace mismatches in the location data.
   3. Add a validator rule (`scripts/validate-level.ts`) that warns when an enemy's theme tags do not include the location's world.
+- **Outcome (2026-11-28):** `themes` (optional `string[]` of world ids) added to every enemy in `enemies.json`, to the enemy schema and codec, and to the level-logic enemy rule, which emits `ENEMY_THEME_MISMATCH` as a WARN. Four placements were mismatched and were swapped for existing types. No new art or enemy types were added. The shipped maps have no theme warnings.
+- **Note on the example:** no pale crystal / ice enemy exists in `enemies.json` and no ice world exists. The closest match was the `aether_sentinel` (`sentinel_gate`) in the courtyard, which is the castle-map case the owner described. The same type was also off-theme in `thorn_chasm` and `ashen_catacombs`.
+
+**Audit table (60 placements, `fits?` judged against the world's lore in `docs/lore/worlds/`):**
+
+| Location | Placement (id: enemy) | Fits? | Action |
+| :--- | :--- | :--- | :--- |
+| courtyard | dummy_1: training_dummy | yes | keep |
+| courtyard | dummy_terrace: training_target | yes | keep |
+| courtyard | mite_crypt: gear_mite | yes | keep (maintenance bots) |
+| courtyard | sentinel_arcade: court_sentinel | yes | keep |
+| courtyard | mite_mid: gear_mite | yes | keep |
+| courtyard | owl_courtyard: clockwork_owl_gargoyle | yes | keep (surveillance owls) |
+| courtyard | grand_dummy_tower: grand_dummy | yes | keep |
+| courtyard | sentinel_gate: aether_sentinel | **no** | replaced with `court_sentinel` (y 772 to 776 so feet stay on the same line) |
+| courtyard | sentinel_final: court_sentinel | yes | keep |
+| aether_sanctuary | sanc_wisp_1: aether_wisp | yes | keep |
+| aether_sanctuary | sanc_sentinel_1: aether_sentinel | yes | keep |
+| aether_sanctuary | sanc_owl_1: clockwork_owl_gargoyle | yes | keep (telemetry drones) |
+| aether_sanctuary | sanc_sentinel_2: aether_sentinel | yes | keep |
+| aether_sanctuary | sanc_warden_secret: lantern_warden | yes | keep |
+| aether_sanctuary | sanc_wisp_2: aether_wisp | yes | keep |
+| aether_sanctuary | sanc_archon_boss: aether_archon | yes | keep |
+| alchemist_library | lib_sentinel_ground: aether_sentinel | yes | keep (containment unit) |
+| alchemist_library | lib_wisp_west: aether_wisp | yes | keep |
+| alchemist_library | lib_sentinel_mid: aether_sentinel | yes | keep |
+| alchemist_library | lib_warden_stacks: lantern_warden | yes | keep |
+| alchemist_library | lib_auto_stacks: clockwork_automaton | yes | keep (lab automation) |
+| alchemist_library | lib_wisp_east: aether_wisp | yes | keep |
+| alchemist_library | lib_knight_rotunda: shadow_knight | yes | keep |
+| ashen_catacombs | cat_crawler_1: chasm_crawler | yes | keep |
+| ashen_catacombs | cat_warden_1: lantern_warden | yes | keep |
+| ashen_catacombs | cat_mite_alcove: gear_mite | yes | keep (service tunnels) |
+| ashen_catacombs | cat_hound_hall: chrono_hound | yes | keep |
+| ashen_catacombs | cat_wisp_well: aether_wisp | yes | keep |
+| ashen_catacombs | cat_sentinel_lever: aether_sentinel | **no** | replaced with `chrono_hound` (similar ground unit, 85 HP / 22 ATK vs 110 / 24); y 1012 to 1058 |
+| ashen_catacombs | cat_knight_chapel: shadow_knight | yes | keep |
+| clocktower | tower_mite_base: gear_mite | yes | keep |
+| clocktower | tower_hound_base: chrono_hound | yes | keep |
+| clocktower | tower_auto_1: clockwork_automaton | yes | keep |
+| clocktower | tower_owl_mid: clockwork_owl_gargoyle | yes | keep |
+| clocktower | tower_target_nook: training_target | yes | keep |
+| clocktower | tower_auto_2: clockwork_automaton | yes | keep |
+| clocktower | tower_owl_upper: clockwork_owl_gargoyle | yes | keep |
+| clocktower | tower_scout_summit: gargoyle_scout | yes | keep (roof gargoyle) |
+| eclipse_crown | ec_hound_base: chrono_hound | yes | keep |
+| eclipse_crown | ec_sentinel_spire: aether_sentinel | yes | keep (containment ring) |
+| eclipse_crown | ec_warden_pinnacle: lantern_warden | yes | keep |
+| eclipse_crown | ec_gargoyle_corona: bastion_gargoyle | yes | keep |
+| eclipse_crown | ec_knight_pier: shadow_knight | yes | keep |
+| eclipse_crown | ec_archon_throne: aether_archon | yes | keep |
+| eclipse_crown | ec_monarch_boss: bastion_sentinel_boss | yes | keep |
+| grand_bastion | bas_sentinel_1: court_sentinel | yes | keep |
+| grand_bastion | bas_gargoyle_1: bastion_gargoyle | yes | keep |
+| grand_bastion | bas_auto_1: clockwork_automaton | yes | keep |
+| grand_bastion | bas_hound_1: chrono_hound | yes | keep |
+| grand_bastion | bas_knight_keep: shadow_knight | yes | keep |
+| grand_bastion | bas_gargoyle_2: bastion_gargoyle | yes | keep |
+| grand_bastion | bas_commander_boss: bastion_sentinel_boss | yes | keep |
+| thorn_chasm | crawler_west: chasm_crawler | yes | keep |
+| thorn_chasm | gargoyle_gorge_1: chasm_gargoyle | yes | keep |
+| thorn_chasm | creeper_mesa: thorn_creeper | yes | keep |
+| thorn_chasm | crawler_mesa: chasm_crawler | yes | keep |
+| thorn_chasm | scout_canopy: gargoyle_scout | yes | keep |
+| thorn_chasm | mite_abyss: gear_mite | **no** | replaced with `chasm_crawler` (lore gives maintenance critters to the crawler); patrol max 3430 to 3400 so it stays on its ledge |
+| thorn_chasm | gargoyle_east: chasm_gargoyle | yes | keep |
+| thorn_chasm | warden_east: aether_sentinel | **no** | replaced with `chasm_gargoyle` (aerial, y 652 to 672 hovering just above the ledge) |
+
+**Difficulty deltas (HP / ATK):** sentinel_gate 110/24 to 80/20; sentinel-to-hound at ashen 110/24 to 85/22; mite_abyss 35/10 to 55/15; warden_east 110/24 to 70/18. The first and last are slightly easier and the mite is harder. Review should confirm this is acceptable.
+
+**Verification:** `bun scripts/validate-level.ts` on courtyard, thorn_chasm, ashen_catacombs and the other five maps shows no errors. `bun run typecheck`, `bun test:unit`, `bun test:integration`, `bun test:arch` and `bun test:scripts` all pass.
 
 ### VC-217 · Clear the save game, with a confirmation modal
 - **Phase:** 5 · **Type:** feat · **Class:** small · **Status:** todo (depends on VC-167)
