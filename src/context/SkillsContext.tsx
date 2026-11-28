@@ -57,9 +57,17 @@ export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine
     return getSkillTreeNodesForCharacter(activeCharacter);
   }, [activeCharacter]);
 
-  const [rawSelectedSkillId, setSelectedSkillId] = useState<string | null>(() => {
+  const [rawSelectedSkillId, setRawSelectedSkillId] = useState<string | null>(() => {
     return skillTreeNodes[0]?.id || null;
   });
+  const [prevTreeKey, setPrevTreeKey] = useState(activeCharacter);
+
+  if (activeCharacter !== prevTreeKey) {
+    setPrevTreeKey(activeCharacter);
+    if (skillTreeNodes.length > 0) {
+      setRawSelectedSkillId(skillTreeNodes[0].id);
+    }
+  }
 
   const selectedSkillId = useMemo(() => {
     if (rawSelectedSkillId && skillTreeNodes.some((n) => n.id === rawSelectedSkillId)) {
@@ -146,7 +154,7 @@ export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine
       activeCharacter,
       skillTreeNodes,
       selectedSkillId,
-      setSelectedSkillId,
+      setSelectedSkillId: setRawSelectedSkillId,
       selectedNode,
       unlockedSkills,
       skillPoints,
@@ -168,7 +176,7 @@ export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine
       activeCharacter,
       skillTreeNodes,
       selectedSkillId,
-      setSelectedSkillId,
+      setRawSelectedSkillId,
       selectedNode,
       unlockedSkills,
       skillPoints,
