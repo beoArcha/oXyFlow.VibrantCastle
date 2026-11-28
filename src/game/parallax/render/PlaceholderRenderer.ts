@@ -81,8 +81,6 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
   private opaqueSurfaceKey = "";
   private opaqueSurfaceWidth = -1;
   private opaqueSurfaceHeight = -1;
-  private opaqueSurfaceScale = -1;
-  private backingScale = 1;
 
   constructor(deps: PlaceholderRendererDeps = {}) {
     this.surfaceFactory = deps.surfaceFactory;
@@ -98,14 +96,6 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
     this.gradientCache.clear();
     resetLinearGradientSpec(this.gradientSpec);
     this.releaseOpaqueSurface();
-  }
-
-  /**
-   * Sets the backing-store pixels per viewport unit (canvas scale factor). The cached surface is
-   * rebuilt at the new resolution on the next draw.
-   */
-  public setBackingScale(scale: number): void {
-    this.backingScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
   }
 
   /**
@@ -143,8 +133,7 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
       cached !== null &&
       this.opaqueSurfaceKey === this.gradientSpec.key &&
       this.opaqueSurfaceWidth === viewportWidth &&
-      this.opaqueSurfaceHeight === viewportHeight &&
-      this.opaqueSurfaceScale === this.backingScale;
+      this.opaqueSurfaceHeight === viewportHeight;
     const surface = isCurrent ? cached : this.buildOpaqueSurface(viewportWidth, viewportHeight);
     if (!surface) return false;
 
@@ -390,10 +379,10 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
   private buildOpaqueSurface(width: number, height: number): PlaceholderSurfaceTarget | null {
     const factory = this.surfaceFactory;
     if (!factory) return null;
-    // The surface is sized in backing-store pixels and rounded up, so a fractional viewport or
-    // scale never leaves a transparent last row or column. The paint covers the whole surface.
-    const pixelWidth = Math.max(1, Math.ceil(width * this.backingScale));
-    const pixelHeight = Math.max(1, Math.ceil(height * this.backingScale));
+    // Sized in viewport units and rounded up, so a fractional viewport never leaves a transparent
+    // last row or column. The paint covers the whole surface.
+    const pixelWidth = Math.max(1, Math.ceil(width));
+    const pixelHeight = Math.max(1, Math.ceil(height));
     const target = factory(pixelWidth, pixelHeight);
     if (!target) return null;
     const paint = target.ctx;
@@ -427,7 +416,6 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
     this.opaqueSurfaceKey = spec.key;
     this.opaqueSurfaceWidth = width;
     this.opaqueSurfaceHeight = height;
-    this.opaqueSurfaceScale = this.backingScale;
     return ready;
   }
 
@@ -437,7 +425,6 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
     this.opaqueSurfaceKey = "";
     this.opaqueSurfaceWidth = -1;
     this.opaqueSurfaceHeight = -1;
-    this.opaqueSurfaceScale = -1;
   }
 }
 

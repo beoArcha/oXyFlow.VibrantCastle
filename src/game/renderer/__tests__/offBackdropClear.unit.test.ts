@@ -78,6 +78,39 @@ describe("GameRenderer canvas clear with off-mode backdrop", () => {
     expect(ctx.getClearRectCalls().length).toBe(0);
   });
 
+  it("does not rebuild the off backdrop surface when only the DPR changes", () => {
+    // Arrange
+    // The gradient is smooth, so it upscales to a higher DPR without visible loss. The surface
+    // stays in logical viewport units and is reused.
+    const { canvas } = createMockCanvas(800, 600);
+    const surfaceSizes: [number, number][] = [];
+    const parallaxSystem = new ParallaxSystem({
+      registry: FAKE_REGISTRY,
+      loader: FAKE_LOADER,
+      flags: FAKE_FLAGS,
+      parallaxQuality: "off",
+      placeholderRenderer: new PlaceholderRenderer({
+        surfaceFactory: (width, height) => {
+          surfaceSizes.push([width, height]);
+          return { source: {} as CanvasImageSource, ctx: createMockContext2D(width, height) };
+        },
+      }),
+    });
+    const renderer = new GameRenderer(canvas, { parallaxSystem }, { hardwareAcceleration: false });
+    const location = makeOffLocation();
+
+    // Act
+    renderer.setDimensions(800, 600, 1);
+    renderer.render([], [], [], [], [], camera(), 3000, 1000, location);
+    const viewportAtDpr1 = renderer.viewportWidth;
+    renderer.setDimensions(800, 600, 2);
+    renderer.render([], [], [], [], [], camera(), 3000, 1000, location);
+
+    // Assert
+    expect(renderer.viewportWidth).toBeCloseTo(viewportAtDpr1, 5);
+    expect(surfaceSizes.length).toBe(1);
+  });
+
   it("keeps the canvas clear when camera shake offsets the backdrop", () => {
     // Arrange
     const { canvas, ctx } = createMockCanvas(800, 600);

@@ -188,28 +188,6 @@ describe("PlaceholderRenderer cached off backdrop", () => {
     expect(surfaces.created[0].getFillRectCalls()).toEqual([{ x: 0, y: 0, w: 1001, h: 626 }]);
   });
 
-  it("rebuilds at the new resolution when the backing scale changes, and not otherwise", () => {
-    // Arrange
-    const surfaces = createSurfaceSpy();
-    const renderer = new PlaceholderRenderer({ surfaceFactory: surfaces.factory });
-    const mainCtx = createMockContext2D(1000, 625);
-    const location = makeLocation();
-    renderer.renderCachedGradientBackdrop(mainCtx, location, 1000, 625);
-
-    // Act
-    renderer.setBackingScale(2);
-    renderer.renderCachedGradientBackdrop(mainCtx, location, 1000, 625);
-    renderer.setBackingScale(2);
-    renderer.renderCachedGradientBackdrop(mainCtx, location, 1000, 625);
-
-    // Assert
-    expect(surfaces.sizes).toEqual([
-      [1000, 625],
-      [2000, 1250],
-    ]);
-    expect(surfaces.released).toBe(1);
-  });
-
   it("releases both the committed bitmap and the paint target when the surface is rebuilt", () => {
     // Arrange
     let bitmapClosed = 0;
