@@ -2,6 +2,7 @@ import type { LocationDefinition } from "@game/locations/types";
 import type { ParallaxLayerSchema } from "@game/locations/schema/locationSchema";
 import type { ISectorAtmosphericRenderer } from "@game/renderer/background/atmospheric/atmosphericSectorRenderer";
 import { createLayerRect, resolveFarBackdropRect } from "@game/renderer/background/parallaxGeometry";
+import { isDrawableReady, resolveNaturalHeight, resolveNaturalWidth } from "@game/engine/drawableReadiness";
 import {
   BoundedLinearGradientCache,
   createLinearGradientSpec,
@@ -59,7 +60,7 @@ export class ParallaxBackdropRenderer {
     for (let i = 0; i < farLayers.length; i++) {
       const layer = farLayers[i];
       const img = this.resolveImage(layer);
-      if (!img || !img.complete || img.naturalWidth === 0 || img.naturalHeight === 0) continue;
+      if (!isDrawableReady(img)) continue;
 
       const isOpaqueFar = layer.opaque === true;
       const rawAlpha = layer.opacity !== undefined ? layer.opacity : 1;
@@ -75,7 +76,7 @@ export class ParallaxBackdropRenderer {
       }
 
       // Overscan slightly by 6% horizontally so the far horizon glides subtly without exposing viewport edges.
-      resolveFarBackdropRect(this.farRect, img.naturalWidth, img.naturalHeight, viewportWidth * 1.06, viewportHeight * 1.03);
+      resolveFarBackdropRect(this.farRect, resolveNaturalWidth(img), resolveNaturalHeight(img), viewportWidth * 1.06, viewportHeight * 1.03);
       const srcPixelW = resolveSourcePixelWidth(img);
       const srcPixelH = resolveSourcePixelHeight(img);
       const pixelScale = ctx.canvas ? ctx.canvas.width / Math.max(1, viewportWidth) : 1;
@@ -152,7 +153,7 @@ export class ParallaxBackdropRenderer {
     for (let i = 0; i < bossLayers.length; i++) {
       const layer = bossLayers[i];
       const img = this.resolveImage(layer);
-      if (!img || !img.complete || img.naturalWidth === 0) continue;
+      if (!isDrawableReady(img)) continue;
 
       ctx.save();
       const baseOpacity = layer.opacity !== undefined ? layer.opacity : tier === "boss_world" ? 0.88 : 0.72;
@@ -161,7 +162,7 @@ export class ParallaxBackdropRenderer {
         ctx.globalCompositeOperation = layer.blendMode;
       }
 
-      resolveFarBackdropRect(this.farRect, img.naturalWidth, img.naturalHeight, viewportWidth * 1.06, viewportHeight * 1.04);
+      resolveFarBackdropRect(this.farRect, resolveNaturalWidth(img), resolveNaturalHeight(img), viewportWidth * 1.06, viewportHeight * 1.04);
       const srcPixelW = resolveSourcePixelWidth(img);
       const srcPixelH = resolveSourcePixelHeight(img);
       const pixelScale = ctx.canvas ? ctx.canvas.width / Math.max(1, viewportWidth) : 1;
@@ -245,7 +246,7 @@ export class ParallaxBackdropRenderer {
       if (layer.opaque !== true) continue;
       if (layer.blendMode && layer.blendMode !== "source-over") continue;
       const img = this.resolveImage(layer);
-      if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      if (isDrawableReady(img)) {
         return true;
       }
     }

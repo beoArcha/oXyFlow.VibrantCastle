@@ -29,6 +29,9 @@ const FPS_INFO_BUFFER = {
   showFps: false,
 };
 
+/** Id of the location last handed to `enterLocation()`; `enterLocation()` runs only when it changes. */
+let lastEnteredLocationId: string | undefined;
+
 /**
  * Executes decoupled Canvas 2D scene rendering pass with camera tracking and sub-pixel interpolation.
  */
@@ -36,9 +39,13 @@ export function renderEngineFrame(host: IEngineFrameRenderHost, interpolationAlp
   const renderer = host.getRenderer();
   if (!renderer) return;
 
-  // Idempotent (string compare): starts layer preload/eviction on any location switch path.
-  if (host.currentLocation) {
-    void defaultLocationAssetLifecycle.enterLocation(host.currentLocation.id);
+  // Starts layer preload/eviction on a location switch only; the id is remembered so steady frames skip it.
+  const locationId = host.currentLocation?.id;
+  if (locationId === undefined) {
+    lastEnteredLocationId = undefined;
+  } else if (locationId !== lastEnteredLocationId) {
+    lastEnteredLocationId = locationId;
+    void defaultLocationAssetLifecycle.enterLocation(locationId);
   }
 
   const cameraState = host.cameraManager.update(

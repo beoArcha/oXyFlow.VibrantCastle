@@ -529,7 +529,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 - **How (AI):** reset the probe window and `hasProbeDowngraded` flag when target FPS changes in `setTargetFps`, apply `initialTargetFps` to `fpsManager` in the constructor, and add AAA unit tests covering `60 <-> 120` switches.
 
 ### VC-207 · Remove per-frame `render()` allocations and unify drawable readiness checks
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** eliminate repeated Promise/object/string allocations in `render()` hot paths and guard non-extensible `ImageBitmap` readiness checks.
 - **Description:** `EngineFrameRenderer` (`src/game/loop/engineFrameRenderer.ts:40-42`) calls async `enterLocation()` every frame; `StructureRenderer.renderGoalPortal` (`src/game/renderer/structureRenderer.ts:183-192, 203`) allocates an options literal and fallback `cacheKey` string per portal per frame; `parallaxTiling.ts:227-228` and `ParallaxBackdropRenderer.ts:62, 155` check `.complete`/`.naturalWidth` directly even when `attachBitmapImageMetrics` (`browserBitmapDecoder.ts:58`) skips non-extensible bitmaps.
 - **How (AI):** skip `enterLocation()` in `EngineFrameRenderer` when `currentLocation.id` has not changed, preallocate `goalOptions` and reuse cache keys in `StructureRenderer`, route readiness checks through shared drawable helpers, and verify with allocation tests.
