@@ -1,4 +1,4 @@
-import { Player, Enemy, Entity, Projectile, InputMap } from "@game/types";
+import { Player, Enemy, Entity, Projectile, InputMap, PlayerId } from "@game/types";
 import { ICombatSystem } from "../engine/combatSystem";
 import { GamePhysicsEngine } from "../physics/physics";
 import { CameraManager } from "../engine/cameraManager";
@@ -45,6 +45,16 @@ export class EngineSimulationStep {
   private readonly upHeldLastTick: Map<string, boolean> = new Map();
 
   constructor(private readonly context: IEngineSimulationContext) {}
+
+  /**
+   * Level load: records the current Up state as already held, so an Up held through a load
+   * does not count as a press on the first tick (VC-157).
+   */
+  public resetInteractEdges(): void {
+    this.upHeldLastTick.clear();
+    this.upHeldLastTick.set(PlayerId.Player1, this.context.getInputs(PlayerId.Player1).up);
+    this.upHeldLastTick.set(PlayerId.Player2, this.context.getInputs(PlayerId.Player2).up);
+  }
 
   public execute(
     effectiveDt: number,

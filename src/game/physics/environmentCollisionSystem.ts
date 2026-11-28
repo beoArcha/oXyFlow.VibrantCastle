@@ -77,8 +77,13 @@ export class EnvironmentCollisionSystem implements IEnvironmentCollisionSystem {
         // Skip fully opened gates
         if (isGateOpen(entity)) continue;
 
-        // Portal grace period after transition prevents immediate re-trigger / ping-pong
-        if (entity.type === CollisionType.Goal && portalCooldownTimer > 0) {
+        // Portal grace period after transition prevents immediate re-trigger / ping-pong.
+        // Interact portals are exempt: they need a fresh Up press edge, so they cannot bounce on spawn.
+        if (
+          entity.type === CollisionType.Goal &&
+          portalCooldownTimer > 0 &&
+          entity.portalActivation !== "interact"
+        ) {
           continue;
         }
 

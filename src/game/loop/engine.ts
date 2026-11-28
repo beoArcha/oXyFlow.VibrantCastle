@@ -281,6 +281,10 @@ export class GameEngine implements IEngineSubsystemHost {
    * Restarts simulation randomness: reseeds the RNG and restarts projectile ids at proj_1.
    * Called by the level lifecycle on every level reset, so every load path gets the same state.
    */
+  public resetInteractEdgeState(): void {
+    this.c.simulationStep.resetInteractEdges();
+  }
+
   public resetSimulationRandomness(): void {
     this.rng.reseed(DEFAULT_SIMULATION_SEED);
     this.projectileIds.reset();

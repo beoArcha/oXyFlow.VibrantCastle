@@ -174,5 +174,47 @@ describe("Integration: portal activation modes", () => {
       expect(engine.currentLocationId).toBe("thorn_chasm");
       expect(engine.isInteractPromptVisible).toBe(false);
     });
+
+    it("keeps blocking a touch portal that overlaps the hero during the post-load cooldown", () => {
+      // Given a level loaded with a touch portal overlapping the hero (cooldown running)
+      engine.resetLevel("courtyard");
+      engine.entities = [createPortal("touch")];
+      standHeroInPortal();
+
+      // When a tick passes inside the cooldown
+      engine.fixedUpdate(1.0);
+
+      // Then the touch portal does not fire
+      expect(engine.portalCooldownTimer).toBeGreaterThan(0);
+      expect(engine.currentLocationId).toBe("courtyard");
+    });
+  });
+
+  describe("when an interact portal overlaps the hero right after a level load", () => {
+    it("does not fire for Up held through the load, then fires on a fresh press during the cooldown", () => {
+      // Given Up is already held when the level loads
+      inputs.setAction("up", true);
+      engine.resetLevel("courtyard");
+      engine.entities = [createPortal("interact")];
+      standHeroInPortal();
+
+      // When the hero is spawned overlapping the portal with Up still held
+      engine.fixedUpdate(1.0);
+
+      // Then it does not fire, and the prompt is shown during the cooldown
+      expect(engine.portalCooldownTimer).toBeGreaterThan(0);
+      expect(engine.currentLocationId).toBe("courtyard");
+      expect(engine.isInteractPromptVisible).toBe(true);
+
+      // When Up is released and pressed again while the cooldown still runs
+      inputs.setAction("up", false);
+      engine.fixedUpdate(1.0);
+      inputs.setAction("up", true);
+      engine.fixedUpdate(1.0);
+
+      // Then the portal fires
+      expect(engine.portalCooldownTimer).toBeGreaterThan(0);
+      expect(engine.currentLocationId).toBe("thorn_chasm");
+    });
   });
 });
