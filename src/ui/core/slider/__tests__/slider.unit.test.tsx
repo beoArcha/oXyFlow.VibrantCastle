@@ -37,7 +37,7 @@ describe("Slider Primitive Unit Tests (AAA)", () => {
 
   it("should trigger onChange when value is adjusted", async () => {
     // Arrange
-    const handleChange = mock((val: number) => {});
+    const handleChange = mock((_val: number) => {});
     const { container, changeInput } = await renderIntoDom(
       <Slider label="Master Volume" value={50} onChange={handleChange} />,
       { mode: "none" }
