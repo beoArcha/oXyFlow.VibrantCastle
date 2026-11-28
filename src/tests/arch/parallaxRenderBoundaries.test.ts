@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -17,7 +18,7 @@ function assertZeroViolations(violations: ImportViolation[], ruleDescription: st
 
 describe("Architectural Rule: Parallax Render Dependency Isolation", () => {
   const rootDir = process.cwd();
-  const parallaxRenderDir = path.join(rootDir, "src", "game", "parallax", "render");
+  const parallaxRenderDir = repoPath("src", "game", "parallax", "render");
 
   it("ensures zero production files under src/game/parallax/render import assetLoader or debugManager", () => {
     const renderFiles = getAllSourceFiles(parallaxRenderDir).filter(
@@ -35,9 +36,9 @@ describe("Architectural Rule: Parallax Render Dependency Isolation", () => {
   });
 
   it("ensures dead image parallax files are removed", () => {
-    const legacyImageRenderer = path.join(rootDir, "src", "game", "renderer", "parallax", "parallaxImageRenderer.ts");
-    const legacyOrchestrator = path.join(rootDir, "src", "game", "renderer", "parallaxRenderer.ts");
-    const legacyMultiLayer = path.join(rootDir, "src", "game", "renderer", "multiLayerBackgroundSystem.ts");
+    const legacyImageRenderer = repoPath("src", "game", "renderer", "parallax", "parallaxImageRenderer.ts");
+    const legacyOrchestrator = repoPath("src", "game", "renderer", "parallaxRenderer.ts");
+    const legacyMultiLayer = repoPath("src", "game", "renderer", "multiLayerBackgroundSystem.ts");
 
     expect(fs.existsSync(legacyImageRenderer)).toBe(false);
     expect(fs.existsSync(legacyOrchestrator)).toBe(false);

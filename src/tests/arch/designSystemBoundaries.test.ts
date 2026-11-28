@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -25,12 +26,12 @@ function assertZeroDesignViolations(
 
 describe("Design System Boundaries & UI Primitives Integrity", () => {
   const rootDir = process.cwd();
-  const developerDir = path.join(rootDir, "src", "developer");
-  const hudDir = path.join(rootDir, "src", "hud");
-  const gameMenuDir = path.join(rootDir, "src", "game-menu");
+  const developerDir = repoPath("src", "developer");
+  const hudDir = repoPath("src", "hud");
+  const gameMenuDir = repoPath("src", "game-menu");
   const dataStudioDir = path.join(developerDir, "subtabs", "datastudio");
-  const componentsDir = path.join(rootDir, "src", "components");
-  const uiPrimitivesDir = path.join(rootDir, "src", "ui", "primitives");
+  const componentsDir = repoPath("src", "components");
+  const uiPrimitivesDir = repoPath("src", "ui", "primitives");
 
   it("ensures zero forbidden HTML tags in src/developer/ subtabs and views via extensible registry", () => {
     const devTsxFiles = getAllSourceFiles(developerDir, /\.tsx$/).filter(
@@ -96,7 +97,7 @@ describe("Design System Boundaries & UI Primitives Integrity", () => {
 
   it("verifies that core UI primitives and controls exist and export foundational components from @ui", () => {
     expect(fs.existsSync(uiPrimitivesDir)).toBe(true);
-    const uiControlsDir = path.join(rootDir, "src", "ui", "controls");
+    const uiControlsDir = repoPath("src", "ui", "controls");
     expect(fs.existsSync(uiControlsDir)).toBe(true);
 
     const buttonPath = path.join(uiPrimitivesDir, "Button.tsx");
@@ -110,7 +111,7 @@ describe("Design System Boundaries & UI Primitives Integrity", () => {
     expect(fs.existsSync(textareaPath)).toBe(true);
 
     // Verify @ui index.ts re-exports primitives and controls
-    const uiIndexPath = path.join(rootDir, "src", "ui", "index.ts");
+    const uiIndexPath = repoPath("src", "ui", "index.ts");
     expect(fs.existsSync(uiIndexPath)).toBe(true);
     const indexContent = fs.readFileSync(uiIndexPath, "utf-8");
 
@@ -119,7 +120,7 @@ describe("Design System Boundaries & UI Primitives Integrity", () => {
   });
 
   it("ensures zero hardcoded hex color literals in source code of src/ui/", () => {
-    const uiDir = path.join(rootDir, "src", "ui");
+    const uiDir = repoPath("src", "ui");
     const uiFiles = getAllSourceFiles(uiDir, /\.(tsx|ts)$/).filter(
       (file) =>
         !file.includes("__tests__") &&
