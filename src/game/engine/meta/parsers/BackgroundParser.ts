@@ -6,15 +6,21 @@ export class BackgroundParser implements ISectionParser<IAtlasBackgroundConfig |
 
   public canParse(raw: unknown): boolean {
     if (typeof raw !== "object" || raw === null) return false;
-    const doc = raw as Record<string, any>;
-    return !!doc.background || !!doc.backgroundConfig || !!doc.atlas?.background;
+    const doc = raw as Record<string, unknown>;
+    const atlas = typeof doc.atlas === "object" && doc.atlas !== null
+      ? doc.atlas as Record<string, unknown>
+      : {};
+    return !!doc.background || !!doc.backgroundConfig || !!atlas.background;
   }
 
   public parse(raw: unknown): IAtlasBackgroundConfig | undefined {
     if (typeof raw !== "object" || raw === null) return { mode: "transparent" };
-    const doc = raw as Record<string, any>;
+    const doc = raw as Record<string, unknown>;
 
-    const bgObj = doc.backgroundConfig || doc.background || doc.atlas?.background;
+    const atlas = typeof doc.atlas === "object" && doc.atlas !== null
+      ? doc.atlas as Record<string, unknown>
+      : {};
+    const bgObj = doc.backgroundConfig || doc.background || atlas.background;
     if (!bgObj) return { mode: "transparent" };
 
     // String form: "transparent", "#000000", "black", "white"
@@ -36,18 +42,19 @@ export class BackgroundParser implements ISectionParser<IAtlasBackgroundConfig |
     }
 
     // Object form
-    if (typeof bgObj === "object") {
+    if (typeof bgObj === "object" && bgObj !== null) {
+      const background = bgObj as Record<string, unknown>;
       const validModes: BackgroundMode[] = ["transparent", "color", "solid"];
-      const rawMode = String(bgObj.mode || "transparent");
+      const rawMode = String(background.mode || "transparent");
       const mode: BackgroundMode = validModes.includes(rawMode as BackgroundMode)
         ? (rawMode as BackgroundMode)
         : "transparent";
 
       return {
         mode,
-        colorHex: bgObj.colorHex ? String(bgObj.colorHex) : undefined,
-        tolerance: bgObj.tolerance !== undefined ? Math.max(0, Math.min(100, Number(bgObj.tolerance))) : 15,
-        removeAtRuntime: Boolean(bgObj.removeAtRuntime),
+        colorHex: background.colorHex ? String(background.colorHex) : undefined,
+        tolerance: background.tolerance !== undefined ? Math.max(0, Math.min(100, Number(background.tolerance))) : 15,
+        removeAtRuntime: Boolean(background.removeAtRuntime),
       };
     }
 
