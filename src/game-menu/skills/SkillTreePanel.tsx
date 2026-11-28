@@ -9,7 +9,7 @@ import {
   GAME_MODAL_WIDTH_CLASS,
 } from "@game-menu/modal";
 import { useI18n } from "@context/I18nContext";
-import { useSkills } from "@context/GameContext";
+import { useSkills } from "@context/hooks/useSkills";
 import { SkillTreeView } from "./SkillTreeView";
 
 export interface SkillTreePanelProps {
