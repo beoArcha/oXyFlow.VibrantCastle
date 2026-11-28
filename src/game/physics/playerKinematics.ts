@@ -73,8 +73,13 @@ export class PlayerKinematics {
   }
 
   private updateDeadPlayer(player: Player, dtMultiplier: number): void {
-    const effectiveFriction = Math.pow(this.groundFriction, dtMultiplier);
-    player.vx *= effectiveFriction;
+    // A dying hero stays in place and is affected only by gravity (VC-212).
+    if (player.isDying) {
+      player.vx = 0;
+    } else {
+      const effectiveFriction = Math.pow(this.groundFriction, dtMultiplier);
+      player.vx *= effectiveFriction;
+    }
     player.vy += this.fallGravity * dtMultiplier;
     player.y += player.vy * dtMultiplier;
     player.animationState = AnimationState.Dead;

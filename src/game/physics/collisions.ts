@@ -1,6 +1,7 @@
 import { Player, Entity, CollisionType, SoundType } from "@game/types";
 import { gameAudio } from "@game/engine/audioEngine";
 import { statsManager } from "@game/logic/stats";
+import { beginPlayerDying } from "@game/logic/playerDeath";
 
 export interface ICollisionContext {
   triggerNarration: (id: string) => void;
@@ -140,8 +141,8 @@ export class HazardCollisionStrategy implements CollisionStrategy {
     gameAudio.playSFX(SoundType.SFX_HIT);
 
     if (player.health <= 0) {
-      player.isDead = true;
-      context.triggerNarration("narration_defeat");
+      // The defeat narration and defeat flow start when the dying phase ends (VC-212).
+      beginPlayerDying(player);
     } else {
       context.triggerNarration("narration_enemy_hit");
     }

@@ -565,7 +565,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 Bugs and fixes reported by the owner from play on 2026-11-28, followed by feature ideas for this phase.
 
 ### VC-212 · Play the hero death animation
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** when HP reaches 0 the hero plays a death animation, then the game shows the death / respawn flow. Today the hero has no death animation.
 - **How (AI):**
   1. Add a `dead` / `dying` player state that locks input and physics actions.

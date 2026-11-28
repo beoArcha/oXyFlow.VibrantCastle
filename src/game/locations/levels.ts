@@ -141,6 +141,8 @@ export class LevelDesigner {
           dashTime: 0,
           attackTime: 0,
           isDead: false,
+          isDying: false,
+          dyingTicksRemaining: 0,
           animationState: AnimationState.Idle,
         };
       });

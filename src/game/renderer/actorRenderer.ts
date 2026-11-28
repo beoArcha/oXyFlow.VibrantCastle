@@ -3,6 +3,11 @@ import { SpriteAnimator } from "@game/engine/spriteAnimator";
 import { assetLoader } from "@game/engine/assetLoader";
 import type { ISpriteSourceFactory } from "@game/engine/sprites";
 import { ViewCuller } from "./viewCulling";
+import { getPlayerDyingProgress } from "@game/logic/playerDeath";
+
+/** Death fallback proportions at the end of the dying phase (width grows, height shrinks). */
+const DYING_WIDEN = 0.25;
+const DYING_COLLAPSE = 0.75;
 import { IEnemyRenderer, defaultEnemyRenderer } from "./enemyRenderer";
 
 export interface IActorRenderer {
@@ -43,7 +48,7 @@ export class ActorRenderer implements IActorRenderer {
   ): void {
     for (let i = 0; i < players.length; i++) {
       const player = players[i];
-      if (player.isDead) {
+      if (player.isDead && !player.isDying) {
         ctx.fillStyle =
           player.id === "player1" ? "rgba(239, 68, 68, 0.4)" : "rgba(6, 182, 212, 0.4)";
         ctx.fillRect(Math.round(player.x), Math.round(player.y + player.height - 12), player.height, 12);
@@ -55,8 +60,17 @@ export class ActorRenderer implements IActorRenderer {
       // Apply Squash & Stretch animation rooted at feet
       const feetX = Math.round(player.x + player.width / 2);
       const feetY = Math.round(player.y + player.height);
-      const scaleX = player.squashStretchScaleX ?? 1;
-      const scaleY = player.squashStretchScaleY ?? 1;
+      let scaleX = player.squashStretchScaleX ?? 1;
+      let scaleY = player.squashStretchScaleY ?? 1;
+
+      // Death fallback (VC-212): no atlas has a death track, so the hero collapses and fades
+      // over the dying phase. Works on every art tier because it wraps the same sprite draw.
+      if (player.isDying) {
+        const dyingProgress = getPlayerDyingProgress(player);
+        scaleX *= 1 + DYING_WIDEN * dyingProgress;
+        scaleY *= 1 - DYING_COLLAPSE * dyingProgress;
+        ctx.globalAlpha = 1 - dyingProgress;
+      }
 
       ctx.translate(feetX, feetY);
       ctx.scale(scaleX, scaleY);
@@ -66,7 +80,7 @@ export class ActorRenderer implements IActorRenderer {
       SpriteAnimator.renderPlayer(ctx, player, this.spriteSources.getQuality(), tickCount);
 
       // Prismatic Shield Active Aura
-      if (player.shieldActiveTime > 0) {
+      if (player.shieldActiveTime > 0 && !player.isDying) {
         ctx.save();
         const cx = Math.round(player.x + player.width / 2);
         const cy = Math.round(player.y + player.height / 2);

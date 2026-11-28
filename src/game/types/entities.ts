@@ -92,6 +92,10 @@ export interface Player
     IPlayerProgression {
   id: PlayerId;
   animationState: AnimationState;
+  /** True during the death animation phase (VC-212); the defeat flow starts when it ends. */
+  isDying?: boolean;
+  /** Remaining simulation ticks of the dying phase. */
+  dyingTicksRemaining?: number;
 }
 
 export interface Enemy {

@@ -255,14 +255,18 @@ describe("Collision Geometry & Strategy Resolution", () => {
       expect(narratedTriggers).toContain("narration_enemy_hit");
     });
 
-    it("marks player dead and triggers defeat narration on fatal hazard damage", () => {
+    it("starts the dying phase without defeat narration on fatal hazard damage", () => {
+      // Arrange
       player.health = 10;
 
+      // Act
       hazard.handle(player, spikes, mockContext);
 
+      // Assert
       expect(player.health).toBe(0);
       expect(player.isDead).toBe(true);
-      expect(narratedTriggers).toContain("narration_defeat");
+      expect(player.isDying).toBe(true);
+      expect(narratedTriggers).not.toContain("narration_defeat");
     });
 
     it("ignores dead players", () => {
