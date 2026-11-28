@@ -30,7 +30,7 @@ export interface ISceneryScaffoldRenderer {
     driftX: number,
     driftY: number,
     viewportWidth: number,
-    viewportHeight: number
+    _viewportHeight: number
   ): void;
 }
 
@@ -101,7 +101,7 @@ export class SceneryScaffoldRenderer implements ISceneryScaffoldRenderer {
     driftX: number,
     driftY: number,
     viewportWidth: number,
-    viewportHeight: number
+    _viewportHeight: number
   ): void {
     if (!layer.elements) return;
 

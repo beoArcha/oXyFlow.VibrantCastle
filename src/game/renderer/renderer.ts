@@ -9,8 +9,8 @@ import {
 import { createDefaultParallaxSystem } from "@game/parallax/parallaxWiring";
 import { IStructureRenderer, defaultStructureRenderer } from "./structureRenderer";
 import { ILevelEntityRenderer } from "./levelEntityRenderer";
-import { IActorRenderer, ActorRenderer, defaultActorRenderer } from "./actorRenderer";
-import { IFxRenderer, FxRenderer, defaultFxRenderer } from "./fxRenderer";
+import { IActorRenderer, defaultActorRenderer } from "./actorRenderer";
+import { IFxRenderer, defaultFxRenderer } from "./fxRenderer";
 import { IHitboxRenderer, HitboxRenderer, defaultHitboxRenderer } from "./hitboxRenderer";
 import { debugManager } from "@game/debug/debugManager";
 import { ProceduralBackdropCache, defaultProceduralBackdropCache } from "./proceduralBackdropCache";
