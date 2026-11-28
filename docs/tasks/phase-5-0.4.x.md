@@ -1014,6 +1014,16 @@ The cards below fix the real issues and record the accepted false positives in o
   2. Hydrogen reviews each PR against the batch's review checklist. The orchestrator merges after review and CI pass.
   3. When all 19 batches are merged and `bun run lint:oxlint` reports 0 errors, make Oxlint blocking and part of `lint` (VC-237).
 
+### VC-243 · Immutable UI snapshots via `useSyncExternalStore`
+- **Phase:** 5 · **Type:** refactor / fix · **Class:** medium · **Status:** done (2026-11-28)
+- **Goal:** the React contexts read honest, immutable engine snapshots through `useSyncExternalStore` (UI = f(Snapshot)), with no revision counters and no `exhaustive-deps` suppressions; behaviour stays the same.
+- **Description:** the engine mutates `engine.players` (and the nested inventory and skills) in place. `InventoryContext`, `SkillsContext` and `GameEngineContext` bumped a `stateVersion` / `tick` counter on every engine notification and listed it in `useMemo` deps it was not used in, silenced with `oxlint-disable` / `eslint-disable` comments. `ControlsContext` did the same with `bindingsRevision` over the mutable `gameInputs` singleton. A memo that forgot the counter showed stale data, for example a skill selection that survived a character switch.
+- **How (AI):**
+  1. `GameEngine.getUiSnapshot()` (`src/game/loop/engineUiSnapshot.ts`) returns the same deep-frozen copy of the UI-visible state (players, enemies, victory / defeat, pause, location, narration) until the next `notifyReact()`. `notifyReact()` only marks it stale; the copy is made lazily on the next read, at most once per notification and never per fixed step or rendered frame.
+  2. `GameInputEngine.getBindingsSnapshot()` does the same for keyboard and pad bindings, invalidated by `onBindingsChange`.
+  3. `useEngineUiSnapshot(engine)` wraps `useSyncExternalStore`. The four contexts memoize on the snapshot plus local state only; all counters and their disable comments are gone. The narration `subAnim` flag stays explicit UI state.
+  4. Tests: unit tests for snapshot identity, freezing and the per-step allocation guard; BDT integration tests for inventory equip, skill unlock, vitals, no re-render without a notify, the selection reset on a character switch, and key / pad rebinding.
+
 ---
 
 ## Z. Phase gate

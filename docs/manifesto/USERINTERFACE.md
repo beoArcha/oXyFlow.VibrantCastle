@@ -48,7 +48,7 @@ Approved design: [`docs/design/menu-ux-plan.md`](../design/menu-ux-plan.md). The
 
 ## 2. Dual-Channel Communication Bridge (`src/context/`)
 
-* **Channel 1 (Continuous State Stream)**: Throttled `StateSnapshot` via `GameEngineContext` / `GameSessionContext`.
+* **Channel 1 (Continuous State Stream)**: an immutable UI snapshot read through `useSyncExternalStore` (`useEngineUiSnapshot`, VC-243). `GameEngine.getUiSnapshot()` returns the same deep-frozen copy of players, enemies and session flags until the engine calls `notifyReact()`, then builds a new one lazily on the next read, at most once per notification and never per fixed step or frame. `GameEngineContext`, `GameSessionContext`, `InventoryContext` and `SkillsContext` memoize on that snapshot plus local state only, so memo deps stay honest and no revision counter or `exhaustive-deps` suppression is needed. `ControlsContext` reads `gameInputs.getBindingsSnapshot()` the same way.
 * **Channel 2 (Discrete Domain Events)**: `GameEventBus` (`PLAYER_DAMAGED`, `PLAYER_HEALED`, `ITEM_CONSUMED`, `NARRATION_TRIGGERED`, `LOCATION_CHANGED`, `LEVEL_RESET`).
 * **Provider Tree (`src/context/GameContext.tsx`)**:
 
