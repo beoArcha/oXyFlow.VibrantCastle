@@ -174,8 +174,10 @@ export class MetaParser {
     if (typeof raw !== "object" || raw === null) {
       return this.parseUniversal(raw);
     }
-    const doc = raw as Record<string, any>;
-    const entityType = doc.entityType || doc.info?.entityType;
+    const doc = raw as Record<string, unknown>;
+    const info = typeof doc.info === "object" && doc.info !== null ? doc.info : undefined;
+    const infoEntityType = info && "entityType" in info ? info.entityType : undefined;
+    const entityType = doc.entityType || infoEntityType;
 
     if (entityType === "portrait") {
       return this.parsePortrait(raw);

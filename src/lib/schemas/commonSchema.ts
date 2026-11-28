@@ -196,7 +196,7 @@ export function validateOptionalEnum<T extends string>(
   return validateEnum(value, path, allowed, errors);
 }
 
-export function validateArray<T>(
+export function validateArray<_T>(
   value: unknown,
   path: string,
   errors: ValidationErrorDetail[],

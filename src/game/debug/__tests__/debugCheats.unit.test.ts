@@ -383,8 +383,6 @@ describe("DebugCheatsController (SRP & Clean Code)", () => {
       expect(engine.debugController).toBeDefined();
 
       const p1 = engine.players[0];
-      const initialX = p1.x;
-
       engine.teleportPlayer(PlayerId.Player1, 400, 300);
       expect(p1.x).toBe(400);
       expect(p1.y).toBe(300);

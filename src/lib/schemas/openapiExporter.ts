@@ -1,7 +1,6 @@
 import { MAGIC_DOMAINS, SPELL_CAST_TYPES, DAMAGE_TYPES } from "./spellsSchema";
 import { SOUL_TYPES } from "./enemySchema";
 import { ITEM_TYPES, ITEM_RARITIES } from "./itemSchema";
-import { VN_SPEAKER_POSITIONS } from "./visualNovelSchema";
 
 export interface JsonSchemaProperty {
   type: "string" | "number" | "boolean" | "object" | "array";

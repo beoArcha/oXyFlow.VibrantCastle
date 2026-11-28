@@ -4,7 +4,6 @@ import {
   CharacterAssetManifest,
   CharacterProgressionTier,
   SpriteAtlasMap,
-  SpriteFrame,
   SpriteSheetTexture,
 } from "./spriteTypes";
 import { VALEN_MANIFEST, AURELIA_MANIFEST } from "./characterManifests";

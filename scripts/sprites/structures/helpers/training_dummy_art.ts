@@ -57,7 +57,6 @@ const H16 = {
   hotSpec: "#fff8d8",
 } as const;
 
-const WOOD_RAMP = [H16.woodDeep, H16.woodDark, H16.woodMid, H16.woodLight] as const;
 const STRAW_RAMP = [H16.strawDark, H16.strawMid, H16.strawLight, H16.strawSpec] as const;
 const STEEL_RAMP = [H16.steelDeep, H16.steelDark, H16.steelMid, H16.steelSpec] as const;
 const PLUME_RAMP = [H16.plumeDeep, H16.plumeDark, H16.plumeMid, H16.plumeLight] as const;

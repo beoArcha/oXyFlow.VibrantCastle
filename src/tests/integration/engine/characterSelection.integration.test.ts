@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import defaultGameEngine, { GameEngine } from "@game/loop/engine";
 import { PlayerId, InputMap } from "@game/types";
 import { GameInputEngine } from "@game/loop/input";
-import { createDefaultInventory } from "@game/logic/inventory";
 import { SettingsStorage } from "@context/settings/settingsStorage";
 
 class TestInputEngine extends GameInputEngine {

@@ -1,8 +1,8 @@
 import { describe, it, expect } from "bun:test";
 import spellsJson from "@data/skills/spells.json";
 import skillsJson from "@data/skills/skills.json";
-import { spellCodec, DomainSpell } from "../spellCodec";
-import { skillCodec, DomainSkillNode } from "../skillCodec";
+import { spellCodec } from "../spellCodec";
+import { skillCodec } from "../skillCodec";
 
 describe("Bidirectional Codecs: SpellCodec & SkillCodec (src/lib/codecs)", () => {
   describe("SpellCodec - Bidirectional Magic Serialization", () => {

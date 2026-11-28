@@ -85,7 +85,7 @@ describe("HUDQuickBelt Component", () => {
   });
 
   it("renders 3 compact potion slots with counts, key hints, and calls onUsePotion on click", async () => {
-    const onUsePotion = mock((slotIndex: number) => {});
+    const onUsePotion = mock((_slotIndex: number) => {});
 
     const { container, click, unmount } = await renderIntoDom(
       <TestProviders>

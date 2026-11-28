@@ -35,7 +35,7 @@ describe("Tabs Primitive Unit Tests (AAA)", () => {
 
   it("should trigger onChange when clicking an inactive tab", async () => {
     // Arrange
-    const handleChange = mock((id: string) => {});
+    const handleChange = mock((_id: string) => {});
     const { container } = await renderIntoDom(
       <Tabs items={tabItems} activeId="spells" onChange={handleChange} />,
       { mode: "none" }

@@ -11,10 +11,8 @@ import {
   successResult,
   failureResult,
   validateNonEmptyString,
-  validateOptionalString,
   validateNumber,
   validateOptionalNumber,
-  validateArray,
   validateObject
 } from "./commonSchema";
 

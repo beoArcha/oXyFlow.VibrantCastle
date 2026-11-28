@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
 import { IPlayerScopedContext, EngineBoundProviderProps } from "./IContext";
 import { useEngineSubscription } from "./hooks/useEngineSubscription";
-import { GameEngine } from "@game/loop/engine";
 import { Player, SkillTreeNode } from "@game/types";
 import {
   getSkillTreeNodesForCharacter,

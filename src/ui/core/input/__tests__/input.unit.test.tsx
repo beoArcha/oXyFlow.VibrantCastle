@@ -75,7 +75,7 @@ describe("Input, Textarea & SearchInput Unit Tests (AAA)", () => {
 
   it("should render SearchInput and trigger onClear when clicking clear button", async () => {
     // Arrange
-    const handleChange = mock((val: string) => {});
+    const handleChange = mock((_val: string) => {});
     const handleClear = mock(() => {});
 
     // Act

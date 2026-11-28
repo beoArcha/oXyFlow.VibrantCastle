@@ -145,9 +145,9 @@ export interface CharacterMetaV3 {
   generationConstraints?: {
     style?: string;
     noPainterly?: boolean;
-    hair?: Record<string, any>;
-    fx?: Record<string, any>;
-    cloth?: Record<string, any>;
+    hair?: Record<string, unknown>;
+    fx?: Record<string, unknown>;
+    cloth?: Record<string, unknown>;
   };
   validation?: {
     strictGrid?: boolean;

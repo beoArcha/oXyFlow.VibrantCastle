@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { defaultMetaParser, MetaParser } from "../MetaParser";
+import { defaultMetaParser } from "../MetaParser";
 import { defaultPortraitMatrixParser } from "../parsers/PortraitMatrixParser";
 import { defaultAtlasSlicingEngine } from "../slicing/AtlasSlicingEngine";
 import valenPortraitsMeta from "@assets/characters/valen/valen_portraits_meta.json";

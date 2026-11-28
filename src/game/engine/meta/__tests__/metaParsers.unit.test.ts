@@ -213,7 +213,7 @@ describe("MetaParser & Section Parsers", () => {
 
     it("supports Dependency Inversion via constructor injection", () => {
       const mockInfoParser = {
-        sectionName: "info",
+        sectionName: "info" as const,
         canParse: () => true,
         parse: () => ({
           id: "custom_injected_id",
@@ -223,7 +223,7 @@ describe("MetaParser & Section Parsers", () => {
         }),
       };
 
-      const customParser = new MetaParser({ infoParser: mockInfoParser as any });
+      const customParser = new MetaParser({ infoParser: mockInfoParser });
       const result = customParser.parseUniversal({});
       expect(result.info.id).toBe("custom_injected_id");
       expect(result.info.version).toBe("9.9");

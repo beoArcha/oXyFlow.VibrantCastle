@@ -48,7 +48,8 @@ function createMockPlayer(overrides: Partial<Player> = {}): Player {
 
 describe("Domain & Gameplay Result", () => {
   let memoryStore: Record<string, string> = {};
-  const origStorage = (globalThis as any).localStorage;
+  const hadOwnStorage = Object.prototype.hasOwnProperty.call(globalThis, "localStorage");
+  const origStorage = Reflect.get(globalThis, "localStorage");
 
   beforeEach(() => {
     memoryStore = {};
@@ -64,11 +65,19 @@ describe("Domain & Gameplay Result", () => {
         memoryStore = {};
       },
     };
-    (globalThis as any).localStorage = mockStorage;
+    Reflect.set(globalThis, "localStorage", mockStorage);
   });
 
   afterEach(() => {
-    (globalThis as any).localStorage = origStorage;
+    try {
+      if (hadOwnStorage) {
+        Reflect.set(globalThis, "localStorage", origStorage);
+      } else {
+        Reflect.deleteProperty(globalThis, "localStorage");
+      }
+    } finally {
+      if (!hadOwnStorage) Reflect.deleteProperty(globalThis, "localStorage");
+    }
   });
 
   describe("Save System (Result-based Outcomes)", () => {

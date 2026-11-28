@@ -6,7 +6,6 @@ import {
   AnimationName,
   SpriteAnimationTrack,
   SpriteInset,
-  CharacterPortraitMood,
 } from "./spriteTypes";
 import { AssetQuality } from "../types";
 import { AssetError, ErrorCode } from "@lib/errors";
