@@ -14,7 +14,7 @@ describe("<HUDPotionSlotButton />", () => {
   });
 
   it("renders active potion with stack count, shortcut key, and fires onUsePotion on click", async () => {
-    const onUsePotion = mock((slotIndex: number) => {});
+    const onUsePotion = mock((_slotIndex: number) => {});
     const slot: PotionSlotVM = {
       slotIndex: 1,
       keyLabel: "2",
