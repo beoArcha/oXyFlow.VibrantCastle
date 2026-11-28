@@ -328,6 +328,34 @@ describe("PlayerCommandController", () => {
     });
   });
 
+  describe("Index and roster edge cases", () => {
+    it("rejects a non-integer player index without touching any player", () => {
+      expect(controller.setPlayerCharacter(0.5, "aurelia")).toBe(false);
+
+      expect(mockPlayer1.characterId).toBe("valen");
+      expect(stateChangedCount).toBe(0);
+    });
+
+    it("returns the not-found result for a non-integer index on skill unlock", () => {
+      expect(controller.unlockPlayerSkill(0.5, "any")).toEqual({ success: false, messageKey: "noSkillFound" });
+    });
+
+    it("reports false and notifies only for resets when the roster is empty", () => {
+      const emptyController = new PlayerCommandController({
+        getPlayers: () => [],
+        notifyStateChanged: () => {
+          stateChangedCount++;
+        },
+      });
+
+      expect(emptyController.swapPlayerCharacters()).toBe(false);
+      emptyController.resetPlayerInventoryToDefaults();
+      emptyController.resetPlayerSkillsToDefaults();
+
+      expect(stateChangedCount).toBe(2);
+    });
+  });
+
   describe("GameEngine Integration & Delegation", () => {
     it("exposes playerCommands controller and delegates engine methods", async () => {
       const { GameEngine } = await import("../../loop/engine");

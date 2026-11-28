@@ -1,4 +1,4 @@
-import { Player, Enemy, PlayerId, SoundType, PlayerStatKey, ParticleBurstType } from "../types";
+import { Player, Enemy, Item, PlayerId, SoundType, PlayerStatKey, ParticleBurstType } from "../types";
 import { SPELL_REGISTRY } from "../logic/magic";
 import { ITEM_REGISTRY } from "../logic/inventory";
 import { statsManager } from "../logic/stats";
@@ -67,7 +67,8 @@ export class DebugCheatsController {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
 
     const players = this.context.getPlayers();
-    const player = players.find((p) => p.id === playerId) || players[0];
+    // find() yields Player | undefined; the fallback is only read when the roster is non-empty.
+    const player = players.find((p) => p.id === playerId) ?? (players.length > 0 ? players[0] : undefined);
     if (!player) return;
 
     // Burst at old position
@@ -159,7 +160,7 @@ export class DebugCheatsController {
 
   public spawnEnemy(enemyType: string, customX?: number, customY?: number): Enemy {
     const players = this.context.getPlayers();
-    const p1 = players[0];
+    const p1 = players.length > 0 ? players[0] : undefined;
     const spawnX = customX !== undefined ? customX : (p1 ? p1.x + 120 : 300);
     const spawnY = customY !== undefined ? customY : (p1 ? p1.y : 400);
 
@@ -195,16 +196,16 @@ export class DebugCheatsController {
   }
 
   public refillVitals(playerIndex: number = 0): void {
-    const player = this.context.getPlayers()[playerIndex];
-    if (player) {
-      player.health = player.maxHealth;
-      player.mana = player.maxMana;
-      player.stamina = player.maxStamina;
-      player.isDead = false;
-      this.context.spawnBurst(player.x + player.width / 2, player.y + player.height / 2, "#22c55e", "spark", 15);
-      this.context.playSFX(SoundType.SFX_POTION);
-      this.context.notifyReact();
-    }
+    const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    const player = players[playerIndex];
+    player.health = player.maxHealth;
+    player.mana = player.maxMana;
+    player.stamina = player.maxStamina;
+    player.isDead = false;
+    this.context.spawnBurst(player.x + player.width / 2, player.y + player.height / 2, "#22c55e", "spark", 15);
+    this.context.playSFX(SoundType.SFX_POTION);
+    this.context.notifyReact();
   }
 
   public setPlayerStat(
@@ -212,8 +213,9 @@ export class DebugCheatsController {
     stat: PlayerStatKey,
     value: number
   ): void {
-    const player = this.context.getPlayers()[playerIndex];
-    if (!player) return;
+    const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    const player = players[playerIndex];
     const clamped = Math.max(1, Math.min(9999, Math.round(value)));
     switch (stat) {
       case "health":
@@ -244,8 +246,9 @@ export class DebugCheatsController {
   }
 
   public unlockAllSkills(playerIndex: number = 0): void {
-    const player = this.context.getPlayers()[playerIndex];
-    if (!player) return;
+    const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    const player = players[playerIndex];
     const allSpellIds = Object.keys(SPELL_REGISTRY);
     player.unlockedSkills = Array.from(new Set([...player.unlockedSkills, ...allSpellIds]));
     player.skillPoints = Math.max(player.skillPoints, 10);
@@ -255,8 +258,9 @@ export class DebugCheatsController {
   }
 
   public giveAllWeapons(playerIndex: number = 0): void {
-    const player = this.context.getPlayers()[playerIndex];
-    if (!player) return;
+    const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    const player = players[playerIndex];
     const weapons = Object.values(ITEM_REGISTRY).filter((item) => item.type === "weapon");
     weapons.forEach((w) => {
       const emptyIdx = player.inventory.backpack.findIndex((s) => s === null);
@@ -270,12 +274,18 @@ export class DebugCheatsController {
   }
 
   public givePotions(playerIndex: number = 0): void {
-    const player = this.context.getPlayers()[playerIndex];
-    if (!player) return;
+    const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    const player = players[playerIndex];
+    // ITEM_REGISTRY is Record<string, Item> and stays empty when items.json fails to decode,
+    // so the lookups are typed as possibly missing.
+    const potionHealth: Item | undefined = ITEM_REGISTRY.potion_health;
+    const potionMana: Item | undefined = ITEM_REGISTRY.potion_mana;
+    const potionElixir: Item | undefined = ITEM_REGISTRY.potion_elixir;
     player.inventory.quickPotions = [
-      ITEM_REGISTRY.potion_health ? { ...ITEM_REGISTRY.potion_health, count: 5 } : null,
-      ITEM_REGISTRY.potion_mana ? { ...ITEM_REGISTRY.potion_mana, count: 5 } : null,
-      ITEM_REGISTRY.potion_elixir ? { ...ITEM_REGISTRY.potion_elixir, count: 5 } : null,
+      potionHealth ? { ...potionHealth, count: 5 } : null,
+      potionMana ? { ...potionMana, count: 5 } : null,
+      potionElixir ? { ...potionElixir, count: 5 } : null,
     ];
     this.context.playSFX(SoundType.SFX_POTION);
     this.context.notifyReact();
@@ -283,7 +293,8 @@ export class DebugCheatsController {
 
   public addGold(amount: number): void {
     statsManager.addXp(PlayerId.Player1, amount);
-    const p1 = this.context.getPlayers()[0];
+    const players = this.context.getPlayers();
+    const p1 = players.length > 0 ? players[0] : undefined;
     if (p1) {
       p1.skillPoints = (p1.skillPoints || 0) + Math.max(1, Math.round(amount / 500));
     }
@@ -292,15 +303,17 @@ export class DebugCheatsController {
   }
 
   public clearInventory(playerIndex: number = 0): void {
-    const player = this.context.getPlayers()[playerIndex];
-    if (!player) return;
+    const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    const player = players[playerIndex];
     player.inventory.backpack = Array(12).fill(null);
     this.context.playSFX(SoundType.SFX_HIT);
     this.context.notifyReact();
   }
 
   public triggerParticleBurst(type: ParticleBurstType, count: number = 25): void {
-    const p1 = this.context.getPlayers()[0];
+    const players = this.context.getPlayers();
+    const p1 = players.length > 0 ? players[0] : undefined;
     const { width: levelWidth, height: levelHeight } = this.context.getLevelDimensions();
     const x = p1 ? p1.x + p1.width / 2 : levelWidth / 2;
     const y = p1 ? p1.y + p1.height / 2 : levelHeight / 2;
@@ -316,7 +329,8 @@ export class DebugCheatsController {
   }
 
   public forceDefeat(): void {
-    const p1 = this.context.getPlayers()[0];
+    const players = this.context.getPlayers();
+    const p1 = players.length > 0 ? players[0] : undefined;
     if (p1) { p1.health = 0; p1.isDead = true; }
     this.context.setDefeat?.(true);
     this.context.triggerNarration?.("defeat");

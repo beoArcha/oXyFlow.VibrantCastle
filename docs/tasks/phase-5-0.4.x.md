@@ -818,7 +818,7 @@ The cards below fix the real issues and record the accepted false positives in o
   5. Add unit tests: a `__proto__` key is ignored, and an unknown id falls back.
 
 ### VC-235 · Remove dead guards the types call impossible
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** part 1 done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** part 1 done (2026-11-28); part 2a (controllers) done (2026-11-28); ParallaxSystem open
 - **Goal:** the "unnecessary conditional, always truthy / falsy / no overlap" findings are each resolved: either remove the dead guard, or fix the type that hides a real case. This covers 83 findings (54 always truthy, 29 always falsy).
 - **Description:**
   - The main clusters are in `src/game/debug/debugCheatsController.ts`, `src/game/controllers/playerCommandController.ts`, `src/game/engine/extractors/`, `src/game/locations/` (`levelLifecycleManager.ts`, `registry.ts`, `parser/locationParser.ts`), `engine/portraitResolver.ts`, `engine/spriteAnimator.ts`, `loop/input.ts` and `parallax/render/ParallaxSystem.ts`.

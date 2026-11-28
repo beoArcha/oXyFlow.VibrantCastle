@@ -54,8 +54,8 @@ export class PlayerCommandController implements IPlayerCommandController {
 
   public equipPlayerItem(playerIndex: number, backpackIndex: number): boolean {
     const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return false;
     const player = players[playerIndex];
-    if (!player) return false;
     const success = equipItemFromBackpack(player, backpackIndex);
     if (success) {
       this.context.notifyStateChanged();
@@ -65,8 +65,8 @@ export class PlayerCommandController implements IPlayerCommandController {
 
   public unequipPlayerItem(playerIndex: number, slot: keyof EquipmentState): boolean {
     const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return false;
     const player = players[playerIndex];
-    if (!player) return false;
     const success = unequipSlotToBackpack(player, slot);
     if (success) {
       this.context.notifyStateChanged();
@@ -76,8 +76,8 @@ export class PlayerCommandController implements IPlayerCommandController {
 
   public usePlayerPotion(playerIndex: number, slotIndex: number): boolean {
     const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return false;
     const player = players[playerIndex];
-    if (!player) return false;
     const success = useQuickPotion(player, slotIndex);
     if (success) {
       this.context.eventBus?.emit("ITEM_CONSUMED", {
@@ -91,8 +91,8 @@ export class PlayerCommandController implements IPlayerCommandController {
 
   public discardPlayerItem(playerIndex: number, backpackIndex: number): boolean {
     const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return false;
     const player = players[playerIndex];
-    if (!player) return false;
     const success = discardItemFromBackpack(player, backpackIndex);
     if (success) {
       this.context.notifyStateChanged();
@@ -102,7 +102,7 @@ export class PlayerCommandController implements IPlayerCommandController {
 
   public resetPlayerInventoryToDefaults(): void {
     const players = this.context.getPlayers();
-    if (players[0]) {
+    if (players.length > 0) {
       players[0].inventory = createDefaultInventory();
       syncPlayerMaxStats(players[0]);
       const p1Char = players[0].characterId || "valen";
@@ -110,7 +110,7 @@ export class PlayerCommandController implements IPlayerCommandController {
         players[0].characterProfiles[p1Char]!.inventory = cloneInventoryState(players[0].inventory);
       }
     }
-    if (players[1]) {
+    if (players.length > 1) {
       players[1].inventory = createDefaultInventory();
       syncPlayerMaxStats(players[1]);
       const p2Char = players[1].characterId || "aurelia";
@@ -123,8 +123,10 @@ export class PlayerCommandController implements IPlayerCommandController {
 
   public unlockPlayerSkill(playerIndex: number, nodeId: string): { success: boolean; messageKey?: string } {
     const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) {
+      return { success: false, messageKey: "noSkillFound" };
+    }
     const player = players[playerIndex];
-    if (!player) return { success: false, messageKey: "noSkillFound" };
     const result = unlockSkillNode(player, nodeId);
     if (result.success) {
       this.context.notifyStateChanged();
@@ -134,8 +136,8 @@ export class PlayerCommandController implements IPlayerCommandController {
 
   public assignPlayerSpell(playerIndex: number, spellId: string, slot: "primary" | "secondary"): boolean {
     const players = this.context.getPlayers();
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return false;
     const player = players[playerIndex];
-    if (!player) return false;
     const success = assignSpellToSlot(player, spellId, slot);
     if (success) {
       this.context.notifyStateChanged();
@@ -145,7 +147,7 @@ export class PlayerCommandController implements IPlayerCommandController {
 
   public resetPlayerSkillsToDefaults(): void {
     const players = this.context.getPlayers();
-    if (players[0]) {
+    if (players.length > 0) {
       const p1Char = players[0].characterId || "valen";
       const p1Defaults = getDefaultSkillsForCharacter(p1Char);
       players[0].unlockedSkills = [...p1Defaults.unlockedSkills];
@@ -163,7 +165,7 @@ export class PlayerCommandController implements IPlayerCommandController {
         };
       }
     }
-    if (players[1]) {
+    if (players.length > 1) {
       const p2Char = players[1].characterId || "aurelia";
       const p2Defaults = getDefaultSkillsForCharacter(p2Char);
       players[1].unlockedSkills = [...p2Defaults.unlockedSkills];
@@ -185,8 +187,9 @@ export class PlayerCommandController implements IPlayerCommandController {
   }
 
   public swapPlayerCharacters(): boolean {
+    // getPlayers() always returns the engine's roster array, so only the length needs checking.
     const players = this.context.getPlayers();
-    if (!players || players.length === 0) return false;
+    if (players.length === 0) return false;
 
     if (players.length === 1) {
       const p1 = players[0];
@@ -201,12 +204,11 @@ export class PlayerCommandController implements IPlayerCommandController {
 
   public setPlayerCharacter(playerIndex: number, characterId: "valen" | "aurelia"): boolean {
     const players = this.context.getPlayers();
-    if (playerIndex < 0 || playerIndex >= players.length) {
+    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) {
       return false;
     }
 
     const targetPlayer = players[playerIndex];
-    if (!targetPlayer) return false;
 
     if (players.length === 1) {
       if (targetPlayer.characterId === characterId) {
@@ -219,7 +221,7 @@ export class PlayerCommandController implements IPlayerCommandController {
 
     // Two-player co-op mode: validate playerIndex & enforce mutual exclusion
     const otherIndex = 1 - playerIndex;
-    const otherPlayer = players[otherIndex];
+    const otherPlayer = otherIndex >= 0 && otherIndex < players.length ? players[otherIndex] : undefined;
     const complementaryId: "valen" | "aurelia" = characterId === "aurelia" ? "valen" : "aurelia";
 
     if (targetPlayer.characterId === characterId) {
