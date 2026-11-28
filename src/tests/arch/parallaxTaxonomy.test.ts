@@ -119,7 +119,7 @@ describe("Architectural Rule: Parallax Taxonomy (§3.1 / §3.2)", () => {
       ) as WorldParallaxMeta;
 
       for (const [slot, layer] of Object.entries(meta.layers)) {
-        if (!layer.zones) continue;
+        if (!layer?.zones) continue;
         for (const zoneKind of Object.keys(layer.zones)) {
           const prefix = `${worldId}_${slot}_zone_${zoneKind}_`;
           const hasMatch = files.some((f) => f.startsWith(prefix) && (f.endsWith(".png") || f.endsWith(".jpg")));
