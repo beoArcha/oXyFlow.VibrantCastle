@@ -53,7 +53,7 @@ Full rules: [`.agents/rules/orchestration_and_phases.md`](./.agents/rules/orches
 * The orchestrator reviews every result. It merges the PR itself once review and CI pass. It asks the owner only for decisions that shape future direction or carry great weight.
 * One small PR per task card. Branch from `origin/main`. At most 4 concurrent delegated tasks that run builds or tests.
 * Delegates never push or merge. Commits end with the `Co-Authored-By:` trailer.
-* Work runs in **phases tied to versions**. Phase 4 = `0.3.x` (current); closing it starts phase 5 and `0.4.0`.
+* Work runs in **phases tied to versions**. Phase 5 = `0.4.x` (current); closing it starts phase 6 and `0.5.0`.
 * Every phase ends with a **quality gate**, in this order:
   1. docs conformance check;
   2. docs update;
@@ -99,7 +99,7 @@ Art quality tiers (`hi8bit` = code key `low`, `hi16bit` = `mid`, `high` = `high`
 
 ## 5. Current Phase and Backlog
 
-Current phase: **phase 4, version 0.3.x**. The goals, exit criteria and card table are in [`docs/tasks/ROADMAP.md`](./docs/tasks/ROADMAP.md). The backlog is [`docs/tasks/phase-4-0.3.x.md`](./docs/tasks/phase-4-0.3.x.md), with the next phase in [`phase-5-0.4.x.md`](./docs/tasks/phase-5-0.4.x.md). Gaps against the pillars are listed in [`VISION.md`](./docs/tasks/VISION.md) and planned in the roadmap. Do not keep a second backlog here.
+Current phase: **phase 5, version 0.4.x**. The goals, exit criteria and card table are in [`docs/tasks/ROADMAP.md`](./docs/tasks/ROADMAP.md). The backlog is [`docs/tasks/phase-5-0.4.x.md`](./docs/tasks/phase-5-0.4.x.md), with the next phase in [`phase-6-0.5.x.md`](./docs/tasks/phase-6-0.5.x.md). Gaps against the pillars are listed in [`VISION.md`](./docs/tasks/VISION.md) and planned in the roadmap. Do not keep a second backlog here.
 
 ---
 

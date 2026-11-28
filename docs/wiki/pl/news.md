@@ -15,8 +15,8 @@ Faza 4 odbudowała elementy utracone po porządkach 0.3.0 (tilesety, dekoracje, 
 
 ### Plan fazowy
 
-- **Faza 4 (0.3.x, teraz):** stabilizacja, przebudowa menu, przywrócenie dokumentacji, testów i CI oraz kontrakty map i postaci.
-- **Faza 5 (0.4.x, następna):** światy i postacie. Mapa 1 każdego świata spełnia kontrakt mapy, atrybuty napędzają HP, manę i staminę, wrogowie zadają obrażenia, a narrator jest podpięty do silnika.
+- **Faza 4 (0.3.x, zakończona):** stabilizacja, przebudowa menu, przywrócenie dokumentacji, testów i CI oraz kontrakty map i postaci.
+- **Faza 5 (0.4.x, teraz):** światy i postacie. Mapa 1 każdego świata spełnia kontrakt mapy, atrybuty napędzają HP, manę i staminę, wrogowie zadają obrażenia, a narrator jest podpięty do silnika.
 - **Faza 6 (0.5.x):** głębia metroidvanii. Przedmioty zdolności blokujące trasy, ekran mapy, mapy 2–8 pierwszych światów i malowane arkusze `high` dla wrogów.
 - **Faza 7 (0.6.x):** historia i kooperacja. Powieść wizualna w grze, narracja reagująca na styl gry, dopracowana kooperacja dwóch graczy i bossowie.
 - **Faza 8+ (w stronę 1.0):** pełna kampania 8 x 8 map, przegląd jesiennej palety każdego świata i utwardzenie wydania.

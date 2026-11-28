@@ -12,7 +12,7 @@ Updated: 2026-11-27. This folder holds the plan for the game and its task cards,
 
 ## Phases, versions and quality gates
 
-- Phase N ships as version `0.(N-1).x`. Phase 4 (`0.3.x`) is current.
+- Phase N ships as version `0.(N-1).x`. Phase 5 (`0.4.x`) is current.
 - A phase closes with its quality gate, in this order: docs conformance check, docs update, general review, release, then the minor version bump that opens the next phase. The owner approves the bump.
 - Releases and version bumps happen only at a gate. A card not done when its phase closes moves to the next phase file at the gate, on purpose.
 
@@ -25,8 +25,8 @@ Detail: [ROADMAP.md](./ROADMAP.md#how-phases-work).
 | 1. Engine core | 0.0.x | done | [phase-1-0.0.x.md](./phase-1-0.0.x.md) (summary) |
 | 2. Specifications | 0.1.x | done | [phase-2-0.1.x.md](./phase-2-0.1.x.md) (summary) |
 | 3. Playable vertical slice | 0.2.x | done | [phase-3-0.2.x.md](./phase-3-0.2.x.md) (summary) |
-| 4. Stabilise and set direction | 0.3.x | current | [phase-4-0.3.x.md](./phase-4-0.3.x.md) (cards) |
-| 5. Worlds and characters | 0.4.x | next | [phase-5-0.4.x.md](./phase-5-0.4.x.md) (cards) |
+| 4. Stabilise and set direction | 0.3.x | done | [phase-4-0.3.x.md](./phase-4-0.3.x.md) (cards) |
+| 5. Worlds and characters | 0.4.x | current | [phase-5-0.4.x.md](./phase-5-0.4.x.md) (cards) |
 | 6. Metroidvania depth | 0.5.x | planned | [phase-6-0.5.x.md](./phase-6-0.5.x.md) (early cards) |
 | 7+ | 0.6.x and later | outline | [ROADMAP.md](./ROADMAP.md#later-phases-outline) |
 

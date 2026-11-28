@@ -22,7 +22,7 @@ This document specifies the automated CI/CD pipeline, branching topology, releas
    - **Combined Coverage**: **73%** (`combinedMin: 73`)
    - Thresholds can be overridden via `COVERAGE_MIN_UNIT`, `COVERAGE_MIN_INTEGRATION`, and `COVERAGE_MIN_COMBINED`. *(Adjusting target thresholds is tracked in [`VC-060`](../tasks/phase-4-0.3.x.md#vc-060--coverage-gate-per-suite-integration-tests-on-prs)).*
 5. **Phase Gates & Releases ([`docs/tasks/ROADMAP.md`](../tasks/ROADMAP.md))**:
-   - Work runs in phases tied to minor versions (`0.(N-1).x`; Phase 4 = `0.3.x`, closing into Phase 5 = `0.4.0`).
+   - Work runs in phases tied to minor versions (`0.(N-1).x`; Phase 5 = `0.4.x`, closing into Phase 6 = `0.5.0`).
    - Releases and version bumps happen **only at a phase gate** (Phase 4 gate: [`VC-090`](../tasks/phase-4-0.3.x.md#vc-090--phase-4-quality-gate-and-040)), after docs conformance, docs update, and general review. Hotfix releases inside a phase require owner approval.
 
 ---

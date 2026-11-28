@@ -36,4 +36,4 @@ Backgrounds use five depth bands (`far`, `mid_far`, `mid`, `mid_close`, `close`)
 
 ## Phases and quality gates
 
-Work runs in phases, and each phase is tied to a version (phase 4 is 0.3.x). A phase ends with a quality gate: a docs check, a docs update, a review, a release and a version bump. The roadmap and the per-phase task cards are in the repository's `docs/tasks/` folder.
+Work runs in phases, and each phase is tied to a version (phase 5 is 0.4.x). A phase ends with a quality gate: a docs check, a docs update, a review, a release and a version bump. The roadmap and the per-phase task cards are in the repository's `docs/tasks/` folder.

@@ -5,10 +5,10 @@ Updated: 2026-11-28. The [vision](./VISION.md) says what we are building. The [t
 ## How phases work
 
 - Each phase is tied to one minor version. Phase N ships as `0.(N-1).x`.
-- Phase 4 is current, with version `0.3.x` (`package.json` is `0.3.0`).
-- Closing a phase starts the next phase and the next minor version. Closing phase 4 starts phase 5 and `0.4.0`.
+- Phase 5 is current, with version `0.4.x` (`package.json` is `0.4.0`).
+- Closing a phase starts the next phase and the next minor version. Closing phase 5 starts phase 6 and `0.5.0`.
 - Releases and version bumps happen only at a phase gate. A hotfix release inside a phase needs the owner's decision.
-- **Patch number.** Every build on `main` gets a patch number. `package.json` holds only `major.minor` (`x.y.0`), and the minor is bumped at a gate. The patch is the number of first-parent commits on `main` since the commit that set the current minor, so it restarts at 0 after every minor bump. `bun scripts/version.ts` prints the version. `build:pages` writes it into the game (`__APP_VERSION__`), `dist/version.json` and the wiki footer, and `release-promote` uses it for the tag and the zip (`v0.3.<patch>`). Nothing is committed back to `main`.
+- **Patch number.** Every build on `main` gets a patch number. `package.json` holds only `major.minor` (`x.y.0`), and the minor is bumped at a gate. The patch is the number of first-parent commits on `main` since the commit that set the current minor, so it restarts at 0 after every minor bump. `bun scripts/version.ts` prints the version. `build:pages` writes it into the game (`__APP_VERSION__`), `dist/version.json` and the wiki footer, and `release-promote` uses it for the tag and the zip (`v0.4.<patch>`). Nothing is committed back to `main`.
 - Every card lives in its phase file (`phase-N-0.M.x.md`) and has a `Phase` field. A card that is not done when its phase closes is moved to the next phase file on purpose, at the gate.
 
 ### Quality gate (end of every phase, in this order)
@@ -47,7 +47,7 @@ Summary: [phase-3-0.2.x.md](./phase-3-0.2.x.md) (PRs #1-#61).
 
 Closed by the bump to `0.3.0` on 2026-11-14.
 
-## Phase 4: stabilise and set direction (0.3.x, current)
+## Phase 4: stabilise and set direction (0.3.x, history)
 
 Cards and the "phase 4 so far" summary: [phase-4-0.3.x.md](./phase-4-0.3.x.md).
 
@@ -72,9 +72,11 @@ Cards and the "phase 4 so far" summary: [phase-4-0.3.x.md](./phase-4-0.3.x.md).
 | [Developer tools & playtests](./phase-4-0.3.x.md#h-developer-tools-and-review) | | VC-070 (#132), VC-071 (#87), VC-072 (#82), VC-073 (#95), VC-074 (#96), VC-075 (#126), VC-076 (#121), VC-081 (#131), VC-084 (#144), VC-085 (#143) |
 | [Parallax series](./phase-4-0.3.x.md#p-parallax-series-owner-request-2026-11-27) | *(VC-109b moved to Phase 5)* | VC-100 (#108), VC-101 (101a #109, 101b #114, 101c #123), VC-102 (102a #110, 102b #116), VC-103 (#130), VC-104 (#125), VC-105 (105a #113, 105b #134), VC-106 (#111), VC-107 (#112), VC-108 (r1 #142, r2 #145, r3 #146), VC-109a (#138) |
 | [Asset animation fixes](./phase-4-0.3.x.md#q-asset-animation-fixes) | | VC-120 (#133), VC-121 (#124), VC-122 (#135), VC-123 (#136), VC-124 (#127) |
-| [Quality gate](./phase-4-0.3.x.md#z-phase-gate) | VC-090 (in-progress) | VC-089 (#147) |
+| [Quality gate](./phase-4-0.3.x.md#z-phase-gate) | VC-090 (done) | VC-089 (#147) |
 
-## Phase 5: worlds and characters (0.4.x, next)
+Closed by the bump to `0.4.0` on 2026-11-28.
+
+## Phase 5: worlds and characters (0.4.x, current)
 
 Cards: [phase-5-0.4.x.md](./phase-5-0.4.x.md).
 

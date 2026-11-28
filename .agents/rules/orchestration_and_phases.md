@@ -39,7 +39,7 @@ Each card names a class, never a specific model. The orchestrator maps classes t
 
 ## 4. PHASES AND VERSIONS
 
-- Work runs in phases tied to minor versions: phase N ships as `0.(N-1).x`. Phase 4 = `0.3.x` (current). Closing phase 4 starts phase 5 and `0.4.0`.
+- Work runs in phases tied to minor versions: phase N ships as `0.(N-1).x`. Phase 5 = `0.4.x` (current). Closing phase 5 starts phase 6 and `0.5.0`.
 - The phases, their goals and their planned / done cards are in [`docs/tasks/ROADMAP.md`](../../docs/tasks/ROADMAP.md). Every task card carries a `Phase` field.
 - **Quality gate** at the end of every phase, strictly in this order:
   1. Docs quality and conformance check (the docs match the code).

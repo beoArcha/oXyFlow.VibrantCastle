@@ -15,8 +15,8 @@ Phase 4 recovered from the post-0.3.0 cleanup (which removed tilesets, props, th
 
 ### Roadmap
 
-- **Phase 4 (0.3.x, now):** stabilise, rebuild the menu, restore the docs, tests and CI, and write the map and character contracts.
-- **Phase 5 (0.4.x, next):** worlds and characters. Map 1 of each world meets the map contract, attributes drive HP, mana and stamina, enemies deal damage, and the narrator is wired to the engine.
+- **Phase 4 (0.3.x, done):** stabilise, rebuild the menu, restore the docs, tests and CI, and write the map and character contracts.
+- **Phase 5 (0.4.x, now):** worlds and characters. Map 1 of each world meets the map contract, attributes drive HP, mana and stamina, enemies deal damage, and the narrator is wired to the engine.
 - **Phase 6 (0.5.x):** metroidvania depth. Ability pickups that gate routes, a map screen, maps 2 to 8 of the first worlds, and painted `high` sheets for the enemies.
 - **Phase 7 (0.6.x):** story and co-op. The in-game visual novel, narration that reacts to play style, two-player co-op polish and bosses.
 - **Phase 8+ (towards 1.0):** the full campaign of 8 x 8 maps, the autumn palette review of every world, and release hardening.
