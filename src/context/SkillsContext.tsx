@@ -1,49 +1,23 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
-import { IPlayerScopedContext, EngineBoundProviderProps } from "./IContext";
+import React, { useState, useMemo, useCallback } from "react";
+import { EngineBoundProviderProps } from "./IContext";
 import { useEngineSubscription } from "./hooks/useEngineSubscription";
-import { Player, SkillTreeNode } from "@game/types";
+import {
+  SkillsContext,
+  type SkillUnlockEvaluation,
+  type SkillsContextValue,
+} from "./hooks/useSkills";
+import { Player } from "@game/types";
 import {
   getSkillTreeNodesForCharacter,
   getSkillNodeById,
   checkSkillUnlockConditions,
   getCharacterKey,
 } from "@game/logic/skills";
-import { MissingContextProviderError } from "@lib/errors";
 import { resolveActivePlayer, isValidPlayerIndex } from "./utils/playerResolver";
 
-export interface SkillUnlockEvaluation {
-  canUnlock: boolean;
-  isUnlocked: boolean;
-  hasPrerequisite: boolean;
-  hasPoints: boolean;
-  reqSkillNode?: SkillTreeNode;
-  reasonKey?: string;
-}
+export type { SkillUnlockEvaluation, SkillsContextValue } from "./hooks/useSkills";
 
-/**
- * Public contract for skill tree domain UI state and actions.
- */
-export interface SkillsContextValue extends IPlayerScopedContext {
-  activeCharacter: "valen" | "aurelia";
-  skillTreeNodes: SkillTreeNode[];
-  selectedSkillId: string | null;
-  setSelectedSkillId: (id: string | null) => void;
-  selectedNode: SkillTreeNode | undefined;
-  unlockedSkills: string[];
-  skillPoints: number;
-  primarySpellId: string;
-  secondarySpellId: string;
-  unlockSkill: (nodeId: string, playerIndex?: number) => { success: boolean; messageKey?: string };
-  assignSpell: (spellId: string, slot: "primary" | "secondary", playerIndex?: number) => boolean;
-  evaluateSkill: (nodeId: string, playerIndex?: number) => SkillUnlockEvaluation;
-  p1?: Player;
-  p2?: Player;
-  isTwoPlayer: boolean;
-}
-
-const SkillsContext = createContext<SkillsContextValue | null>(null);
-
-export interface SkillsProviderProps extends EngineBoundProviderProps {}
+export type SkillsProviderProps = EngineBoundProviderProps;
 
 /**
  * Context provider managing the character skill tree domain, unlock conditions,
@@ -65,10 +39,14 @@ export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine
       ...raw,
       unlockedSkills: [...raw.unlockedSkills],
     };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
   }, [engine.players, activePlayerIndex, stateVersion]);
 
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
   const p1 = useMemo(() => engine.players[0], [engine.players, stateVersion]);
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
   const p2 = useMemo(() => engine.players[1], [engine.players, stateVersion]);
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
   const isTwoPlayer = useMemo(() => engine.players.length > 1, [engine.players, stateVersion]);
 
   const activeCharacter = useMemo(() => {
@@ -79,17 +57,24 @@ export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine
     return getSkillTreeNodesForCharacter(activeCharacter);
   }, [activeCharacter]);
 
-  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(() => {
+  const [rawSelectedSkillId, setRawSelectedSkillId] = useState<string | null>(() => {
     return skillTreeNodes[0]?.id || null;
   });
+  const [prevTreeKey, setPrevTreeKey] = useState(activeCharacter);
 
-  useEffect(() => {
+  if (activeCharacter !== prevTreeKey) {
+    setPrevTreeKey(activeCharacter);
     if (skillTreeNodes.length > 0) {
-      if (!selectedSkillId || !skillTreeNodes.some((n) => n.id === selectedSkillId)) {
-        setSelectedSkillId(skillTreeNodes[0].id);
-      }
+      setRawSelectedSkillId(skillTreeNodes[0].id);
     }
-  }, [skillTreeNodes, selectedSkillId]);
+  }
+
+  const selectedSkillId = useMemo(() => {
+    if (rawSelectedSkillId && skillTreeNodes.some((n) => n.id === rawSelectedSkillId)) {
+      return rawSelectedSkillId;
+    }
+    return skillTreeNodes[0]?.id ?? rawSelectedSkillId;
+  }, [rawSelectedSkillId, skillTreeNodes]);
 
   const selectedNode = useMemo(() => {
     if (!selectedSkillId) return undefined;
@@ -169,7 +154,7 @@ export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine
       activeCharacter,
       skillTreeNodes,
       selectedSkillId,
-      setSelectedSkillId,
+      setSelectedSkillId: setRawSelectedSkillId,
       selectedNode,
       unlockedSkills,
       skillPoints,
@@ -191,7 +176,7 @@ export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine
       activeCharacter,
       skillTreeNodes,
       selectedSkillId,
-      setSelectedSkillId,
+      setRawSelectedSkillId,
       selectedNode,
       unlockedSkills,
       skillPoints,
@@ -207,16 +192,4 @@ export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine
   );
 
   return <SkillsContext.Provider value={value}>{children}</SkillsContext.Provider>;
-};
-
-/**
- * Hook to consume the skills context.
- * Throws MissingContextProviderError if used outside of SkillsProvider.
- */
-export const useSkills = (): SkillsContextValue => {
-  const context = useContext(SkillsContext);
-  if (!context) {
-    throw new MissingContextProviderError("useSkills", "SkillsProvider");
-  }
-  return context;
 };

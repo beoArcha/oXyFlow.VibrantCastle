@@ -4,7 +4,7 @@ import { createSkillCategoryGroups, SkillCategoryGroupVM } from "./skills.mapper
 import { Card, CardHeader, CardTitle, CardContent } from "@ui";
 import { SkillNodeItem } from "./SkillNodeItem";
 import { useI18n } from "@context/I18nContext";
-import { useSkills } from "@context/GameContext";
+import { useSkills } from "@context/hooks/useSkills";
 
 export interface SkillTreeConstellationProps {
   readonly className?: string;

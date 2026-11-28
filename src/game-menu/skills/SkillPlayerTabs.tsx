@@ -2,7 +2,7 @@ import React from "react";
 import { Sparkles, Swords, Wand2 } from "lucide-react";
 import { Badge, MetricTile, Tabs, TabsList, TabsTrigger, Text } from "@ui";
 import { useI18n } from "@context/I18nContext";
-import { useSkills } from "@context/GameContext";
+import { useSkills } from "@context/hooks/useSkills";
 
 export interface SkillPlayerTabsProps {
   readonly className?: string;

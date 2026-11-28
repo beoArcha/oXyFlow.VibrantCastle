@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Backpack as BackpackIcon, Shield, Sparkles } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent, EmptyState, ConfirmDialog, Code, IconText, Text } from "@ui";
-import { useGameSession, useSettings, useInventory } from "@context/GameContext";
+import { useGameSession, useSettings } from "@context/GameContext";
+import { useInventory } from "@context/hooks/useInventory";
 import { useI18n } from "@context/I18nContext";
 import {
   resolvePaperdollVM,
