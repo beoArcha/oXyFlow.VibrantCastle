@@ -110,3 +110,7 @@ graph TD
   2. `deploy`: Publishes to the `github-pages` environment via `actions/deploy-pages` (SHA-pinned, v4.0.5).
 
 To preview the Pages distribution locally, run `bun run build:pages` followed by `bun run preview:pages` (serves `dist/` statically under `/oXyFlow.VibrantCastle/`). Do **not** run `bun run dist/index.html` — it starts Bun's single-entry HTML dev server and answers every path with the wiki page.
+
+### Dependency updates
+
+Dependabot opens grouped weekly PRs for Bun dependencies and GitHub Actions. Each PR goes through the normal CI and review process, and the orchestrator merges it after review like any other PR. Major updates are not grouped and are reviewed one by one.

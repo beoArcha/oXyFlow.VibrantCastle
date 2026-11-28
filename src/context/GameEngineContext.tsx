@@ -33,6 +33,8 @@ export interface GameEngineContextValue {
   narration: string;
   subAnim: boolean;
   restart: () => void;
+  /** Defeat restart: respawns at the mid-map checkpoint, or the map start (VC-157). */
+  restartFromCheckpoint: () => void;
   loadLocation: (
     locationId: LocationId,
     targetSpawnPoint?: { x: number; y: number },
@@ -85,6 +87,10 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
 
   const restart = useCallback(() => {
     engine.resetLevel(engine.currentLocationId, undefined, false);
+  }, [engine]);
+
+  const restartFromCheckpoint = useCallback(() => {
+    engine.restartFromCheckpoint();
   }, [engine]);
 
   const loadLocation = useCallback(
@@ -150,6 +156,7 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
       narration: engine.currentNarrationText,
       subAnim,
       restart,
+      restartFromCheckpoint,
       loadLocation,
       advanceLocation,
       useQuickPotion,
@@ -165,6 +172,7 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
     setPaused,
     togglePause,
     restart,
+    restartFromCheckpoint,
     loadLocation,
     advanceLocation,
     useQuickPotion,

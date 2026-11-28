@@ -17,6 +17,7 @@ export const HUDStatusOverlay: React.FC<HUDStatusOverlayProps> = React.memo(({
   onOpenSkillTree,
   onNextLocation,
   onRestart,
+  onRestartFromCheckpoint,
 }) => {
   if (isPaused && !isVictory && !isDefeat) {
     return (
@@ -43,7 +44,7 @@ export const HUDStatusOverlay: React.FC<HUDStatusOverlayProps> = React.memo(({
   if (isDefeat) {
     return (
       <DefeatOverlayModal
-        onRestart={onRestart}
+        onRestartFromCheckpoint={onRestartFromCheckpoint}
         onOpenMenu={onOpenMenu}
       />
     );

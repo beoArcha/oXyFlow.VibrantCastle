@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { LayerBoundaryViolationError } from "@lib/errors";
+import { escapeRegExp } from "@lib/utils";
 import { stripComments } from "./archScanner";
 
 export interface ForbiddenTagRule {
@@ -54,7 +55,7 @@ export const FORBIDDEN_HTML_TAGS_REGISTRY: readonly ForbiddenTagRule[] = [
  * while ignoring comparison operators (a < b), type generics (Promise<T>), or hyphenated tag names.
  */
 export function buildTagRegex(tag: string): RegExp {
-  return new RegExp(`(?<![a-zA-Z0-9_$])<\\s*(${tag})\\b(?![a-zA-Z0-9_-])`);
+  return new RegExp(`(?<![a-zA-Z0-9_$])<\\s*(${escapeRegExp(tag)})\\b(?![a-zA-Z0-9_-])`);
 }
 
 /**

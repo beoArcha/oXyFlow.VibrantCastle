@@ -113,7 +113,8 @@ export interface VictoryOverlayProps {
 }
 
 export interface DefeatOverlayProps {
-  readonly onRestart: () => void;
+  /** Respawns at the mid-map checkpoint, or the map start (VC-157). */
+  readonly onRestartFromCheckpoint: () => void;
   readonly onOpenMenu: () => void;
 }
 

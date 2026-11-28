@@ -29,6 +29,10 @@
       "from_eclipse": {
         "x": 260,
         "y": 780
+      },
+      "checkpoint_mid": {
+        "x": 2100,
+        "y": 812
       }
     }
   },
@@ -376,6 +380,14 @@
         "width": 140,
         "height": 116,
         "triggerId": "trainingLeverPrompt"
+      },
+      {
+        "id": "checkpoint_mid",
+        "x": 2060,
+        "y": 700,
+        "width": 80,
+        "height": 160,
+        "triggerId": "checkpoint_mid"
       }
     ],
     "levers": [

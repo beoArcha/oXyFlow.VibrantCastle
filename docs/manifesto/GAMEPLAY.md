@@ -100,7 +100,7 @@ graph TD
 ### 4.4. Hero Hit Reaction & Death
 
 * **Post-hit invulnerability**: after a hit the hero is invulnerable for `PLAYER_INVULN_TICKS = 60` ticks (about 1 s at 60 Hz), `src/game/logic/playerInvulnerability.ts` (VC-151).
-* **Death**: the hero death animation plays before the defeat flow (VC-212). A map change after death respawns the hero at full vitals, never at 0 HP (VC-213). Owner decision: the restart after death uses the `checkpoint_mid` checkpoint (VC-238, in progress); the "Restart location" setting still restarts from the map start.
+* **Death**: the hero death animation plays before the defeat flow (VC-212). A map change after death respawns the hero at full vitals, never at 0 HP (VC-213). Owner decision: the restart after death uses the `checkpoint_mid` checkpoint (VC-238): the restart from the defeat screen goes to the active checkpoint, and the "Restart location" setting still goes to the map start.
 
 ## 5. Champions & Skills (`src/game/characters/characterProfiles.ts`, `src/data/skills/spells.json`)
 

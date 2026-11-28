@@ -4,7 +4,7 @@ import { HUDOutcomeDialog } from "./HUDOutcomeDialog";
 import type { DefeatOverlayProps } from "../types";
 
 export const DefeatOverlayModal: React.FC<DefeatOverlayProps> = React.memo(({
-  onRestart,
+  onRestartFromCheckpoint,
   onOpenMenu,
 }) => {
   const { t } = useI18n();
@@ -15,7 +15,7 @@ export const DefeatOverlayModal: React.FC<DefeatOverlayProps> = React.memo(({
       variant="defeat"
       title={t("defeat")}
       description={t("defeatSubtitle")}
-      onRestart={onRestart}
+      onRestart={onRestartFromCheckpoint}
       onOpenMenu={onOpenMenu}
     />
   );
