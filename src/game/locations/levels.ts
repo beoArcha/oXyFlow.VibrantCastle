@@ -1,5 +1,5 @@
 import { Player, Enemy, Entity, PlayerId, AnimationState, CollisionType } from "../types";
-import { createDefaultInventory } from "../logic/inventory";
+import { createDefaultInventory, syncPlayerMaxStats } from "../logic/inventory";
 import { getDefaultSkillsForCharacter } from "../logic/skills";
 import { getCharacterProfile } from "../characters";
 import { LocationId, LocationDefinition } from "./types";
@@ -34,7 +34,7 @@ export class LevelDesigner {
     const defaults = getDefaultSkillsForCharacter(characterId);
     const { maxHp, maxMana, maxStamina } = profile.baseStats;
 
-    return {
+    const player: Player = {
       id: playerId,
       characterId,
       characterName: profile.displayName,
@@ -86,6 +86,13 @@ export class LevelDesigner {
       autoSkillTimer: 0,
       animationState: AnimationState.Idle,
     };
+
+    // Max vitals include starter gear and skills (VC-190). A fresh spawn starts full at the gear-aware max.
+    syncPlayerMaxStats(player);
+    player.health = player.maxHealth;
+    player.mana = player.maxMana;
+    player.stamina = player.maxStamina;
+    return player;
   }
 
   public static createDefaultP1(x: number, y: number): Player {
