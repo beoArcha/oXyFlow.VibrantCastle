@@ -36,6 +36,7 @@ import { ParallaxBackdropRenderer } from "./ParallaxBackdropRenderer";
 import { ParallaxSurfaceCache, type ParallaxSurfaceFactory } from "./ParallaxSurfaceCache";
 import { computeBossScopeIntensity } from "./bossZoneIntensity";
 import { defaultPlaceholderRenderer } from "./PlaceholderRenderer";
+import { isDrawableReady } from "@game/engine/drawableReadiness";
 import type {
   IParallaxFlags,
   IParallaxLoader,
@@ -150,14 +151,6 @@ function isEffectLayer(layer: ParallaxLayerSchema): boolean {
   if (tier === "boss_stage" || tier === "boss_world") return true;
   const key = layer.layerKey ?? "";
   return key.includes(":fx_") || layer.id.includes("fx_");
-}
-
-function isDrawableReady(img: ParallaxDrawableTexture | null): boolean {
-  if (!img) return false;
-  if ("naturalWidth" in img) {
-    return img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
-  }
-  return img.width > 0 && img.height > 0;
 }
 
 /**

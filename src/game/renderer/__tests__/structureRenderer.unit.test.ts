@@ -2,6 +2,19 @@ import { describe, it, expect } from "bun:test";
 import { StructureRenderer, defaultStructureRenderer } from "../structureRenderer";
 import { Entity, CollisionType } from "@game/types";
 import { createMockContext2D as createMockContext } from "@test-utils";
+import type { IAtlasSpriteRenderer } from "../atlasSpriteRenderer";
+
+/** Full atlas renderer stub: unspecified members report "no atlas" so each test overrides only what it needs. */
+function createAtlasStub(overrides: Partial<IAtlasSpriteRenderer>): IAtlasSpriteRenderer {
+  return {
+    render: () => false,
+    renderRegion: () => false,
+    getBodyAspect: () => 0,
+    hasAtlas: () => false,
+    hasAnimation: () => false,
+    ...overrides,
+  };
+}
 
 describe("StructureRenderer", () => {
   it("renders goal portal via atlas when atlas is present", () => {
@@ -14,7 +27,7 @@ describe("StructureRenderer", () => {
       },
     };
 
-    const renderer = new StructureRenderer(mockAtlasRenderer as any);
+    const renderer = new StructureRenderer(createAtlasStub(mockAtlasRenderer));
     const ctx = createMockContext();
 
     const portal: Entity = {
@@ -40,7 +53,7 @@ describe("StructureRenderer", () => {
       render: () => false,
     };
 
-    const renderer = new StructureRenderer(mockAtlasRenderer as any);
+    const renderer = new StructureRenderer(createAtlasStub(mockAtlasRenderer));
     const ctx = createMockContext();
 
     const portal: Entity = {
@@ -62,6 +75,53 @@ describe("StructureRenderer", () => {
 
     expect(ctx.getRadialGradientCount()).toBe(1);
     expect(ctx.getSaveBalance()).toBe(0);
+  });
+
+  it("reuses one atlas options object and one fallback gradient across frames", () => {
+    const seen: unknown[] = [];
+    const mockAtlasRenderer = {
+      hasAtlas: (id: string) => id === "aether_gate",
+      render: (_ctx: unknown, options: unknown) => {
+        seen.push(options);
+        return true;
+      },
+    };
+    const renderer = new StructureRenderer(createAtlasStub(mockAtlasRenderer));
+    const portal: Entity = {
+      id: "gate_reuse",
+      type: CollisionType.Goal,
+      x: 100,
+      y: 200,
+      width: 64,
+      height: 96,
+      structureId: "aether_gate",
+    } as Entity;
+
+    renderer.render(createMockContext(), [portal], "en", 1);
+    renderer.render(createMockContext(), [portal], "en", 2);
+
+    expect(seen).toHaveLength(2);
+    expect(seen[0]).toBe(seen[1]);
+  });
+
+  it("builds the procedural portal gradient once across repeated frames", () => {
+    const renderer = new StructureRenderer(createAtlasStub({}));
+    const ctx = createMockContext();
+    const portal: Entity = {
+      id: "gate_proc_repeat",
+      type: CollisionType.Goal,
+      x: 100,
+      y: 200,
+      width: 64,
+      height: 96,
+      portalColors: { inner: "#ffffff", outer: "#38bdf8", border: "#f59e0b" },
+    } as Entity;
+
+    for (let frame = 0; frame < 3; frame++) {
+      renderer.render(ctx, [portal], "en", frame);
+    }
+
+    expect(ctx.getRadialGradientCount()).toBe(1);
   });
 
   it("renders solid platform and one-way platform with correct brick lines and slats", () => {

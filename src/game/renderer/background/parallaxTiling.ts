@@ -6,6 +6,7 @@ import {
   resolveSourcePixelHeight,
   resolveSourcePixelWidth,
 } from "@game/parallax/render/ParallaxSurfaceCache";
+import { isDrawableReady, resolveNaturalHeight, resolveNaturalWidth } from "@game/engine/drawableReadiness";
 import { MirrorableLayer, resolveLayerDrawHeight, resolveLayerScreenY } from "./parallaxGeometry";
 
 export const TIER_ORDER: readonly BackgroundLayerTier[] = [
@@ -209,6 +210,7 @@ export function renderTiledDynamicLayer(
   surfaceResolver?: ITiledSurfaceResolver
 ): void {
   if (alphaMultiplier <= 0.005) return;
+  if (!isDrawableReady(img)) return;
 
   const baseOpacity = layer.opacity !== undefined ? layer.opacity : 1;
   const finalAlpha = Math.max(0, Math.min(1, baseOpacity * alphaMultiplier));
@@ -224,8 +226,8 @@ export function renderTiledDynamicLayer(
     }
   }
 
-  const srcNatW = img.naturalWidth;
-  const srcNatH = img.naturalHeight;
+  const srcNatW = resolveNaturalWidth(img);
+  const srcNatH = resolveNaturalHeight(img);
   const drawH = resolveLayerDrawHeight(srcNatH, boxHeight, viewportHeight);
   const drawW = srcNatW * (drawH / srcNatH);
 

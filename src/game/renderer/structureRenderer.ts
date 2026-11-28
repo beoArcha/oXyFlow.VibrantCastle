@@ -1,7 +1,12 @@
 import { Entity, CollisionType } from "@game/types";
 import { LanguageCode, t } from "@i18n";
 import { ViewCuller } from "./viewCulling";
-import { IAtlasSpriteRenderer, RenderAtlasRegionOptions, defaultAtlasSpriteRenderer } from "./atlasSpriteRenderer";
+import {
+  IAtlasSpriteRenderer,
+  RenderAtlasFrameOptions,
+  RenderAtlasRegionOptions,
+  defaultAtlasSpriteRenderer,
+} from "./atlasSpriteRenderer";
 import { gateFullHeight, gateOpenProgress, isGateOpen } from "@game/physics/gateState";
 import {
   HAZARD_ATLAS_ID,
@@ -20,6 +25,14 @@ import {
   type ITilesetProvider,
   type TilePlan,
 } from "@game/engine/tiles";
+
+/** Cached fallback gradient key for one portal; rebuilt only when its colors or radius change. */
+interface PortalCacheKeyEntry {
+  inner: string;
+  outer: string;
+  radius: number;
+  key: string;
+}
 
 export interface IStructureRenderer {
   render(
@@ -40,6 +53,18 @@ export class StructureRenderer implements IStructureRenderer {
   private readonly atlasRenderer: IAtlasSpriteRenderer;
 
   private readonly portalGradientCache: Map<string, CanvasGradient> = new Map();
+  private readonly portalKeyCache: Map<string, PortalCacheKeyEntry> = new Map();
+  /** Reused every frame by the goal portal atlas draw; fields are rewritten per portal. */
+  private readonly portalOptions: RenderAtlasFrameOptions = {
+    atlasId: "",
+    animationName: "inactive",
+    ticks: 0,
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    scaleMultiplier: 1.1,
+  };
   private readonly tilePlans: WeakMap<Entity, TilePlan> = new WeakMap();
   private tilesetProvider: ITilesetProvider | null;
   /** Reused every frame so slicing a gate allocates nothing. */
@@ -69,6 +94,7 @@ export class StructureRenderer implements IStructureRenderer {
 
   public clearCaches(): void {
     this.portalGradientCache.clear();
+    this.portalKeyCache.clear();
   }
 
   /** `tilesets` defaults to the tilesets discovered under `src/assets/tiles`, created on first use. */
@@ -179,17 +205,15 @@ export class StructureRenderer implements IStructureRenderer {
     let renderedWithAtlas = false;
 
     if (this.atlasRenderer.hasAtlas(atlasId)) {
-      const animState = entity.animationState || (entity.isActivated ? "active" : "inactive");
-      renderedWithAtlas = this.atlasRenderer.render(ctx, {
-        atlasId,
-        animationName: animState,
-        ticks: entity.animationTicks !== undefined ? entity.animationTicks : tickCount,
-        x: entity.x,
-        y: entity.y,
-        width: entity.width,
-        height: entity.height,
-        scaleMultiplier: 1.1,
-      });
+      const o = this.portalOptions;
+      o.atlasId = atlasId;
+      o.animationName = entity.animationState || (entity.isActivated ? "active" : "inactive");
+      o.ticks = entity.animationTicks !== undefined ? entity.animationTicks : tickCount;
+      o.x = entity.x;
+      o.y = entity.y;
+      o.width = entity.width;
+      o.height = entity.height;
+      renderedWithAtlas = this.atlasRenderer.render(ctx, o);
     }
 
     // 2. Procedural Fallback if atlas not available
@@ -200,7 +224,7 @@ export class StructureRenderer implements IStructureRenderer {
       const borderColor = entity.portalColors?.border || "#d97706";
 
       const baseRadius = Math.max(10, Math.round(entity.width / 2));
-      const cacheKey = `${innerColor}_${outerColor}_${baseRadius}`;
+      const cacheKey = this.resolvePortalCacheKey(entity.id, innerColor, outerColor, baseRadius);
 
       let gradient = this.portalGradientCache.get(cacheKey);
       if (!gradient) {
@@ -245,6 +269,16 @@ export class StructureRenderer implements IStructureRenderer {
     if (displayLabel) {
       this.renderPortalBadge(ctx, entity, displayLabel, cx);
     }
+  }
+
+  /** Returns the cached `inner_outer_radius` key for a portal, allocating a new string only when its inputs change. */
+  private resolvePortalCacheKey(portalId: string, inner: string, outer: string, radius: number): string {
+    let entry = this.portalKeyCache.get(portalId);
+    if (!entry || entry.inner !== inner || entry.outer !== outer || entry.radius !== radius) {
+      entry = { inner, outer, radius, key: `${inner}_${outer}_${radius}` };
+      this.portalKeyCache.set(portalId, entry);
+    }
+    return entry.key;
   }
 
   private renderPortalBadge(
