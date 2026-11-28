@@ -15,7 +15,9 @@ function makeHost(location: LocationDefinition | undefined): IEngineFrameRenderH
   };
   return {
     getRenderer: () => renderer as unknown as ReturnType<IEngineFrameRenderHost["getRenderer"]>,
-    cameraManager: { update: () => ({ x: 0, y: 0 }) } as unknown as IEngineFrameRenderHost["cameraManager"],
+    cameraManager: {
+      getInterpolatedState: () => ({ x: 0, y: 0, shakeOffsetX: 0, shakeOffsetY: 0 }),
+    } as unknown as IEngineFrameRenderHost["cameraManager"],
     particleSystem: { getParticles: () => [] } as unknown as IEngineFrameRenderHost["particleSystem"],
     players: [],
     enemies: [],

@@ -42,6 +42,8 @@ export class LevelDesigner {
       characterTier: 1,
       x,
       y,
+      prevX: x,
+      prevY: y,
       vx: 0,
       vy: 0,
       width: 32,
@@ -135,6 +137,8 @@ export class LevelDesigner {
             : {}),
           x: spawn.x + offset.x,
           y: spawn.y + offset.y,
+          prevX: spawn.x + offset.x,
+          prevY: spawn.y + offset.y,
           vx: 0,
           vy: 0,
           isGrounded: false,
@@ -192,6 +196,8 @@ export class LevelDesigner {
           } else {
             p.x = portal.x - p.width - 30;
           }
+          p.prevX = p.x;
+          p.prevY = p.y;
         }
       }
     }

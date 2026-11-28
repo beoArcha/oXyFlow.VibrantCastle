@@ -36,7 +36,7 @@ graph TD
 
     subgraph FixedLoop["Deterministic Simulation Loop (max 8 steps per frame)"]
         Condition{"accumulator >= stepMs?"}
-        UpdateStep["fixedUpdate(dtMultiplier)<br/>(stepMs = 1000 / targetFps)"]
+        UpdateStep["fixedUpdate(1.0)<br/>(stepMs = 1000 / 60)"]
         SubAccum["accumulator -= stepMs"]
 
         Condition -- Yes --> UpdateStep
@@ -55,10 +55,10 @@ graph TD
 
 ### 3.1. Mathematical Contract (`src/game/engine/fpsManager.ts`, `src/game/loop/engineLoopRunner.ts`)
 
-- **Tick rate (`targetFps`)**: `30`, `60`, `90`, or `120` (`TargetFps`, default `60`). One fixed step lasts `1000 / targetFps` ms.
-- **Delta multiplier**: `dtMultiplier = 60 / targetFps` (`2.0`, `1.0`, `0.6667`, `0.5`). All speeds, gravity, and frame timers are authored in 60 Hz units and multiplied by `dtMultiplier`.
+- **Fixed 60 Hz simulation**: Physics, combat, AI, and camera tracking always step at `60 Hz` (`FIXED_STEP_MS = 1000 / 60` ms, `stepMultiplier = 1.0`), independent of the configured render cap.
+- **Render pacing (`targetFps`)**: `30`, `60`, `90`, or `120` (`TargetFps`, default `60`). `EngineLoopRunner` checks `fpsManager.shouldExecuteFrame(timestamp)` to skip `requestAnimationFrame` callbacks and hold the configured `1000 / targetFps` ms render cadence. Caps that do not divide the display refresh rate (e.g. 90 on a 120 Hz display) can alternate frame intervals; this is a known limit.
 - **Spiral-of-death guards**: Elapsed delta is clamped to `MAX_ACCUMULATOR_MS` (`250 ms`), capped at `MAX_STEPS_PER_FRAME` (`8`), and guarded by `loopCircuitBreaker.ts`.
-- **Render alpha**: `alpha = accumulator / stepMs` is passed to `renderFrame(alpha)` (`engineFrameRenderer.ts`).
+- **Render interpolation**: `alpha = accumulator / FIXED_STEP_MS` is passed to `renderFrame(alpha)` (`engineFrameRenderer.ts`), drawing the hero, enemies, moving platforms, projectiles, and camera at `prev + (cur - prev) * alpha` and snapping `prev = cur` on teleports, level loads, and respawns.
 
 ---
 

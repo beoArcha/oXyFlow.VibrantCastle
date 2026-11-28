@@ -44,13 +44,7 @@ export class EngineFrameRenderer {
       void defaultLocationAssetLifecycle.enterLocation(locationId);
     }
 
-    const cameraState = host.cameraManager.update(
-      host.players,
-      renderer.viewportWidth,
-      renderer.viewportHeight,
-      host.levelWidth,
-      host.levelHeight
-    );
+    const cameraState = host.cameraManager.getInterpolatedState(interpolationAlpha);
 
     const continuousTick =
       host.simulationTicks +
@@ -73,7 +67,8 @@ export class EngineFrameRenderer {
       host.currentLocation,
       host.settings.language,
       continuousTick,
-      fpsInfo
+      fpsInfo,
+      interpolationAlpha
     );
   }
 }

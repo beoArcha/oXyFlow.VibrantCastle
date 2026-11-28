@@ -326,7 +326,30 @@ export class GameEngine implements IEngineSubsystemHost {
 
   // --- Fixed Simulation Step (60 Hz Fixed Timestep) ---
 
+  public snapshotPreviousPositions(): void {
+    for (const p of this.players) {
+      p.prevX = p.x;
+      p.prevY = p.y;
+    }
+    for (const e of this.enemies) {
+      e.prevX = e.x;
+      e.prevY = e.y;
+    }
+    for (const proj of this.projectiles) {
+      proj.prevX = proj.x;
+      proj.prevY = proj.y;
+    }
+    for (const ent of this.entities) {
+      if (ent.vx !== undefined || ent.vy !== undefined) {
+        ent.prevX = ent.x;
+        ent.prevY = ent.y;
+      }
+    }
+    this.cameraManager.snapshotPreviousPosition();
+  }
+
   public fixedUpdate(stepMultiplier: number = 1.0): void {
+    this.snapshotPreviousPositions();
     const effectiveDt = stepMultiplier * (debugManager.state.timeScale || 1.0);
     this.simulationTicks += effectiveDt;
 
@@ -335,7 +358,13 @@ export class GameEngine implements IEngineSubsystemHost {
 
     const anyPlayerAttacking = this.c.playerUpdateStep.updatePlayers(this.players, effectiveDt);
     this.c.levelLifecycleManager.updateCheckpointProgress(this.players);
-    this.c.simulationStep.execute(effectiveDt, stepMultiplier, anyPlayerAttacking);
+    if (this.c.simulationStep.execute(effectiveDt, stepMultiplier, anyPlayerAttacking)) {
+      return;
+    }
+
+    const viewportW = this.renderer ? this.renderer.viewportWidth : 1280;
+    const viewportH = this.renderer ? this.renderer.viewportHeight : 720;
+    this.cameraManager.update(this.players, viewportW, viewportH, this.levelWidth, this.levelHeight);
 
     this.uiSyncTimer += stepMultiplier;
     if (this.uiSyncTimer >= 6) {

@@ -9,6 +9,7 @@ export interface IEngineSaveContext {
   getCurrentLocationId(): LocationId;
   setCurrentLocationId(id: LocationId): void;
   resetLevel(locationId: LocationId): void;
+  snapCamera(players: Player[]): void;
   setIsTwoPlayer(enabled: boolean): void;
   setDefeat(val: boolean): void;
   setVictory(val: boolean): void;
@@ -57,6 +58,7 @@ export class EngineSaveController {
     );
 
     if (success) {
+      this.context.snapCamera(this.context.getPlayers());
       this.context.setDefeat(false);
       this.context.setVictory(false);
       this.context.notifyStateChanged();
