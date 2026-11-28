@@ -6,20 +6,27 @@ export class PortraitMatrixParser implements ISectionParser<IPortraitMatrix | un
 
   public canParse(raw: unknown): boolean {
     if (typeof raw !== "object" || raw === null) return false;
-    const doc = raw as Record<string, any>;
+    const doc = raw as Record<string, unknown>;
+    const info = typeof doc.info === "object" && doc.info !== null
+      ? doc.info as Record<string, unknown>
+      : {};
     return (
       !!doc.portraits ||
       doc.entityType === "portrait" ||
-      doc.info?.entityType === "portrait"
+      info.entityType === "portrait"
     );
   }
 
   public parse(raw: unknown): IPortraitMatrix | undefined {
     if (!this.canParse(raw)) return undefined;
 
-    const doc = raw as Record<string, any>;
-    const p = doc.portraits || {};
-    const atlas = doc.atlas || {};
+    const doc = raw as Record<string, unknown>;
+    const p = typeof doc.portraits === "object" && doc.portraits !== null
+      ? doc.portraits as Record<string, unknown>
+      : {};
+    const atlas = typeof doc.atlas === "object" && doc.atlas !== null
+      ? doc.atlas as Record<string, unknown>
+      : {};
 
     const columns = Math.max(1, Number(p.columns) || Number(atlas.columns) || 5);
     const rows = Math.max(1, Number(p.rows) || Number(atlas.rows) || 5);
@@ -28,7 +35,7 @@ export class PortraitMatrixParser implements ISectionParser<IPortraitMatrix | un
     const spacing = Math.max(0, Number(p.spacing) || Number(atlas.spacing) || 0);
 
     // Parse map or build default from animations
-    let map: string[][] = Array.isArray(p.map) ? p.map : [];
+    let map: string[][] = Array.isArray(p.map) ? p.map.filter(Array.isArray) : [];
     if (map.length === 0 && doc.animations && typeof doc.animations === "object") {
       const animKeys = Object.keys(doc.animations);
       map = [];
@@ -42,8 +49,9 @@ export class PortraitMatrixParser implements ISectionParser<IPortraitMatrix | un
       }
     }
 
-    const expressions: Record<string, { row: number; col: number; emotion?: string }> =
-      p.expressions || {};
+    const expressions = typeof p.expressions === "object" && p.expressions !== null
+      ? p.expressions as Record<string, { row: number; col: number; emotion?: string }>
+      : {};
 
     return {
       columns,

@@ -6,15 +6,17 @@ export class RenderDirectivesParser implements ISectionParser<IRenderDirectives 
 
   public canParse(raw: unknown): boolean {
     if (typeof raw !== "object" || raw === null) return false;
-    const doc = raw as Record<string, any>;
+    const doc = raw as Record<string, unknown>;
     return !!doc.render;
   }
 
   public parse(raw: unknown): IRenderDirectives | undefined {
     if (!this.canParse(raw)) return undefined;
 
-    const doc = raw as Record<string, any>;
-    const r = doc.render || {};
+    const doc = raw as Record<string, unknown>;
+    const r = typeof doc.render === "object" && doc.render !== null
+      ? doc.render as Record<string, unknown>
+      : {};
 
     const layer: RenderLayerName = String(r.layer || (doc.entityType === "structure" ? "interactive" : "actors"));
     const zIndex = Number(r.zIndex) || 0;

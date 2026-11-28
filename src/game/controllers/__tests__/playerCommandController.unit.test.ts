@@ -3,7 +3,7 @@ import {
   PlayerCommandController,
   IPlayerCommandContext,
 } from "../playerCommandController";
-import { Player, PlayerId } from "../../types";
+import { Player, PlayerId, ItemType } from "../../types";
 import { getDefaultSkillsForCharacter } from "../../logic/skills";
 import { createMockPlayer } from "@test-utils";
 
@@ -280,7 +280,7 @@ describe("PlayerCommandController", () => {
         id: "legendary_relic",
         nameKey: "item.legendary_relic",
         descriptionKey: "desc",
-        type: 0 as any,
+        type: ItemType.Ring,
         icon: "relic.png",
         rarity: "legendary",
       };

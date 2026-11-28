@@ -7,7 +7,8 @@ import {
   resolveViewportCameraProjection,
   resolvePlayerDerivedStats,
 } from "../hud.mapper";
-import type { InventoryState, Item } from "@game/types";
+import { ItemType, type InventoryState, type Item } from "@game/types";
+import type { PlayerDerivedStats } from "../types";
 
 describe("hud.mapper - Engine to UI Presentation Mapping", () => {
   describe("resolvePlayerStatusVM", () => {
@@ -44,7 +45,7 @@ describe("hud.mapper - Engine to UI Presentation Mapping", () => {
 
       const vm = resolvePlayerStatusVM(
         mockPlayer,
-        { totalAttack: 24.6 } as any,
+        { totalAttack: 24.6 } as PlayerDerivedStats,
         {
           characterName: "Valen",
           theme: "crimson",
@@ -124,7 +125,7 @@ describe("hud.mapper - Engine to UI Presentation Mapping", () => {
           nameKey: "itemPotionHpName",
           descriptionKey: "itemPotionHpDesc",
           icon: "FlaskConical",
-          type: "potion" as any,
+          type: ItemType.Potion,
           rarity: "common",
           count: 2,
           healHp: 50,
@@ -174,9 +175,15 @@ describe("hud.mapper - Engine to UI Presentation Mapping", () => {
         inventory: {
           quickPotions: [null, null, null],
           backpack: [],
-          gold: 0,
-          equipment: {} as any,
-        } as unknown as InventoryState,
+          equipment: {
+            mainHand: null,
+            offHand: null,
+            helmet: null,
+            armor: null,
+            amulet: null,
+            ring: null,
+          },
+        } satisfies InventoryState,
         primarySpellId: "spell_arcane_bolt",
         secondarySpellId: "spell_barrier",
       };
@@ -225,7 +232,7 @@ describe("hud.mapper - Engine to UI Presentation Mapping", () => {
     it("returns null if player is null or undefined or missing inventory.equipment", () => {
       expect(resolvePlayerDerivedStats(null)).toBeNull();
       expect(resolvePlayerDerivedStats(undefined)).toBeNull();
-      expect(resolvePlayerDerivedStats({} as any)).toBeNull();
+      expect(resolvePlayerDerivedStats({ inventory: { equipment: undefined } })).toBeNull();
     });
 
     it("returns derived stats for valid player", () => {
