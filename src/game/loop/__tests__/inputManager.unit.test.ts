@@ -58,17 +58,23 @@ describe("GameInputEngine & Controller Mapping", () => {
         prevented = true;
       },
     });
-    eventListeners["keydown"]?.forEach((l) => l(event));
+    for (const listener of eventListeners["keydown"] ?? []) {
+      listener(event);
+    }
     return prevented;
   };
 
   const emitKeyUp = (code: string, key: string) => {
     const event = Object.assign(new Event("keyup"), { code, key });
-    eventListeners["keyup"]?.forEach((l) => l(event));
+    for (const listener of eventListeners["keyup"] ?? []) {
+      listener(event);
+    }
   };
 
   const emitBlur = () => {
-    eventListeners["blur"]?.forEach((l) => l(new Event("blur")));
+    for (const listener of eventListeners["blur"] ?? []) {
+      listener(new Event("blur"));
+    }
   };
 
   describe("Keyboard Event Handling & Prevention", () => {
@@ -183,12 +189,16 @@ describe("GameInputEngine & Controller Mapping", () => {
         },
       });
 
-      eventListeners["gamepadconnected"]?.forEach((l) => l(mockGamepadEvent));
+      for (const listener of eventListeners["gamepadconnected"] ?? []) {
+        listener(mockGamepadEvent);
+      }
       expect(listenerState.connectionState).toBe(true);
       expect(listenerState.padInfo?.id).toContain("Xbox 360");
       expect(listenerState.padInfo?.buttonsCount).toBe(16);
 
-      eventListeners["gamepaddisconnected"]?.forEach((l) => l(mockGamepadEvent));
+      for (const listener of eventListeners["gamepaddisconnected"] ?? []) {
+        listener(mockGamepadEvent);
+      }
       expect(listenerState.connectionState).toBe(false);
 
       unsubscribe();
