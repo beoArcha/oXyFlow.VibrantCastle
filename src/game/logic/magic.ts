@@ -1,5 +1,4 @@
 import { Projectile, Player, InputMap, SoundType, MagicSkill } from "@game/types";
-import { gameAudio } from "@game/engine/audioEngine";
 import spellsData from "@data/skills/spells.json";
 import { Result, ok, err, GameplayError, ErrorCode } from "@lib/errors";
 import { magicLogger } from "@game/logger/gameLogger";
@@ -83,8 +82,8 @@ export function attemptCastSpell(
   player: Player,
   spellId: string,
   inputs: InputMap,
-  audio: IMagicAudio = gameAudio,
-  ids: ProjectileIdSource = new ProjectileIdSource()
+  audio: IMagicAudio,
+  ids: ProjectileIdSource
 ): Result<CastOutcome, GameplayError> {
   const skill = SPELL_REGISTRY[spellId];
   if (!skill) {
@@ -267,8 +266,8 @@ export function castMagicSpell(
   player: Player,
   spellId: string,
   inputs: InputMap,
-  audio: IMagicAudio = gameAudio,
-  ids: ProjectileIdSource = new ProjectileIdSource()
+  audio: IMagicAudio,
+  ids: ProjectileIdSource
 ): Projectile[] {
   const result = attemptCastSpell(player, spellId, inputs, audio, ids);
   return result.ok ? result.value.projectiles : [];

@@ -283,6 +283,8 @@ export class GameEngine implements IEngineSubsystemHost {
   public resetSimulationRandomness(): void {
     this.rng.reseed(DEFAULT_SIMULATION_SEED);
     this.projectileIds.reset();
+    // Must run after reseed: ambient particles are regenerated from the reseeded RNG.
+    this.particleSystem.reset();
   }
 
   public setTwoPlayerMode(enabled: boolean, preserveStats: boolean = true): void {

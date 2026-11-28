@@ -149,7 +149,41 @@ describe("GameEngine projectile ids", () => {
       engine.loadLocation("courtyard");
 
       expect(engine.projectileIds.next()).toBe("proj_1");
-      expect(engine.rng.next()).toBe(new SeededRng(DEFAULT_SIMULATION_SEED).next());
+
+      // A fresh engine taking the same load path is at the same RNG state.
+      const fresh = new GameEngine();
+      fresh.loadLocation("courtyard");
+      expect(engine.rng.next()).toBe(fresh.rng.next());
+      fresh.stop();
+    } finally {
+      engine.stop();
+      globalThis.requestAnimationFrame = originalRaf;
+      globalThis.cancelAnimationFrame = originalCaf;
+    }
+  });
+
+  it("two loadLocation calls produce identical ambient particle positions", () => {
+    const engine = new GameEngine();
+    const originalRaf = globalThis.requestAnimationFrame;
+    const originalCaf = globalThis.cancelAnimationFrame;
+    globalThis.requestAnimationFrame = () => 0;
+    globalThis.cancelAnimationFrame = () => {};
+    try {
+      engine.loadLocation("courtyard");
+      const positionsAfterFirstLoad = engine.particleSystem
+        .getParticles()
+        .map((p) => ({ x: p.x, y: p.y }));
+
+      // Disturb the RNG and particle state between loads.
+      engine.particleSystem.spawnBurst(10, 10, "#fbbf24", "spark", 5);
+      engine.rng.next();
+
+      engine.loadLocation("courtyard");
+      const positionsAfterSecondLoad = engine.particleSystem
+        .getParticles()
+        .map((p) => ({ x: p.x, y: p.y }));
+
+      expect(positionsAfterSecondLoad).toEqual(positionsAfterFirstLoad);
     } finally {
       engine.stop();
       globalThis.requestAnimationFrame = originalRaf;

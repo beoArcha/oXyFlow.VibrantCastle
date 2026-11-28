@@ -88,4 +88,13 @@ export class ParticleSystem {
   public clear() {
     this.particles = [];
   }
+
+  /**
+   * Drops all active particles and regenerates the ambient set from the current RNG state.
+   * Call after reseeding the RNG so the same seed always yields the same particle state.
+   */
+  public reset() {
+    this.clear();
+    this.generateAmbientParticles();
+  }
 }
