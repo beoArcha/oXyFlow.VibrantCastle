@@ -14,6 +14,12 @@ import {
 } from "../parallax/loading";
 import type { ParallaxQualityTier } from "../parallax/meta";
 import { getParallaxQualityCapabilities } from "../parallax/parallaxQualityHeuristic";
+import {
+  PARALLAX_ZONE_KINDS,
+  buildZoneVariantCacheKey,
+  buildZoneVariantKey,
+  resolveClosestParallaxLayer,
+} from "../parallax/zones";
 import { LOCATION_REGISTRY } from "./registry";
 import type { ParallaxLayerSchema } from "./schema/locationSchema";
 import type { LocationDefinition, LocationId } from "./types";
@@ -132,6 +138,29 @@ const QUALITY_RANK: Readonly<Record<ResolvedParallaxQuality, number>> = {
   mid: 3,
   high: 4,
 };
+
+/**
+ * Zone variant textures (`<layer>@<zoneKind>`) that ParallaxSystem loads lazily for the
+ * location's closest layer. Every quality tier is visited, so each tier-keyed queue entry
+ * the renderer may have created is reported with the cache key and URL it was loaded under.
+ */
+function forEachZoneVariantTarget(
+  def: LocationDefinition,
+  registry: IParallaxRegistry,
+  visit: (cacheKey: string, url: string) => void
+): void {
+  const closest = resolveClosestParallaxLayer(def.parallaxBackground?.layers);
+  if (!closest) return;
+  for (const kind of PARALLAX_ZONE_KINDS) {
+    const variantKey = buildZoneVariantKey(closest, kind);
+    if (!variantKey) continue;
+    for (const tier of QUALITY_TIERS) {
+      const entry = registry.resolve(variantKey, tier);
+      if (!entry?.url) continue;
+      visit(buildZoneVariantCacheKey(variantKey, entry.resolvedTier ?? "high"), entry.url);
+    }
+  }
+}
 
 interface ResolvedLayerTarget {
   readonly url: string;
@@ -514,7 +543,8 @@ export class LocationAssetLifecycle {
    */
   public unloadLocation(locationId: LocationId): void {
     const keep = this.computeKeepKeys();
-    const layers = this.resolveLocation(locationId)?.parallaxBackground?.layers ?? [];
+    const def = this.resolveLocation(locationId);
+    const layers = def?.parallaxBackground?.layers ?? [];
     for (const layer of layers) {
       const cacheKey = layer.layerKey || layer.id;
       for (const tier of QUALITY_TIERS) {
@@ -527,6 +557,14 @@ export class LocationAssetLifecycle {
       if (cacheKey && !keep.has(cacheKey)) {
         this.queue.evict(cacheKey);
       }
+    }
+    if (def) {
+      forEachZoneVariantTarget(def, this.registry, (cacheKey, url) => {
+        if (keep.has(cacheKey) || keep.has(url)) return;
+        this.queue.evict(cacheKey);
+        this.queue.evict(url);
+        this.externalLoader?.evictTexture(url);
+      });
     }
     if (!this.isRetained(locationId)) this.tracked.delete(locationId);
   }
@@ -591,14 +629,21 @@ export class LocationAssetLifecycle {
   }
 
   private evictAllTrackedFromExternalLoader(): void {
-    if (!this.externalLoader) return;
+    const loader = this.externalLoader;
+    if (!loader) return;
     for (const locationId of this.tracked) {
-      const layers = this.resolveLocation(locationId)?.parallaxBackground?.layers ?? [];
+      const def = this.resolveLocation(locationId);
+      const layers = def?.parallaxBackground?.layers ?? [];
       for (const layer of layers) {
         for (const tier of QUALITY_TIERS) {
           const target = resolveLayerTargetForTier(layer, tier, this.registry, this.customResolveTierUrl);
-          if (target) this.externalLoader.evictTexture(target.url);
+          if (target) loader.evictTexture(target.url);
         }
+      }
+      if (def) {
+        forEachZoneVariantTarget(def, this.registry, (_cacheKey, url) => {
+          loader.evictTexture(url);
+        });
       }
     }
   }
@@ -619,10 +664,17 @@ export class LocationAssetLifecycle {
 
   private addRetainedKeys(locationId: LocationId, out: Set<string>): void {
     if (this.parallaxQuality === "off") return;
-    const layers = this.resolveLocation(locationId)?.parallaxBackground?.layers ?? [];
+    const def = this.resolveLocation(locationId);
+    const layers = def?.parallaxBackground?.layers ?? [];
     const activeTier: ParallaxQualityTier =
       this.parallaxQuality === "simplified" ? "low" : this.parallaxQuality;
     const caps = getParallaxQualityCapabilities(this.parallaxQuality);
+    if (def && caps.renderZoneCrossfade) {
+      forEachZoneVariantTarget(def, this.registry, (cacheKey, url) => {
+        out.add(cacheKey);
+        out.add(url);
+      });
+    }
     for (const layer of layers) {
       if (caps.farOnly && resolveBackgroundTier(layer) !== "far") continue;
       if (!caps.renderZoneCrossfade && isZoneVariantLayer(layer)) continue;

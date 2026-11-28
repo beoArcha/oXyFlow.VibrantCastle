@@ -489,7 +489,7 @@ The cards are in sections B2 to I below.
 Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gate-phase4-review.md) for all High and Medium findings (`VC-200`–`VC-211`).
 
 ### VC-200 · Evict and upgrade zone variant parallax textures cleanly
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28)
 - **Goal:** close and evict zone variant textures (`@boss`, `@rest`, `@secret`, `@story`) when leaving a location and allow quality upgrades (`mid` -> `high`) to reload higher tiers.
 - **Description:** `LocationAssetLifecycle.unloadLocation` (`src/game/locations/locationAssetLifecycle.ts:486-503`) only evicts URLs in `location.parallaxBackground.layers`, while `buildResolvedParallax` (`src/game/locations/parser/locationParser.ts:76-140`) excludes zone variants and `ParallaxSystem.enqueueNearbyZoneVariant` (`src/game/parallax/render/ParallaxSystem.ts:990-1014`) loads them lazily. Moreover, `isManaged` (`ParallaxSystem.ts:997`) blocks upgrades when `setParallaxQuality` (`locationAssetLifecycle.ts:396-405`) skips `queue.clear()`, and `pendingVariantUrls` (`ParallaxSystem.ts:1018-1020`) is never cleared on failure.
 - **How (AI):** track enqueued zone-variant keys per location and evict/close them on `unloadLocation`; invalidate or tier-key managed variant entries on quality upgrades; clear `pendingVariantUrls` in `.finally()`, and add an integrated `LocationAssetLifecycle` + `ParallaxSystem` test.

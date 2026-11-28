@@ -1,4 +1,6 @@
 export {
+  PARALLAX_ZONE_KINDS,
+  buildZoneVariantCacheKey,
   buildZoneVariantKey,
   createZoneResolutionBuffer,
   resetZoneResolutionBuffer,

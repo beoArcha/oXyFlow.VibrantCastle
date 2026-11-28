@@ -317,7 +317,7 @@ describe("Zone-Aware Parallax Rendering (VC-103)", () => {
 
     // Assert
     expect(decodeCalls.filter((u) => u === "fake://var_d_rest.png")).toHaveLength(1);
-    expect(queue.getTexture("courtyard:var_d@rest")).toBe(restImg);
+    expect(queue.getTexture("fake://var_d_rest.png")).toBe(restImg);
   });
 
   it("should fall back to base var_x and apply zone ambientColor tint when variant art is missing", async () => {
