@@ -5,7 +5,7 @@ import {
 } from "@game/types";
 import { gameAudio, GameAudioEngine } from "@game/engine/audioEngine";
 import { gameInputs, GameInputEngine } from "./input";
-import { gamePhysics, GamePhysicsEngine } from "../physics/physics";
+import { GamePhysicsEngine } from "../physics/physics";
 import { gameCollisions, ICollisionEngine } from "../physics/collisions";
 import { LocationId, LocationDefinition } from "../locations";
 import { ILevelLifecycleManager } from "../locations/levelLifecycleManager";
@@ -22,7 +22,7 @@ import { TargetFps } from "../engine/fpsManager";
 import { CombatSystem, ICombatSystem } from "../engine/combatSystem";
 import { EnemyAISystem, IEnemyAISystem } from "../engine/enemyAISystem";
 import { NarrationSystem, INarrationSystem } from "../engine/narrationSystem";
-import { PlayerController, IPlayerController, defaultPlayerController } from "../engine/playerController";
+import { IPlayerController, defaultPlayerController } from "../engine/playerController";
 import { GameEventBus, gameEventBus } from "../engine/eventBus";
 import { debugManager } from "../debug/debugManager";
 import { engineLogger } from "../logger/gameLogger";
