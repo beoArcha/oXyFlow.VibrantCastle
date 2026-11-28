@@ -19,7 +19,8 @@ describe("GameLayout Compound Component", () => {
     cleanupDom();
   });
 
-  it("renders Root with the game root id and calls onInteract on pointer and key events", async () => {
+  it("should invoke onInteract on click and keydown without firing on pointerdown", async () => {
+    // Arrange
     const handleInteract = mock();
     const rendered = await renderIntoDom(
       <GameLayout.Root onInteract={handleInteract}>
@@ -27,15 +28,20 @@ describe("GameLayout Compound Component", () => {
       </GameLayout.Root>
     );
     unmount = rendered.unmount;
-
     const rootEl = rendered.container.querySelector("#game-root-container");
     expect(rootEl).not.toBeNull();
     expect(rendered.container.textContent).toContain("Viewport Content");
 
+    // Act
     rootEl?.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    expect(handleInteract).toHaveBeenCalledTimes(1);
-
+    const callsAfterPointerDown = handleInteract.mock.calls.length;
+    await rendered.click(rootEl!);
+    const callsAfterClick = handleInteract.mock.calls.length;
     rootEl?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+    // Assert
+    expect(callsAfterPointerDown).toBe(0);
+    expect(callsAfterClick).toBe(1);
     expect(handleInteract).toHaveBeenCalledTimes(2);
   });
 
