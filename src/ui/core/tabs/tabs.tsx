@@ -61,20 +61,41 @@ const TabsRoot = React.memo(
     }: TabsProps<T>,
     ref: React.ForwardedRef<HTMLDivElement>
   ) {
-    if (items && items.length > 0) {
-      const currentActive = String(activeId ?? controlledValue ?? items[0]?.id);
-      const legacyContextValue: TabsContextValue = {
-        activeValue: currentActive,
-        setActiveValue: (newVal: string) => {
+    const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue);
+    const hasItems = Boolean(items && items.length > 0);
+    const isControlled = controlledValue !== undefined;
+    const activeValue = hasItems
+      ? String(activeId ?? controlledValue ?? items?.[0]?.id)
+      : String(isControlled ? controlledValue : (internalValue ?? defaultValue ?? ""));
+
+    const setActiveValue = useCallback(
+      (newVal: string) => {
+        if (hasItems) {
           onChange?.(newVal as T);
           onValueChange?.(newVal as T);
-        },
+          return;
+        }
+        if (!isControlled) {
+          setInternalValue(newVal);
+        }
+        onValueChange?.(newVal as T);
+      },
+      [hasItems, isControlled, onChange, onValueChange]
+    );
+
+    const contextValue = useMemo<TabsContextValue>(
+      () => ({
+        activeValue,
+        setActiveValue,
         orientation,
         wrap,
-      };
+      }),
+      [activeValue, setActiveValue, orientation, wrap]
+    );
 
+    if (items && items.length > 0) {
       return (
-        <TabsContext.Provider value={legacyContextValue}>
+        <TabsContext.Provider value={contextValue}>
           <TabsList ref={ref} trailingAction={trailingAction} wrap={wrap} className={className} {...props}>
             {items.map((tab) => (
               <TabsTrigger
@@ -92,30 +113,6 @@ const TabsRoot = React.memo(
         </TabsContext.Provider>
       );
     }
-
-    const [internalValue, setInternalValue] = useState<string>(defaultValue ?? "");
-    const isControlled = controlledValue !== undefined;
-    const activeValue = isControlled ? controlledValue : internalValue;
-
-    const setActiveValue = useCallback(
-      (newVal: string) => {
-        if (!isControlled) {
-          setInternalValue(newVal);
-        }
-        onValueChange?.(newVal as T);
-      },
-      [isControlled, onValueChange]
-    );
-
-    const contextValue = useMemo<TabsContextValue>(
-      () => ({
-        activeValue: String(activeValue),
-        setActiveValue,
-        orientation,
-        wrap,
-      }),
-      [activeValue, setActiveValue, orientation, wrap]
-    );
 
     return (
       <TabsContext.Provider value={contextValue}>

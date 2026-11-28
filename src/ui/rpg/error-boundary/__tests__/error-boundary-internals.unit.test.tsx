@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from "bun:test";
 import React from "react";
+import { renderToString } from "react-dom/server";
 import { GameErrorBoundary } from "../error-boundary";
+import type { GameErrorContextValue } from "../error-state";
 import { LoggerManager, LogLevel, ILogTransport, LogRecord } from "@lib/logger";
 import { RingBufferTransport } from "@lib/logger/transports/RingBufferTransport";
 
@@ -143,19 +145,27 @@ describe("GameErrorBoundary Component", () => {
         copied: false,
       };
 
-      const rendered = boundary.render() as React.ReactElement<any>;
+      const rendered = boundary.render();
       expect(rendered).not.toBeNull();
-      // Rendered is wrapped in GameErrorContext.Provider
-      expect(rendered.props.value.error?.message).toBe("Subsystem crashed");
-      expect(rendered.props.children.props.id).toBe("custom-fallback");
+      expect(React.isValidElement(rendered)).toBe(true);
+      if (
+        React.isValidElement<{
+          value: GameErrorContextValue;
+          children: React.ReactElement<{ id?: string }>;
+        }>(rendered)
+      ) {
+        // Rendered is wrapped in GameErrorContext.Provider
+        expect(rendered.props.value.error?.message).toBe("Subsystem crashed");
+        expect(rendered.props.children.props.id).toBe("custom-fallback");
+      }
     });
 
     it("renders function fallback providing GameErrorContextValue", () => {
-      let capturedContext: any = null;
+      const captured: GameErrorContextValue[] = [];
       const boundary = new GameErrorBoundary({
         children: null,
-        fallback: (ctx: any) => {
-          capturedContext = ctx;
+        fallback: (ctx: GameErrorContextValue) => {
+          captured.push(ctx);
           return React.createElement("button", { onClick: ctx.onRetry }, "Mini Retry");
         },
       });
@@ -168,8 +178,9 @@ describe("GameErrorBoundary Component", () => {
       };
 
       boundary.render();
-      expect(capturedContext).not.toBeNull();
-      expect(capturedContext.error.message).toBe("Mini-map failure");
+      expect(captured).toHaveLength(1);
+      const [capturedContext] = captured;
+      expect(capturedContext.error?.message).toBe("Mini-map failure");
       expect(capturedContext.componentStack).toBe("\n in MiniMap");
       expect(typeof capturedContext.onRetry).toBe("function");
       expect(typeof capturedContext.onReload).toBe("function");
@@ -178,13 +189,11 @@ describe("GameErrorBoundary Component", () => {
 
     it("throws clear error when compound subcomponent is used outside GameErrorContext", () => {
       expect(() => {
-        const { renderToString } = require("react-dom/server");
         renderToString(React.createElement(GameErrorBoundary.Title));
       }).toThrow("GameErrorBoundary compound subcomponents must be rendered within a GameErrorBoundary error state.");
     });
 
     it("renders default fallback compound structure into HTML", () => {
-      const { renderToString } = require("react-dom/server");
       const boundary = new GameErrorBoundary({
         children: null,
       });
@@ -196,7 +205,7 @@ describe("GameErrorBoundary Component", () => {
         copied: false,
       };
 
-      const rendered = boundary.render() as React.ReactElement;
+      const rendered = boundary.render();
       const html = renderToString(rendered);
 
       expect(html).toContain('role="alert"');

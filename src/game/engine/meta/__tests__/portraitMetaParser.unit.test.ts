@@ -107,7 +107,10 @@ describe("Portrait Metadata & Multi-Strategy Slicing", () => {
     it("dispatches portrait documents to parsePortrait", () => {
       const doc = defaultMetaParser.parseAuto(valenPortraitsMeta);
       expect(doc.info.entityType).toBe("portrait");
-      expect((doc as any).portraits).toBeDefined();
+      expect("portraits" in doc).toBe(true);
+      if ("portraits" in doc) {
+        expect(doc.portraits).toBeDefined();
+      }
     });
 
     it("dispatches humanoid documents to parseCharacter", () => {
