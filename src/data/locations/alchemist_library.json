@@ -5,16 +5,16 @@
   "stageNumber": 1,
   "nameKey": "locationAlchemistLibraryName",
   "descriptionKey": "locationAlchemistLibraryDesc",
-  "openingNarrationKey": "narrationMagicUsed",
+  "openingNarrationKey": "narrationW5M1Entry",
   "sceneType": "action_platformer",
   "nextLocationId": "aether_sanctuary",
   "dimensions": {
-    "width": 3840,
-    "height": 1380
+    "width": 6000,
+    "height": 1440
   },
   "spawnPoints": {
     "default": {
-      "x": 240,
+      "x": 310,
       "y": 1140
     },
     "p2Offset": {
@@ -23,11 +23,15 @@
     },
     "entries": {
       "from_clocktower": {
-        "x": 240,
+        "x": 310,
         "y": 1140
       },
+      "checkpoint_mid": {
+        "x": 3560,
+        "y": 780
+      },
       "from_sanctuary": {
-        "x": 3480,
+        "x": 5580,
         "y": 780
       }
     }
@@ -42,8 +46,8 @@
   "parallax": {
     "layers": ["var_a", "var_b", "var_c", "var_d"],
     "box": {
-      "width": 4440,
-      "height": 1500
+      "width": 6600,
+      "height": 1560
     }
   },
   "zones": [
@@ -51,10 +55,10 @@
       "id": "library_astrolabe_rotunda",
       "kind": "boss",
       "scope": "stage",
-      "x": 2240,
-      "y": 220,
-      "width": 760,
-      "height": 580,
+      "x": 4440,
+      "y": 280,
+      "width": 880,
+      "height": 620,
       "bossEnemyId": "library_archon_warden",
       "ambientColor": "rgba(16, 185, 129, 0.24)",
       "effects": ["sigil"],
@@ -154,88 +158,125 @@
         "prefabId": "stone_floor",
         "x": 0,
         "y": 1220,
-        "width": 1580,
-        "height": 160
+        "width": 1320,
+        "height": 220
       },
       {
-        "id": "reading_hall_east",
+        "id": "gallery_pier_1",
         "prefabId": "stone_floor",
-        "x": 2220,
+        "x": 1420,
         "y": 1220,
-        "width": 1620,
-        "height": 160
+        "width": 200,
+        "height": 220
+      },
+      {
+        "id": "gallery_pier_2",
+        "prefabId": "stone_floor",
+        "x": 1740,
+        "y": 1220,
+        "width": 240,
+        "height": 220
+      },
+      {
+        "id": "reading_hall_mid",
+        "prefabId": "stone_floor",
+        "x": 2080,
+        "y": 1220,
+        "width": 820,
+        "height": 220
+      },
+      {
+        "id": "reading_hall_east_1",
+        "prefabId": "stone_floor",
+        "x": 3320,
+        "y": 1220,
+        "width": 1160,
+        "height": 220
+      },
+      {
+        "id": "rotunda_undercroft",
+        "prefabId": "stone_floor",
+        "x": 4480,
+        "y": 1080,
+        "width": 1520,
+        "height": 360
+      },
+      {
+        "id": "entry_teach_step",
+        "prefabId": "library_gallery",
+        "x": 560,
+        "y": 1136,
+        "width": 200,
+        "height": 22
       },
       {
         "id": "shelf_step_1",
         "prefabId": "library_gallery",
-        "x": 560,
+        "x": 840,
         "y": 1136,
-        "width": 220,
+        "width": 200,
         "height": 22
       },
       {
         "id": "shelf_step_2",
         "prefabId": "library_gallery",
-        "x": 860,
+        "x": 1100,
         "y": 1052,
-        "width": 240,
+        "width": 220,
         "height": 22
       },
       {
         "id": "shelf_step_3",
         "prefabId": "library_gallery",
-        "x": 560,
+        "x": 800,
         "y": 968,
-        "width": 240,
+        "width": 220,
         "height": 22
       },
       {
         "id": "manuscript_west",
         "prefabId": "library_gallery",
-        "x": 180,
+        "x": 340,
         "y": 884,
-        "width": 720,
+        "width": 900,
         "height": 24
       },
       {
         "id": "manuscript_span",
         "prefabId": "library_gallery",
-        "x": 1000,
+        "x": 1340,
         "y": 884,
-        "width": 520,
+        "width": 720,
         "height": 24
       },
       {
-        "id": "distillery_lift",
-        "prefabId": "vertical_lift",
-        "x": 1660,
-        "y": 1120,
-        "width": 150,
-        "height": 22,
-        "vy": -1.8,
-        "minY": 540,
-        "maxY": 1160
-      },
-      {
-        "id": "lift_step_low",
+        "id": "manuscript_drop_step",
         "prefabId": "library_gallery",
-        "x": 1920,
-        "y": 1136,
-        "width": 220,
+        "x": 2040,
+        "y": 968,
+        "width": 320,
         "height": 22
       },
       {
-        "id": "lift_step_mid",
+        "id": "manuscript_east_step",
         "prefabId": "library_gallery",
-        "x": 1920,
-        "y": 968,
-        "width": 240,
+        "x": 2440,
+        "y": 1052,
+        "width": 460,
+        "height": 22
+      },
+      {
+        "id": "manuscript_low_step",
+        "prefabId": "library_gallery",
+        "x": 2220,
+        "y": 1136,
+        "width": 200,
         "height": 22
       },
       {
         "id": "stacks_step_1",
         "prefabId": "library_gallery",
-        "x": 1180,
+        "x": 1680,
         "y": 800,
         "width": 220,
         "height": 22
@@ -243,7 +284,7 @@
       {
         "id": "stacks_step_2",
         "prefabId": "library_gallery",
-        "x": 900,
+        "x": 1400,
         "y": 716,
         "width": 220,
         "height": 22
@@ -251,7 +292,7 @@
       {
         "id": "stacks_step_3",
         "prefabId": "library_gallery",
-        "x": 1180,
+        "x": 1680,
         "y": 632,
         "width": 240,
         "height": 22
@@ -259,23 +300,106 @@
       {
         "id": "forbidden_stacks",
         "prefabId": "library_gallery",
-        "x": 760,
+        "x": 1180,
         "y": 548,
-        "width": 780,
+        "width": 860,
         "height": 24
+      },
+      {
+        "id": "west_alcove_shelf",
+        "prefabId": "library_gallery",
+        "x": 380,
+        "y": 632,
+        "width": 780,
+        "height": 22
+      },
+      {
+        "id": "archive_step",
+        "prefabId": "library_gallery",
+        "x": 920,
+        "y": 464,
+        "width": 220,
+        "height": 22
       },
       {
         "id": "archive_secret",
         "prefabId": "library_gallery",
-        "x": 220,
-        "y": 464,
+        "x": 420,
+        "y": 380,
         "width": 460,
         "height": 24
       },
       {
+        "id": "stacks_east_step",
+        "prefabId": "library_gallery",
+        "x": 2120,
+        "y": 464,
+        "width": 220,
+        "height": 22
+      },
+      {
+        "id": "scholar_secret_loft",
+        "prefabId": "library_gallery",
+        "x": 2420,
+        "y": 380,
+        "width": 380,
+        "height": 24
+      },
+      {
+        "id": "east_gallery_mid",
+        "prefabId": "library_gallery",
+        "x": 2080,
+        "y": 696,
+        "width": 780,
+        "height": 22
+      },
+      {
+        "id": "distillery_lift",
+        "prefabId": "vertical_lift",
+        "x": 2980,
+        "y": 1120,
+        "width": 150,
+        "height": 22,
+        "vy": -1.8,
+        "minY": 580,
+        "maxY": 1180
+      },
+      {
+        "id": "lift_step_low",
+        "prefabId": "library_gallery",
+        "x": 3160,
+        "y": 1136,
+        "width": 180,
+        "height": 22
+      },
+      {
+        "id": "lift_step_mid",
+        "prefabId": "library_gallery",
+        "x": 3150,
+        "y": 1044,
+        "width": 180,
+        "height": 22
+      },
+      {
+        "id": "distillery_step_1",
+        "prefabId": "library_gallery",
+        "x": 3160,
+        "y": 952,
+        "width": 180,
+        "height": 22
+      },
+      {
+        "id": "distillery_terrace",
+        "prefabId": "stone_floor",
+        "x": 3260,
+        "y": 860,
+        "width": 700,
+        "height": 32
+      },
+      {
         "id": "rotunda_step_1",
         "prefabId": "library_gallery",
-        "x": 2340,
+        "x": 3960,
         "y": 1136,
         "width": 200,
         "height": 22
@@ -283,31 +407,39 @@
       {
         "id": "rotunda_step_2",
         "prefabId": "library_gallery",
-        "x": 2620,
+        "x": 4220,
         "y": 1052,
         "width": 220,
         "height": 22
       },
       {
-        "id": "rotunda_step_3",
+        "id": "rotunda_approach_1",
         "prefabId": "library_gallery",
-        "x": 2340,
+        "x": 4020,
         "y": 968,
+        "width": 220,
+        "height": 22
+      },
+      {
+        "id": "rotunda_approach_2",
+        "prefabId": "library_gallery",
+        "x": 4220,
+        "y": 884,
         "width": 220,
         "height": 22
       },
       {
         "id": "rotunda_floor",
         "prefabId": "stone_floor",
-        "x": 2260,
+        "x": 4480,
         "y": 860,
-        "width": 1580,
-        "height": 28
+        "width": 940,
+        "height": 32
       },
       {
         "id": "rotunda_upper_ring",
         "prefabId": "library_gallery",
-        "x": 2560,
+        "x": 4680,
         "y": 776,
         "width": 420,
         "height": 22
@@ -315,37 +447,109 @@
       {
         "id": "library_portcullis",
         "prefabId": "alchemical_barrier",
-        "x": 3176,
+        "x": 5360,
         "y": 0,
         "width": 56,
         "height": 860
+      },
+      {
+        "id": "sanctuary_terrace",
+        "prefabId": "stone_floor",
+        "x": 5560,
+        "y": 860,
+        "width": 440,
+        "height": 32
       }
     ],
     "hazards": [
       {
-        "id": "library_void_1",
+        "id": "aether_void_1",
         "prefabId": "aether_void",
-        "x": 1600,
-        "y": 1260,
-        "width": 600,
-        "height": 40
+        "x": 1320,
+        "y": 1390,
+        "width": 100,
+        "height": 50
+      },
+      {
+        "id": "aether_void_2",
+        "prefabId": "aether_void",
+        "x": 1620,
+        "y": 1390,
+        "width": 120,
+        "height": 50
+      },
+      {
+        "id": "aether_void_3",
+        "prefabId": "aether_void",
+        "x": 1980,
+        "y": 1390,
+        "width": 100,
+        "height": 50
+      },
+      {
+        "id": "aether_void_4",
+        "prefabId": "aether_void",
+        "x": 2900,
+        "y": 1390,
+        "width": 420,
+        "height": 50
       }
     ],
     "triggers": [
       {
+        "id": "trig_library_entry",
+        "x": 420,
+        "y": 1080,
+        "width": 120,
+        "height": 140,
+        "triggerId": "narrationW5M1Entry"
+      },
+      {
         "id": "trig_library_magic",
-        "x": 1080,
+        "x": 1540,
         "y": 740,
         "width": 160,
         "height": 144,
         "triggerId": "trainingMagicPrompt"
+      },
+      {
+        "id": "secret_2034_records",
+        "x": 2640,
+        "y": 260,
+        "width": 120,
+        "height": 120,
+        "triggerId": "narratorSecretFoundQuote"
+      },
+      {
+        "id": "trig_library_mid",
+        "x": 3340,
+        "y": 720,
+        "width": 120,
+        "height": 140,
+        "triggerId": "narrationW5M1Mid"
+      },
+      {
+        "id": "checkpoint_mid",
+        "x": 3520,
+        "y": 720,
+        "width": 80,
+        "height": 140,
+        "triggerId": "checkpoint_mid"
+      },
+      {
+        "id": "trig_library_goal",
+        "x": 5640,
+        "y": 720,
+        "width": 120,
+        "height": 140,
+        "triggerId": "narrationW5M1Goal"
       }
     ],
     "levers": [
       {
         "id": "lever_archive_gate",
-        "x": 360,
-        "y": 419,
+        "x": 520,
+        "y": 335,
         "width": 25,
         "height": 45,
         "targetGateId": "library_portcullis",
@@ -364,7 +568,7 @@
       {
         "id": "portal_to_sanctuary",
         "portalKey": "to_sanctuary",
-        "x": 3660,
+        "x": 5840,
         "y": 732,
         "width": 84,
         "height": 128
@@ -374,65 +578,146 @@
       {
         "id": "lib_sentinel_ground",
         "monsterKey": "aether_sentinel",
-        "x": 960,
+        "x": 840,
         "y": 1132,
-        "patrolMinX": 740,
-        "patrolMaxX": 1380
-      },
-      {
-        "id": "lib_wisp_west",
-        "monsterKey": "aether_wisp",
-        "x": 520,
-        "y": 770,
-        "patrolMinX": 240,
-        "patrolMaxX": 840
+        "patrolMinX": 760,
+        "patrolMaxX": 1180
       },
       {
         "id": "lib_sentinel_mid",
         "monsterKey": "aether_sentinel",
-        "x": 1240,
+        "x": 880,
         "y": 796,
-        "patrolMinX": 1040,
-        "patrolMaxX": 1440
+        "patrolMinX": 760,
+        "patrolMaxX": 1140
       },
       {
         "id": "lib_warden_stacks",
         "monsterKey": "lantern_warden",
-        "x": 1040,
-        "y": 440,
-        "patrolMinX": 780,
-        "patrolMaxX": 1460
+        "x": 840,
+        "y": 500,
+        "patrolMinX": 760,
+        "patrolMaxX": 900
       },
       {
         "id": "lib_auto_stacks",
         "monsterKey": "clockwork_automaton",
-        "x": 1120,
+        "x": 1520,
         "y": 454,
-        "patrolMinX": 820,
-        "patrolMaxX": 1420
+        "patrolMinX": 1260,
+        "patrolMaxX": 1880
+      },
+      {
+        "id": "lib_wisp_west",
+        "monsterKey": "aether_wisp",
+        "x": 1580,
+        "y": 760,
+        "patrolMinX": 1400,
+        "patrolMaxX": 1960
+      },
+      {
+        "id": "lib_sentinel_pier",
+        "monsterKey": "aether_sentinel",
+        "x": 1820,
+        "y": 1132,
+        "patrolMinX": 1760,
+        "patrolMaxX": 1900
+      },
+      {
+        "id": "lib_sentinel_hall_mid",
+        "monsterKey": "aether_sentinel",
+        "x": 2380,
+        "y": 1132,
+        "patrolMinX": 2140,
+        "patrolMaxX": 2660
+      },
+      {
+        "id": "lib_auto_hall_mid",
+        "monsterKey": "clockwork_automaton",
+        "x": 2560,
+        "y": 602,
+        "patrolMinX": 2420,
+        "patrolMaxX": 2740
+      },
+      {
+        "id": "lib_wisp_secret",
+        "monsterKey": "aether_wisp",
+        "x": 2520,
+        "y": 260,
+        "patrolMinX": 2440,
+        "patrolMaxX": 2640
+      },
+      {
+        "id": "lib_warden_distillery",
+        "monsterKey": "lantern_warden",
+        "x": 2820,
+        "y": 1060,
+        "patrolMinX": 2700,
+        "patrolMaxX": 2880
+      },
+      {
+        "id": "lib_auto_east_hall",
+        "monsterKey": "clockwork_automaton",
+        "x": 4100,
+        "y": 1126,
+        "patrolMinX": 4040,
+        "patrolMaxX": 4340
+      },
+      {
+        "id": "lib_wisp_rotunda_approach",
+        "monsterKey": "aether_wisp",
+        "x": 4160,
+        "y": 820,
+        "patrolMinX": 4080,
+        "patrolMaxX": 4260
+      },
+      {
+        "id": "lib_sentinel_undercroft",
+        "monsterKey": "aether_sentinel",
+        "x": 4540,
+        "y": 992,
+        "patrolMinX": 4480,
+        "patrolMaxX": 4740
+      },
+      {
+        "id": "lib_knight_undercroft",
+        "monsterKey": "shadow_knight",
+        "x": 4980,
+        "y": 990,
+        "patrolMinX": 4860,
+        "patrolMaxX": 5100
       },
       {
         "id": "lib_wisp_east",
         "monsterKey": "aether_wisp",
-        "x": 2740,
-        "y": 660,
-        "patrolMinX": 2420,
-        "patrolMaxX": 3060
+        "x": 4780,
+        "y": 650,
+        "patrolMinX": 4640,
+        "patrolMaxX": 4980
       },
       {
         "id": "lib_knight_rotunda",
         "monsterKey": "shadow_knight",
-        "x": 2780,
+        "x": 4560,
         "y": 770,
-        "patrolMinX": 2460,
-        "patrolMaxX": 3060
+        "patrolMinX": 4480,
+        "patrolMaxX": 4720
+      },
+      {
+        "id": "library_archon_warden",
+        "monsterKey": "shadow_knight",
+        "x": 5000,
+        "y": 770,
+        "patrolMinX": 4840,
+        "patrolMaxX": 5100,
+        "healthOverride": 240
       }
     ],
     "decor": [
       {
         "id": "lan_al1",
         "propId": "hanging_lantern",
-        "x": 460,
+        "x": 540,
         "y": 908,
         "layer": "back",
         "phase": 0
@@ -440,7 +725,7 @@
       {
         "id": "lan_al2",
         "propId": "hanging_lantern",
-        "x": 1260,
+        "x": 1680,
         "y": 908,
         "layer": "back",
         "phase": 1
@@ -448,7 +733,7 @@
       {
         "id": "lan_al3",
         "propId": "hanging_lantern",
-        "x": 1080,
+        "x": 1560,
         "y": 572,
         "layer": "back",
         "phase": 2
@@ -456,26 +741,42 @@
       {
         "id": "lan_al4",
         "propId": "hanging_lantern",
-        "x": 440,
-        "y": 488,
+        "x": 640,
+        "y": 404,
         "layer": "back",
         "phase": 3
       },
       {
         "id": "lan_al5",
         "propId": "hanging_lantern",
-        "x": 2760,
-        "y": 798,
+        "x": 2600,
+        "y": 404,
         "layer": "back",
         "phase": 1
       },
       {
         "id": "lan_al6",
         "propId": "hanging_lantern",
-        "x": 3420,
-        "y": 888,
+        "x": 3600,
+        "y": 892,
         "layer": "back",
         "phase": 2
+      },
+      {
+        "id": "lan_al7",
+        "propId": "hanging_lantern",
+        "x": 4890,
+        "y": 798,
+        "layer": "back",
+        "phase": 0
+      },
+      {
+        "id": "lan_al8",
+        "propId": "hanging_lantern",
+        "x": 5740,
+        "y": 892,
+        "layer": "back",
+        "phase": 1
       }
     ]
   }

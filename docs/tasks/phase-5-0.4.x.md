@@ -104,7 +104,7 @@ The cards are in sections B2 to I below.
   4. Attach a headless screenshot strip of the walk-through.
 
 ### VC-026 … VC-028 · Fix new maps: ashen_catacombs, alchemist_library, eclipse_crown
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** todo (after VC-020). One card per map.
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** VC-027 alchemist_library done (2026-11-28); VC-026, VC-028 todo (after VC-020). One card per map.
 - **Goal:** bring the three new maps up to the contract (scale, flow, lever and gate, entries).
 - **How (AI):** same as VC-021, against the contract only.
 
