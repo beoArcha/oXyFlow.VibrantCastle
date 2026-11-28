@@ -13,7 +13,7 @@ import {
 } from "@game-menu/modal/modalRegistry";
 
 const HotkeyHarness: React.FC = () => {
-  const [isPaused, setPaused] = useState(false);
+  const [_isPaused, setPaused] = useState(false);
   const coordinator = useModalCoordinator({
     setPaused,
     togglePause: () => setPaused((p) => !p),

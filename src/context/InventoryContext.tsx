@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useMemo, useCallback } from "react";
 import { IPlayerScopedContext, EngineBoundProviderProps } from "./IContext";
 import { useEngineSubscription } from "./hooks/useEngineSubscription";
-import { GameEngine } from "@game/loop/engine";
 import {
   InventoryState,
   EquipmentState,
