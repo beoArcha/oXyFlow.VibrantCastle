@@ -705,7 +705,7 @@ Most findings are false positives, for example test code that reads fixed repo p
 The cards below fix the real issues and record the accepted false positives in one place, so the findings stay triaged and nothing is fixed one by one.
 
 ### VC-229 · Seeded RNG in the engine instead of `Math.random`
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28)
 - **Goal:** the simulation in `src/game/` is deterministic again. Same seed plus same input gives the same particles, camera shake and ids. This covers 21 "weak RNG" findings.
 - **Description:** the weak-RNG findings are not a security risk. The real problem is determinism. Flagged files and lines:
   - `src/game/engine/particleSystem.ts`: 21–29, 36, 37, 44, 46, 59, 63, 66;

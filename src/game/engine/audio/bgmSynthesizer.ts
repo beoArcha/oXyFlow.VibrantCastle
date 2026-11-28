@@ -75,6 +75,7 @@ export class BgmSynthesizer implements IBgmSynthesizer {
       }
 
       // 2. Melodic Motif / Arpeggio
+      // Math.random is intentional here: audio is presentation-only and not part of the seeded simulation (accepted, VC-232).
       if (Math.random() > (isCombat ? 0.2 : 0.4)) {
         const noteIdx = (this.bgmStep * 3) % scale.length;
         const noteFreq = scale[noteIdx] * (isCombat ? 2 : 1.5);

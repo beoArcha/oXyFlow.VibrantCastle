@@ -21,6 +21,14 @@ export interface IMagicAudio {
   playSFX(type: SoundType): void;
 }
 
+// Monotonic projectile id source. Replaces the old timestamp-plus-random ids so ids are reproducible.
+let projectileSequence = 0;
+
+function nextProjectileId(): string {
+  projectileSequence += 1;
+  return `proj_${projectileSequence}`;
+}
+
 export interface CastOutcome {
   projectiles: Projectile[];
   spellId: string;
@@ -164,7 +172,7 @@ export function attemptCastSpell(
     for (let i = 0; i < 8; i++) {
       const angle = (i * Math.PI) / 4;
       projectiles.push({
-        id: `proj_${Date.now()}_${Math.random()}`,
+        id: nextProjectileId(),
         ownerId: player.id,
         x: startX,
         y: startY,
@@ -186,7 +194,7 @@ export function attemptCastSpell(
     [-0.2, 0, 0.2].forEach(spread => {
       const finalAngle = aim.angleRad + spread;
       projectiles.push({
-        id: `proj_${Date.now()}_${Math.random()}`,
+        id: nextProjectileId(),
         ownerId: player.id,
         x: startX,
         y: startY,
@@ -209,7 +217,7 @@ export function attemptCastSpell(
       skill.id === "celestial_comet";
 
     projectiles.push({
-      id: `proj_${Date.now()}_${Math.random()}`,
+      id: nextProjectileId(),
       ownerId: player.id,
       x: startX,
       y: startY,

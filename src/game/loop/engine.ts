@@ -13,6 +13,7 @@ import { EnvironmentCollisionSystem, IEnvironmentCollisionSystem } from "../phys
 import { GameRenderer } from "../renderer/renderer";
 import { ParticleSystem } from "./../engine/particleSystem";
 import { CameraManager } from "../engine/cameraManager";
+import { DEFAULT_SIMULATION_SEED, SeededRng } from "../engine/random/seededRng";
 import { DebugCheatsController } from "../debug/debugCheatsController";
 import { IPlayerCommandController } from "../controllers/playerCommandController";
 import { statsManager } from "../logic/stats";
@@ -72,8 +73,10 @@ export class GameEngine implements IEngineSubsystemHost {
 
   // Renderer & scene systems
   private renderer: GameRenderer | null = null;
-  public readonly particleSystem: ParticleSystem = new ParticleSystem();
-  public readonly cameraManager: CameraManager = new CameraManager();
+  // Engine-owned deterministic RNG for particles and camera shake. Declared before its consumers.
+  public readonly rng: SeededRng = new SeededRng();
+  public readonly particleSystem: ParticleSystem = new ParticleSystem(this.rng);
+  public readonly cameraManager: CameraManager = new CameraManager(this.rng);
   private readonly frameRenderer: EngineFrameRenderer = new EngineFrameRenderer();
 
   // Primary player archetype preference for new runs & level resets
@@ -266,6 +269,7 @@ export class GameEngine implements IEngineSubsystemHost {
   }
 
   public resetLevel(locationId?: LocationId, customSpawnPoint?: { x: number; y: number }, preservePlayerStats: boolean = false): void {
+    this.rng.reseed(DEFAULT_SIMULATION_SEED);
     this.c.levelLifecycleManager.resetLevel(locationId, customSpawnPoint, preservePlayerStats);
     this.eventBus.emit("LEVEL_RESET", { locationId: this.currentLocationId });
   }
