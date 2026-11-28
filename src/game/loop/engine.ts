@@ -277,6 +277,12 @@ export class GameEngine implements IEngineSubsystemHost {
     this.eventBus.emit("LEVEL_RESET", { locationId: this.currentLocationId });
   }
 
+  /** Defeat restart (VC-157): respawns at the mid-map checkpoint, or the map start when none was passed. */
+  public restartFromCheckpoint(): void {
+    this.c.levelLifecycleManager.restartFromCheckpoint();
+    this.eventBus.emit("LEVEL_RESET", { locationId: this.currentLocationId });
+  }
+
   /**
    * Restarts simulation randomness: reseeds the RNG and restarts projectile ids at proj_1.
    * Called by the level lifecycle on every level reset, so every load path gets the same state.
@@ -328,6 +334,7 @@ export class GameEngine implements IEngineSubsystemHost {
     statsManager.addPlayTime(effectiveDt / 60);
 
     const anyPlayerAttacking = this.c.playerUpdateStep.updatePlayers(this.players, effectiveDt);
+    this.c.levelLifecycleManager.updateCheckpointProgress(this.players);
     this.c.simulationStep.execute(effectiveDt, stepMultiplier, anyPlayerAttacking);
 
     this.uiSyncTimer += stepMultiplier;

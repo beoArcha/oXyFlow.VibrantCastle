@@ -278,6 +278,7 @@ export class LocationParser {
       width: dimensions.width,
       height: dimensions.height,
       spawnPoint: spawnPoints.default,
+      checkpointMid: spawnPoints.entries?.checkpoint_mid,
       p2SpawnOffset: spawnPoints.p2Offset || { x: 40, y: 0 },
       theme,
       parallax: blueprint.parallax,
