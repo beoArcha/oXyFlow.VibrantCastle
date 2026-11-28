@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach } from "bun:test";
-import { GameRenderer } from "../renderer";
 import { ParallaxSystem, PlaceholderRenderer } from "@game/parallax/render";
 import { ActorRenderer } from "../actorRenderer";
 import { FxRenderer } from "../fxRenderer";
