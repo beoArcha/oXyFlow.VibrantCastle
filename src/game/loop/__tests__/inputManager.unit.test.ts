@@ -236,6 +236,22 @@ describe("GameInputEngine & Controller Mapping", () => {
       expect(padInputs.down).toBe(true);
     });
 
+    it("reads D-Pad as released on a pad that exposes fewer buttons than the D-Pad indices", () => {
+      const buttons = [
+        { pressed: true, value: 1.0 },
+        { pressed: false, value: 0 },
+        { pressed: false, value: 0 },
+      ];
+      setupMockGamepads([{ connected: true, axes: [0, 0], buttons }]);
+
+      const padInputs = inputEngine.getGamepadInputs(PlayerId.Player1);
+      expect(padInputs.left).toBe(false);
+      expect(padInputs.right).toBe(false);
+      expect(padInputs.up).toBe(false);
+      expect(padInputs.down).toBe(false);
+      expect(padInputs.jump).toBe(true);
+    });
+
     it("registers button presses and analog trigger values (> 0.4)", () => {
       const buttons = new Array(16).fill({ pressed: false, value: 0 });
       // Jump button (A / Cross, button 0)

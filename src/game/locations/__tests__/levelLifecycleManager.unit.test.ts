@@ -126,6 +126,15 @@ describe("LevelLifecycleManager", () => {
       expect(players[0].mana).toBe(13);
     });
 
+    it("falls back to the default primary character when preserving stats with no player on the field", () => {
+      manager = new LevelLifecycleManager({ ...context, getDefaultPrimaryCharacter: () => "aurelia" });
+      expect(players.length).toBe(0);
+
+      manager.resetLevel("courtyard", undefined, true);
+
+      expect(players[0].characterId).toBe("aurelia");
+    });
+
     it("revives a dead hero at full vitals when the location changes (VC-213)", () => {
       manager.resetLevel("courtyard");
       players[0].health = 0;

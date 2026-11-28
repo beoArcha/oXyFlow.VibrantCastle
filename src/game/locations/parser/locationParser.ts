@@ -14,7 +14,7 @@ import { assetsLogger } from "../../logger/gameLogger";
 import { ErrorCode, ParserError } from "@lib/errors";
 import enemiesData from "@data/enemies/enemies.json";
 import { enemyCodec, DomainEnemyTemplate } from "@lib/codecs";
-import { resolveEffectWithDefaults, resolveLayerWithDefaults } from "../../parallax/meta";
+import { resolveEffectWithDefaults, resolveLayerWithDefaults, type ParallaxLayerMeta } from "../../parallax/meta";
 import { defaultParallaxRegistry, type ParallaxRegistry } from "../../parallax/registry";
 import { buildLocationEntities, buildLocationEnemies } from "./locationEntityFactory";
 
@@ -92,7 +92,9 @@ function buildResolvedParallax(
 
   const layers: ParallaxLayerSchema[] = [];
   const farKey = `${worldId}:far`;
-  const farResolved = resolveLayerWithDefaults(meta.layers.far ?? { band: "far" });
+  // Records type every key as present; a world meta may still omit its far layer, so the lookup is typed as optional.
+  const farMeta: ParallaxLayerMeta | undefined = meta.layers.far;
+  const farResolved = resolveLayerWithDefaults(farMeta ?? { band: "far" });
   layers.push({
     id: farKey,
     name: farResolved.labelKey ?? "far",

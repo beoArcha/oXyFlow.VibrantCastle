@@ -12,6 +12,11 @@ export interface ConnectedGamepadInfo {
  * Handles keyboard and Gamepad (Controller) inputs for players on single-screen multiplayer.
  * Ensures zero-conflict ergonomic defaults loaded from JSON configuration.
  */
+/** D-pad and face buttons are optional on some pads; an index past the end reads as released. */
+function isButtonPressedAt(buttons: ReadonlyArray<GamepadButton>, index: number): boolean {
+  return index < buttons.length && buttons[index].pressed;
+}
+
 export class GameInputEngine {
   private activeKeys: Set<string> = new Set();
   private gamepadListeners: ((connected: boolean, pad: ConnectedGamepadInfo) => void)[] = [];
@@ -181,7 +186,7 @@ export class GameInputEngine {
     }
     const gamepads = this.getConnectedGamepads();
     const padIndex = id === PlayerId.Player1 ? 0 : 1;
-    const pad = gamepads[padIndex];
+    const pad: Gamepad | undefined = padIndex < gamepads.length ? gamepads[padIndex] : undefined;
 
     if (!pad) {
       return {};
@@ -192,7 +197,7 @@ export class GameInputEngine {
     const buttons = pad.buttons;
 
     const isPressed = (btnIdx: number | undefined) => {
-      if (btnIdx === undefined || !buttons[btnIdx]) return false;
+      if (btnIdx === undefined || btnIdx >= buttons.length) return false;
       return buttons[btnIdx].pressed || buttons[btnIdx].value > 0.4;
     };
 
@@ -200,10 +205,10 @@ export class GameInputEngine {
     const stickX = axes.length > 0 ? axes[0] : 0;
     const stickY = axes.length > 1 ? axes[1] : 0;
 
-    const dpadUp = buttons[12]?.pressed || false;
-    const dpadDown = buttons[13]?.pressed || false;
-    const dpadLeft = buttons[14]?.pressed || false;
-    const dpadRight = buttons[15]?.pressed || false;
+    const dpadUp = isButtonPressedAt(buttons, 12);
+    const dpadDown = isButtonPressedAt(buttons, 13);
+    const dpadLeft = isButtonPressedAt(buttons, 14);
+    const dpadRight = isButtonPressedAt(buttons, 15);
 
     return {
       left: stickX < -this.stickDeadzone || dpadLeft,

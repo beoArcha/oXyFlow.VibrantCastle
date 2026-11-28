@@ -225,7 +225,8 @@ export function resolveAnimationFrame(
   const animTrack = spriteMap.animations[resolvedName] || spriteMap.animations.idle;
   if (!animTrack) return EMPTY_FRAME_RESULT;
   const safeIdx = Math.abs(frameIndex) % Math.max(1, animTrack.frameCount);
-  const baseFrame = animTrack.frames[safeIdx] || animTrack.frames[0];
+  const frames = animTrack.frames;
+  const baseFrame: SpriteFrame | undefined = safeIdx < frames.length ? frames[safeIdx] : frames[0];
   const texture = getSheet(spriteMap);
 
   if (!texture) {

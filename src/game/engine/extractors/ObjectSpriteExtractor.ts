@@ -204,7 +204,7 @@ export class ObjectSpriteExtractor
           frameCount: frames.length,
           frameDuration,
           loop,
-          row: trackResolved[0]?.row ?? 0,
+          row: trackResolved[0].row ?? 0,
           fps,
           supportsWide: false,
           frames,

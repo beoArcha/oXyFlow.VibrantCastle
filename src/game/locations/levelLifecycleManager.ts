@@ -113,6 +113,12 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
     }
   }
 
+  /** Character of the first live player, or undefined when no player exists yet. */
+  private firstPlayerCharacterId(): "valen" | "aurelia" | undefined {
+    const players = this.context.getPlayers();
+    return players.length > 0 ? players[0].characterId : undefined;
+  }
+
   public resetLevel(
     locationId?: LocationId,
     customSpawnPoint?: { x: number; y: number },
@@ -126,9 +132,9 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
     const targetLocId = this.currentLocationId || "courtyard";
     const resolvedP1Char =
       p1CharacterId ??
-      (preservePlayerStats ? this.context.getPlayers()[0]?.characterId : undefined) ??
+      (preservePlayerStats ? this.firstPlayerCharacterId() : undefined) ??
       this.context.getDefaultPrimaryCharacter?.() ??
-      this.context.getPlayers()[0]?.characterId ??
+      this.firstPlayerCharacterId() ??
       "valen";
 
     const data = LevelDesigner.createLocationState(
@@ -168,7 +174,7 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
   public setTwoPlayerMode(enabled: boolean, preserveStats: boolean = true): void {
     this.context.setIsTwoPlayer(enabled);
     const players = this.context.getPlayers();
-    if (preserveStats && players && players.length > 0) {
+    if (preserveStats && players.length > 0) {
       if (enabled && players.length === 1) {
         const p1 = players[0];
         const p2Offset = this.currentLocation?.p2SpawnOffset || { x: 40, y: 0 };
