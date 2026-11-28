@@ -436,7 +436,7 @@ The cards are in sections B2 to I below.
 - **How (AI):** call the derived-stats recomputation/sync on initial player creation or level reset in `src/game/` (keeping HP/MP/Stamina clamped to max) and add a unit test asserting HUD snapshot and `calculatePlayerDerivedStats` match on spawn.
 
 ### VC-191 · Keep Inventory item inspector visible above the fold at 1280×800
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** selecting an item in the Inventory keeps the inspector card, stat comparison deltas, and action buttons visible without manual scrolling at `1280×800`.
 - **Description:** observed in VC-089 (`13_inventory_compare.png`): inside `GameMenuDialog` (`h-[min(85vh,760px)]`), `InventoryItemDetails` sits partially below the fold at `1280×800`.
 - **How (AI):** tighten vertical spacing in `InventoryPanel` / `InventoryPaperdoll` / `InventoryQuickBelt` (or auto-scroll the inspector into view on selection) and verify with a `1280×800` headless screenshot.

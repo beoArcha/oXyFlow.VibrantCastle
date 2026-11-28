@@ -45,7 +45,7 @@ export const InventoryItemDetails = React.memo(function InventoryItemDetails({
   const localizedDesc = t(details.descriptionKey) || "";
 
   return (
-    <Card variant="highlight" className="p-3 animate-in fade-in duration-150" data-testid="inventory-inspector">
+    <Card variant="highlight" className="p-2.5 animate-in fade-in duration-150" data-testid="inventory-inspector">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-stone-900 rounded-xl border border-amber-500/50 flex items-center justify-center shrink-0">
@@ -133,7 +133,7 @@ export const InventoryItemDetails = React.memo(function InventoryItemDetails({
       {comparison && (
         <div
           data-testid="inventory-stat-comparison"
-          className="mt-2.5 pt-2 border-t border-amber-900/40 flex flex-col gap-1.5"
+          className="mt-2 pt-1.5 border-t border-amber-900/40 flex flex-col gap-1.5"
         >
           <Text size="2xs" variant="muted" weight="semibold">
             {comparison.equippedItemNameKey
