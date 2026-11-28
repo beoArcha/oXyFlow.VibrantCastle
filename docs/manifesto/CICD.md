@@ -78,6 +78,7 @@ graph TD
   - `arch-and-levels`: runs `bun run test:arch`, `bun scripts/validate-level.ts --all`, and `bun run test:scripts`.
   - `coverage-gate`: depends on `unit-coverage` and `integration-coverage`, downloads LCOV artifacts (a missing artifact fails the job; no `continue-on-error`), and runs `bun run coverage:gate` against `scripts/coverage.json` (`74 / 58 / 73`).
   - `quick-build`: `bun run build:game` (`vite build`).
+  - `oxlint-report` (**Oxlint (report)**, non-blocking): runs `bun run lint:oxlint` with job-level `continue-on-error: true`. No other job depends on it and it is not a required check, so its findings never block a PR. Oxlint (pinned to 1.95.0) is the project lint tool (owner decision, 2026-11-28; ESLint is dropped). It stays a report until the Oxlint fix plan reaches 0 errors, then it becomes blocking and part of `lint`.
 
 ### 3.2. `ci-main.yml` — Main Full Verification
 

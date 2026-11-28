@@ -928,7 +928,7 @@ The cards below fix the real issues and record the accepted false positives in o
 
 ### VC-237 · Make ESLint run: pin TypeScript for lint or wait for TS 7 support, then fix the findings
 - **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** blocked (upstream)
-- **Owner (2026-11-28):** wait for TypeScript 7 support in typescript-eslint rather than pin TS 6. An alternative Rust-based toolchain is being evaluated.
+- **Owner (2026-11-28):** Oxlint adopted; ESLint dropped; Oxlint runs as a non-blocking CI report until the fix plan reaches 0 errors, then it becomes blocking and part of `lint`.
 - **Goal:** `eslint` runs in `lint` and in CI with no errors.
 - **Description:** `typescript-eslint` 8.74 rejects the TypeScript 7 toolchain in `package.json`, so `eslint .` cannot run (see VC-205, which left `lint` unchanged). Once it runs: 143 errors and 305 warnings (193 `no-explicit-any`, 107 `no-unused-vars`, 88 `react-refresh`).
 - **Oxlint trial (2026-11-28):** docs/design/oxlint-trial.md: 0.4 s vs ESLint not runnable; all enabled rules mapped; type-aware works on TS 7 with oxlint-tsgolint (about 3 s).
