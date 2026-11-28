@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -27,7 +28,7 @@ import { defaultParallaxRegistry } from "@game/parallax/registry";
  */
 describe("Location Blueprint Schema Contracts", () => {
   const rootDir = path.resolve(__dirname, "../../..");
-  const dataDir = path.join(rootDir, "src/data/locations");
+  const dataDir = repoPath("src/data/locations");
 
   const CANONICAL_ROOMS = [
     "courtyard",

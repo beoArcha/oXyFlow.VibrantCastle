@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -11,8 +12,8 @@ import path from "path";
  */
 describe("Platform Tilesets", () => {
   const rootDir = path.resolve(__dirname, "../../..");
-  const dataDir = path.join(rootDir, "src/data/locations");
-  const tilesDir = path.join(rootDir, "src/assets/tiles");
+  const dataDir = repoPath("src/data/locations");
+  const tilesDir = repoPath("src/assets/tiles");
 
   const tilesetExists = (id: string) => fs.existsSync(path.join(tilesDir, id, `${id}_tiles_meta.json`));
 

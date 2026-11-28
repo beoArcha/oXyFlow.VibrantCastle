@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -5,7 +6,7 @@ import { LayerBoundaryViolationError } from "@lib/errors";
 import { getAllSourceFiles, stripComments, ImportViolation } from "./helpers/archScanner";
 
 const rootDir = process.cwd();
-const srcDir = path.join(rootDir, "src");
+const srcDir = repoPath("src");
 
 const TIER_RESOLVER_FILES = new Set([
   "src/game/engine/sprites/spriteSourceFactory.ts",

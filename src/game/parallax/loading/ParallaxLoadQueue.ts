@@ -485,6 +485,8 @@ const IS_TEST_RUNTIME = typeof process !== "undefined" && process.env?.NODE_ENV 
 export const defaultParallaxLoadQueue = new ParallaxLoadQueue({
   resolveDefaultSurfaceMetrics: resolveBrowserSurfaceMetrics,
   scheduleIdle: !IS_TEST_RUNTIME && typeof Image !== "undefined" ? createBrowserIdleScheduler() : undefined,
-  idleFrameBudgetMs: DEFAULT_PARALLAX_IDLE_FRAME_BUDGET_MS,
+  // A budget makes the constructor create an idle scheduler, so omit it under test: the queue then
+  // pumps synchronously and tests never wait on real frame or idle timers.
+  idleFrameBudgetMs: IS_TEST_RUNTIME ? undefined : DEFAULT_PARALLAX_IDLE_FRAME_BUDGET_MS,
   maxStartsPerIdleSlice: MAX_NON_FAR_STARTS_PER_IDLE,
 });
