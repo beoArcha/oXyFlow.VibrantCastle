@@ -154,7 +154,7 @@ export function resolveQuickBeltVM(
   if (!player) return null;
 
   const characterId = player.characterId ?? (options.playerNumber === 1 ? "valen" : "aurelia");
-  const theme = ownGet(HERO_THEMES, characterId) ?? resolvePlayerTheme();
+  const theme = ownGet(HERO_THEMES, characterId) ?? (options.playerNumber === 1 ? "crimson" : "cyan");
 
   const primarySpell = resolveSpellVM(
     options.primarySpellId ?? player.primarySpellId,

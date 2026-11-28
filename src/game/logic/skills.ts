@@ -1,4 +1,4 @@
-import { SkillTreeNode, Player, SoundType, PlayerId, MagicCategory, MagicTriggerType, MagicSkill } from "../types";
+import { SkillTreeNode, Player, SoundType, PlayerId, MagicCategory, MagicTriggerType } from "../types";
 import { SPELL_REGISTRY } from "./magic";
 import { gameAudio } from "../engine/audioEngine";
 import { syncPlayerMaxStats } from "./inventory";
@@ -34,8 +34,8 @@ function parseJsonToNodes(data: readonly ISkillNodeJson[], character: "valen" | 
   return data.map(item => {
     const spell = ownGet(SPELL_REGISTRY, item.id) ?? {
       id: item.id,
-      nameKey: item.nameKey,
-      descriptionKey: item.descKey,
+      nameKey: item.nameKey ?? item.id,
+      descriptionKey: item.descKey ?? "",
       character,
       restrictionKey: item.restrictionKey,
       category: item.category === "defensive" ? MagicCategory.Defensive : MagicCategory.Offensive,
@@ -53,7 +53,7 @@ function parseJsonToNodes(data: readonly ISkillNodeJson[], character: "valen" | 
       projectileSpeed: item.projectileSpeed,
       shieldDurationFrames: item.shieldDurationFrames,
       autoIntervalFrames: item.autoIntervalFrames
-    } as MagicSkill;
+    };
 
     return {
       id: item.id,
@@ -195,7 +195,7 @@ export function unlockSkillNode(player: Player, nodeId: string): { success: bool
  */
 export function assignSpellToSlot(player: Player, spellId: string, slot: "primary" | "secondary"): boolean {
   if (!player.unlockedSkills.includes(spellId)) return false;
-  const spell = SPELL_REGISTRY[spellId];
+  const spell = ownGet(SPELL_REGISTRY, spellId);
   if (!spell || spell.triggerType !== MagicTriggerType.Action) return false;
 
   const playerCharacter = player.characterId || "valen";

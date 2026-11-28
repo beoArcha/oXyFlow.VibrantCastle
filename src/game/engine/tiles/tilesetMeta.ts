@@ -64,7 +64,7 @@ function parseVariant(tilesetId: string, name: string, raw: unknown): TilesetVar
 const VARIANT_SUFFIX = /^(.+)_(\d+)$/;
 
 function buildChoices(tiles: Record<string, TileCell>): Record<string, TileCell[]> {
-  const extras: Record<string, { n: number; cell: TileCell }[]> = {};
+  const extras: Record<string, { n: number; cell: TileCell }[]> = Object.create(null);
   const choices: Record<string, TileCell[]> = {};
   for (const name of Object.keys(tiles)) {
     const match = VARIANT_SUFFIX.exec(name);

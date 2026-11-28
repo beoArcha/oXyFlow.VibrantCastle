@@ -96,7 +96,7 @@ function parseGrid(raw: unknown): HeroPixelMeta["grid"] | null {
   if (!isPositive(packedCell.width) || !isPositive(packedCell.height)) return null;
   const parsed: Record<string, HeroPixelAnimation> = {};
   for (const name of ordering.map(String)) {
-    if (!isSafeKey(name)) continue;
+    if (!isSafeKey(name)) return null;
     const anim = parseAnimation(ownGet(animations, name));
     if (!anim) return null;
     parsed[name] = anim;
