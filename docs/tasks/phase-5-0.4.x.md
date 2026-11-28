@@ -674,7 +674,16 @@ Bugs and fixes reported by the owner from play on 2026-11-28, followed by featur
 
 ## P. Static analysis: critical findings (2026-11-28)
 
-The owner shared a static-analysis export of CRITICAL / Security findings. The full report has 1398 findings; this export holds 139 of them. Breakdown of the 139:
+The findings come from Codacy (the free open-source plan) and arrived in four exports, 795 findings in total. The earlier figure of 1398 was a typo.
+
+| Export | Findings | Content | Cards |
+| :--- | ---: | :--- | :--- |
+| Security (CRITICAL) | 139 | file access, weak RNG, RegExp, dynamic lookup | VC-229 … VC-232 |
+| HTML / XSS sinks | 118 | `HTML*` DOM type names, `expect(html)`, test mocks | all false positives, VC-232 |
+| Object injection sinks | 388 | `obj[key]` reads and writes | VC-234; ~190 false positives, VC-232 |
+| Unnecessary conditions | 150 | always truthy / falsy guards, `??`, `?.` on non-null types | VC-235, VC-236; 16 false positives, VC-232 |
+
+Breakdown of the security export (139):
 
 | Subcategory | Findings |
 | :--- | ---: |
@@ -688,7 +697,9 @@ The owner shared a static-analysis export of CRITICAL / Security findings. The f
 
 Most findings are false positives, for example test code that reads fixed repo paths. A few are real:
 - `Math.random` in the deterministic engine;
-- path traversal in the dev-server asset middleware.
+- path traversal in the dev-server asset middleware;
+- string keys from parsed JSON written into plain objects (prototype keys);
+- guards and defaults that do not match the declared types.
 
 The cards below fix the real issues and record the accepted false positives in one place, so the findings stay triaged and nothing is fixed one by one.
 
@@ -717,10 +728,11 @@ The cards below fix the real issues and record the accepted false positives in o
 - **Description:** `req.url` is joined into a filesystem path with no containment check. On the dev server, a path with `..` segments could read any file the process can read. The production build is not affected. Line 48, which reads `package.json`, is a false positive.
 - **How (AI):**
   1. Decode the URL and `path.resolve` it against the base directory.
-  2. Reject (`next()` / 403) any result that is not inside the base, and do the same for the alias path.
+  2. Answer `403` for any result that is not inside the base, and end the response there. Do not call `next()`, so the request cannot fall through to another handler. Do the same for the alias path.
   3. Allow only `.png` / `.json`.
   4. Replace the `any` middleware types with Connect / Vite types.
   5. Add a unit test for the path guard, extracted as a pure function: a traversal attempt is rejected and a valid asset resolves.
+  6. Add an integration test on the middleware: a traversal request (plain and URL-encoded `..`) gets `403` and never reaches the next handler.
 
 ### VC-231 · Typed dispatch and allowlists for dynamic lookups
 - **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
@@ -742,7 +754,7 @@ The cards below fix the real issues and record the accepted false positives in o
 
 ### VC-232 · Record accepted static-analysis findings, with shared safe helpers
 - **Phase:** 5 · **Type:** chore / fix · **Class:** small · **Status:** todo
-- **Goal:** the remaining ~105 findings are false positives. Each is either removed with a shared helper or listed in an exclusion with a one-line reason.
+- **Goal:** about 430 Codacy findings are false positives. Each is either removed with a shared helper or listed as accepted, with a one-line reason.
 - **Description:** the findings in this card:
 
   | Group | Findings | Where |
@@ -752,20 +764,85 @@ The cards below fix the real issues and record the accepted false positives in o
   | "Hardcoded token" | 2 | `id-token: write` in `deploy-pages.yml` and `release-promote.yml`: a GitHub OIDC permission, not a secret |
   | HTTP | 1 | `fetch(url)` in `scripts/perf/parallaxRunner.ts`, which polls the localhost preview |
   | Test RAF callbacks | 2 | `gameEngineLifecycle.unit.test.ts` |
+  | HTML / XSS sinks | 118 | the rule matches `HTML*` DOM type names (`as HTMLElement`), `expect(html)` assertions, `renderToString` in tests, and image mock factories. 96 are in tests; the rest are in `src/game/engine/extractors/`, `modal.tsx`, `tooltip.tsx`, `List.tsx`, `language-selector.tsx`, `ControlField.tsx`, `assetLoader.ts`, `propMeta.ts`, `tilesetMeta.ts` and `browserBitmapDecoder.ts` (`img.src = url`) |
+  | Object injection on safe keys | ~190 | numeric loop indices over arrays, typed-union keys (`lang`, `tier`, `quality`, `variant`, `rarity`, `playerId`), `[lang]` lookups in `src/i18n/index.ts`, test mocks |
+  | Environment guards | 16 | feature detection the types call "always truthy": `window.AudioContext`, `localStorage`, `document.body`, `navigator.clipboard`, `navigator.getGamepads`, `typeof process` / `typeof document` |
 
 - **How (AI):**
   1. Add a `repoPath(...segments)` helper in `src/tests/arch/helpers/` that resolves under the repo root and asserts containment. Use it in the arch tests where that is cheap.
   2. Add an `escapeRegExp` helper for patterns built from tokens.
-  3. Put the analyzer exclusion (by path and rule) in the repo, with a reason per entry. Use the analyzer's config file if it supports one, otherwise a doc. List the accepted items in `docs/design/static-analysis-accepted.md`.
-  4. Re-run the analyzer and note the before / after counts in the PR.
+  3. Record the exclusions for Codacy:
+     - path exclusions in `.codacy.yml` (`exclude_paths`) only where a whole path is noise for every rule;
+     - for single patterns, disable or ignore them in the Codacy UI (free open-source plan), or use the underlying tool's config or inline ignore comments.
+     - Keep every accepted item, with its reason, in `docs/design/static-analysis-accepted.md`. Do not exclude whole tests from analysis just to hide findings.
+  4. Re-run the Codacy analysis and note the before / after counts in the PR.
 
 ### VC-233 · Triage the rest of the static-analysis report
-- **Phase:** 5 · **Type:** review · **Class:** small · **Status:** todo (needs the full export from the owner)
-- **Goal:** the other ~1259 findings of the 1398 (not in the shared export) are grouped by rule and area the same way, as follow-up cards or accepted entries. Keep to a small number of cards.
+- **Phase:** 5 · **Type:** review · **Class:** small · **Status:** done (2026-11-28, in this section's update)
+- **Goal:** the remaining Codacy exports are grouped by rule and area into a small number of cards or accepted entries.
+- **Result:**
+  - three more exports, 656 findings in all;
+  - two hardening cards, VC-234 and VC-235;
+  - one type-contract card, VC-236;
+  - the rest added to the VC-232 accepted list.
+
+  The total is 795, not 1398.
+
+### VC-234 · Guard string-keyed writes and registry lookups against prototype keys
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Goal:** string keys from parsed JSON or the filesystem can no longer hit `__proto__`, `constructor` or `prototype`. This covers about 37 real, low-severity "object injection" findings; all content today is repo-authored.
+- **Description:** two groups of sites.
+  - **About 25 writes into plain `{}` objects:**
+    - `src/game/engine/heroPixel/heroPixelMeta.ts`: 77, 99;
+    - the meta parsers: `ConstraintsParser.ts`: 38; `InfoFramesParser.ts`: 24; `SlicingParser.ts`: 65, 84; `StateMappingParser.ts`: 26; `AnimationTracksParser.ts`: 88;
+    - the extractors: `ObjectSpriteExtractor.ts`: 80, 198; `HumanoidSpriteExtractor.ts`: 145, 256; `MonsterSpriteExtractor.ts`: 84, 186;
+    - `atlasTextureManager.ts`: 45, 51;
+    - `atlasFileDiscovery.ts`: 79, 80;
+    - `parallax/registry.ts`: 91, 92;
+    - `tilesetMeta.ts`: 71, 78, 104.
+  - **About 12 id-keyed registry reads with a fallback** (`X[id] || default`), where an inherited key such as `constructor` would win over the fallback:
+    - `locations/registry.ts`: 38;
+    - `SPELL_REGISTRY` in `logic/skills.ts`: 197 and `hud/hud.mapper.ts`: 90;
+    - `HERO_THEMES` in `hud.mapper.ts`: 156;
+    - `SKILL_ICON_MAP` in `SkillIcon.tsx`: 57;
+    - `atmosphericSectorRenderer.ts`: 469, 485;
+    - `atlasVariantResolver.ts`: 18.
 - **How (AI):**
-  1. Parse the full export and count by severity / category / rule / directory.
-  2. Classify each group as real, false positive or context-dependent for this codebase. Engine determinism and the passive UI count as context.
-  3. Add at most 3–4 grouped fix cards to the current phase file, and extend the VC-232 accepted list.
+  1. Add one small shared helper in `src/game/`, e.g. `safeKey()` / `ownGet()`. It rejects prototype keys and reads only own properties (`Object.hasOwn`).
+  2. Use `Map` or `Object.create(null)` for the parsed-data dictionaries.
+  3. For registry reads, first check whether the id can come from a save file or a URL. Use `ownGet` there and mark the other reads as accepted (VC-232).
+  4. The debug cheat dispatch (`debugCheatsController.ts`: 207, 276) belongs to VC-231.
+  5. Add unit tests: a `__proto__` key is ignored, and an unknown id falls back.
+
+### VC-235 · Remove dead guards the types call impossible
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** todo
+- **Goal:** the "unnecessary conditional, always truthy / falsy / no overlap" findings are each resolved: either remove the dead guard, or fix the type that hides a real case. This covers 83 findings (54 always truthy, 29 always falsy).
+- **Description:**
+  - The main clusters are in `src/game/debug/debugCheatsController.ts`, `src/game/controllers/playerCommandController.ts`, `src/game/engine/extractors/`, `src/game/locations/` (`levelLifecycleManager.ts`, `registry.ts`, `parser/locationParser.ts`), `engine/portraitResolver.ts`, `engine/spriteAnimator.ts`, `loop/input.ts` and `parallax/render/ParallaxSystem.ts`.
+  - Many are `players[0]`-style index reads. The type says the value is always defined only because `noUncheckedIndexedAccess` is off, so the guard is real.
+  - The 16 environment guards belong to VC-232.
+- **How (AI):**
+  1. Go site by site. Remove a guard only when the value truly cannot be missing.
+  2. For index and record reads, replace the guard with an explicit length check or `find`, or narrow the type.
+  3. Keep behaviour the same. The existing suites must pass, and add a test where a branch changes.
+  4. Split into 2 PRs if needed: engine core, then controllers and debug.
+
+### VC-236 · Make data and index types honest; drop redundant optional chaining
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Goal:** defaults (`??`) and optional chains match the real data contract. This covers 67 findings: 20 `??` on a non-nullable left side, 8 "no overlap" and 37 redundant `?.`, plus 2 unsafe auto-fixes.
+- **Description:**
+  - Several `??` defaults guard JSON-sourced fields that the types declare required: `animDef.frames` / `row`, `spawnPoint`, `layer.depth`. They appear in the extractors, `locationAssetLifecycle.ts`, `locationParser.ts`, and the UI files `select.tsx`, `switch.tsx`, `tooltip.tsx`, `modal.tsx` and `useResponsiveCanvas.ts`. The fix is to make those fields optional in the types, not to delete the defaults.
+  - Of the 37 `?.` findings, 24 are in tests and 13 in source.
+  - **Do not apply 2 suggested fixes:**
+    - `playerAnimationState.ts`: 33. `animations[name]` can be missing.
+    - `PixelBoundsScanner.ts`: 105. `image` is null-guarded in that branch.
+
+    Make those types nullable instead.
+- **How (AI):**
+  1. Fix the types of the JSON-sourced fields to be optional where the data can omit them.
+  2. Remove `?.` only where the value is truly non-null.
+  3. Write a short note on whether to turn on `noUncheckedIndexedAccess` later. It causes a lot of `tsc` churn, so it gets a separate card if adopted.
+  4. Typecheck and run the full suite.
 
 ---
 
