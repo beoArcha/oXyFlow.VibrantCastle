@@ -493,7 +493,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 - **How (AI):** track enqueued zone-variant keys per location and evict/close them on `unloadLocation`; invalidate or tier-key managed variant entries on quality upgrades; clear `pendingVariantUrls` in `.finally()`, and add an integrated `LocationAssetLifecycle` + `ParallaxSystem` test.
 
 ### VC-201 · Preserve `"create"` identity across repeated Map Text Tool draft edits
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** ensure editing a newly created narration trigger and clicking "Apply Draft" multiple times keeps it in exported `jsonPatch` / `layoutDiff`.
 - **Description:** `handleCreateTriggerArea` (`src/developer/subtabs/levels/useMapBrowserState.ts:139-157`) creates triggers with `triggerIndex: undefined`, after which `handleApplyDraft` (`lines 178-200`) sets `mode: "edit-trigger"` (same on canvas selection via `mapEntities.ts:202-217` + `useMapBrowserState.ts:107-119`). Re-applying produces `kind: "edit"` with `originalIndex: undefined`, which `buildLocationTextPatch` (`src/developer/subtabs/levels/mapTextPatch.ts:173-175`) skips silently.
 - **How (AI):** keep a pending-create draft key or `kind: "create"` state when `originalIndex` is `undefined`, update the created trigger entry in place, and add unit tests covering double-apply and canvas re-selection of new triggers.

@@ -4,10 +4,8 @@ import type {
   TriggerPlacementSchema,
 } from "@game/locations/schema/locationSchema";
 
-export interface DraftTriggerEntry {
-  readonly kind: "create" | "edit";
+interface DraftTriggerBase {
   readonly id: string;
-  readonly originalIndex?: number;
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -16,6 +14,31 @@ export interface DraftTriggerEntry {
   readonly oneShot?: boolean;
   readonly plText: string;
   readonly enText: string;
+}
+
+/** A narration trigger that does not exist in the blueprint yet. It has no source index. */
+export interface CreatedTriggerDraft extends DraftTriggerBase {
+  readonly kind: "create";
+  readonly originalIndex?: undefined;
+}
+
+/** An existing blueprint trigger that was re-texted or moved. Its index is always known. */
+export interface EditedTriggerDraft extends DraftTriggerBase {
+  readonly kind: "edit";
+  readonly originalIndex: number;
+}
+
+export type DraftTriggerEntry = CreatedTriggerDraft | EditedTriggerDraft;
+
+/** Minimal shape of the Map Text Tool form that a trigger draft is built from. */
+export interface TriggerDraftForm {
+  readonly entityId: string;
+  readonly triggerIndex?: number;
+  readonly bounds: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+  readonly i18nKey: string;
+  readonly plText: string;
+  readonly enText: string;
+  readonly oneShot: boolean;
 }
 
 export interface DraftPortalTextEntry {
@@ -112,6 +135,38 @@ function toTriggerPlacement(entry: DraftTriggerEntry): TriggerPlacementSchema {
   };
 }
 
+/**
+ * Applies one "Apply Draft" from the Map Text Tool to the trigger draft list.
+ *
+ * The kind is derived from the form's source index, not from the tool mode, so a trigger
+ * without a blueprint index stays `"create"` across repeated applies and canvas re-selection.
+ * An existing draft with the same id is replaced in place (one entry per id).
+ */
+export function upsertTriggerDraft(
+  drafts: readonly DraftTriggerEntry[],
+  form: TriggerDraftForm
+): DraftTriggerEntry[] {
+  const base: DraftTriggerBase = {
+    id: form.entityId,
+    x: form.bounds.x,
+    y: form.bounds.y,
+    width: form.bounds.width,
+    height: form.bounds.height,
+    triggerId: form.i18nKey.trim(),
+    oneShot: form.oneShot,
+    plText: form.plText,
+    enText: form.enText,
+  };
+  const entry: DraftTriggerEntry =
+    form.triggerIndex === undefined
+      ? { ...base, kind: "create" }
+      : { ...base, kind: "edit", originalIndex: form.triggerIndex };
+
+  const existingIndex = drafts.findIndex((draft) => draft.id === entry.id);
+  if (existingIndex === -1) return [...drafts, entry];
+  return drafts.map((draft, index) => (index === existingIndex ? entry : draft));
+}
+
 function triggersEqual(a: TriggerPlacementSchema, b: TriggerPlacementSchema): boolean {
   return (
     a.id === b.id &&
@@ -171,8 +226,8 @@ export function buildLocationTextPatch(
     }
 
     const index = draft.originalIndex;
-    const before = index !== undefined ? blueprint.layout.triggers?.[index] : undefined;
-    if (index === undefined || !before) continue;
+    const before = blueprint.layout.triggers?.[index];
+    if (!before) continue;
 
     const after = toTriggerPlacement(draft);
     if (!triggersEqual(before, after)) {

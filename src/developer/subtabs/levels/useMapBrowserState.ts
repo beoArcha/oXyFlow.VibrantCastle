@@ -16,6 +16,7 @@ import {
   formatPatchJson,
   suggestNarrationKey,
   suggestTriggerId,
+  upsertTriggerDraft,
   type DraftPortalTextEntry,
   type DraftTriggerEntry,
 } from "./mapTextPatch";
@@ -175,28 +176,11 @@ export function useMapBrowserState(selectedLocationId: LocationId) {
       return;
     }
 
-    const trigEntry: DraftTriggerEntry = {
-      kind: textForm.mode === "create-trigger" ? "create" : "edit",
-      id: textForm.entityId,
-      originalIndex: textForm.triggerIndex,
-      x: textForm.bounds.x,
-      y: textForm.bounds.y,
-      width: textForm.bounds.width,
-      height: textForm.bounds.height,
-      triggerId: textForm.i18nKey.trim(),
-      oneShot: textForm.oneShot,
-      plText: textForm.plText,
-      enText: textForm.enText,
-    };
-
-    setDraftTriggersByLoc((prev) => {
-      const current = prev[activeLocation.id] ?? [];
-      return {
-        ...prev,
-        [activeLocation.id]: [...current.filter((item) => item.id !== trigEntry.id), trigEntry],
-      };
-    });
-    setSelectedUid(`trigger:${trigEntry.id}`);
+    setDraftTriggersByLoc((prev) => ({
+      ...prev,
+      [activeLocation.id]: upsertTriggerDraft(prev[activeLocation.id] ?? [], textForm),
+    }));
+    setSelectedUid(`trigger:${textForm.entityId}`);
     setTextForm({ ...textForm, mode: "edit-trigger" });
   }, [activeLocation.id, textForm]);
 
