@@ -176,6 +176,28 @@ describe("GameEngine Lifecycle, Transitions & State Management", () => {
       expect(engine.settings.isTwoPlayer).toBe(false);
     });
 
+    it("disposes the previous renderer when a canvas is re-attached", () => {
+      // Arrange
+      const first = createMockCanvas(1280, 720).canvas;
+      const second = createMockCanvas(1280, 720).canvas;
+      engine.attachCanvas(first);
+      const previous = engine.getRenderer();
+      expect(previous).not.toBeNull();
+      let disposeCalls = 0;
+      const originalDispose = previous!.dispose.bind(previous);
+      previous!.dispose = () => {
+        disposeCalls++;
+        originalDispose();
+      };
+
+      // Act
+      engine.attachCanvas(second);
+
+      // Assert
+      expect(disposeCalls).toBe(1);
+      expect(engine.getRenderer()).not.toBe(previous);
+    });
+
     it("attaches canvas renderer and configures hardware acceleration", () => {
       const { canvas } = createMockCanvas(1280, 720);
       engine.attachCanvas(canvas);

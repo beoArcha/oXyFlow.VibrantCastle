@@ -91,4 +91,5 @@ export interface IParallaxSystem {
     options?: ParallaxRenderOptions
   ): void;
   clearCaches(): void;
+  dispose?(): void;
 }

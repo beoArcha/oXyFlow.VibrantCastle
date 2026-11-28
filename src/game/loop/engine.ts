@@ -183,6 +183,7 @@ export class GameEngine implements IEngineSubsystemHost {
 
   public attachCanvas(canvas: HTMLCanvasElement): void {
     const isGpu = this.settings.display.hardwareAcceleration !== false;
+    this.renderer?.dispose();
     this.renderer = new GameRenderer(
       canvas,
       {

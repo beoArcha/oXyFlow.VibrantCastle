@@ -499,7 +499,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 - **How (AI):** keep a pending-create draft key or `kind: "create"` state when `originalIndex` is `undefined`, update the created trigger entry in place, and add unit tests covering double-apply and canvas re-selection of new triggers.
 
 ### VC-202 · Dispose `ParallaxSystem` and `GameRenderer` listeners/caches on canvas reattach
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** prevent listener and offscreen surface leaks across `GameEngine.attachCanvas` calls and mounts.
 - **Description:** `ParallaxSystem` (`src/game/parallax/render/ParallaxSystem.ts:237-239, 253-255`) drops unsubscribe callbacks from `subscribeQuality` and `subscribeRelease` (defaulting to global singletons) and exposes no `dispose()`. `GameEngine.attachCanvas` (`src/game/loop/engine.ts:184-195`) creates a fresh `GameRenderer` via `createDefaultParallaxSystem` (`src/game/parallax/parallaxWiring.ts:118-126`) without disposing any prior instance.
 - **How (AI):** store unsubscribe handles and implement `dispose()` on `ParallaxSystem` and `GameRenderer`, call `this.renderer?.dispose()` in `GameEngine.attachCanvas`, and add a unit test verifying listener cleanup after reattach.
