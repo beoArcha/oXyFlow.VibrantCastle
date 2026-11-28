@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useRef } from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { cn } from "@lib/utils";
 import {
@@ -64,9 +64,15 @@ const TabsRoot = React.memo(
     const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue);
     const hasItems = Boolean(items && items.length > 0);
     const isControlled = controlledValue !== undefined;
+    const seededCompoundRef = useRef(false);
+    const seededDefaultRef = useRef<string | undefined>(undefined);
+    if (!hasItems && !seededCompoundRef.current) {
+      seededCompoundRef.current = true;
+      seededDefaultRef.current = defaultValue;
+    }
     const activeValue = hasItems
       ? String(activeId ?? controlledValue ?? items?.[0]?.id)
-      : String(isControlled ? controlledValue : (internalValue ?? defaultValue ?? ""));
+      : String(isControlled ? controlledValue : (internalValue ?? seededDefaultRef.current ?? ""));
 
     const setActiveValue = useCallback(
       (newVal: string) => {

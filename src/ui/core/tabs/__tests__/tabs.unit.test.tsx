@@ -159,4 +159,39 @@ describe("Tabs Primitive Unit Tests (AAA)", () => {
     expect(legacyTabs.length).toBe(3);
     expect(legacyTabs[1].getAttribute("aria-selected")).toBe("true");
   });
+
+  it("should ignore defaultValue changes after initial render in uncontrolled compound mode", async () => {
+    // Arrange
+    const DefaultValueSwitcher = () => {
+      const [initialTab, setInitialTab] = useState("a");
+
+      return (
+        <div>
+          <button type="button" data-testid="change-default" onClick={() => setInitialTab("b")}>
+            change default
+          </button>
+          <Tabs defaultValue={initialTab}>
+            <Tabs.List>
+              <Tabs.Trigger value="a">Tab A</Tabs.Trigger>
+              <Tabs.Trigger value="b">Tab B</Tabs.Trigger>
+            </Tabs.List>
+            <Tabs.Content value="a">Panel A</Tabs.Content>
+            <Tabs.Content value="b">Panel B</Tabs.Content>
+          </Tabs>
+        </div>
+      );
+    };
+
+    const { container, click } = await renderIntoDom(<DefaultValueSwitcher />, { mode: "none" });
+    const changeDefaultBtn = container.querySelector("[data-testid='change-default']") as HTMLButtonElement;
+    const tabB = container.querySelectorAll("[role='tab']")[1] as HTMLButtonElement;
+
+    // Act & Assert: changing defaultValue from "a" to "b" keeps selection on "a"
+    await click(changeDefaultBtn);
+    expect(container.querySelector("[role='tabpanel']")?.textContent).toBe("Panel A");
+
+    // Act & Assert: clicking tab "b" updates selection to "b"
+    await click(tabB);
+    expect(container.querySelector("[role='tabpanel']")?.textContent).toBe("Panel B");
+  });
 });
