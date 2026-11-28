@@ -18,7 +18,7 @@ export interface InventorySelectionState {
   readonly moveSelection: (direction: GridDirection, hasBackpackSlots?: boolean) => InventorySelection;
   readonly handleEquip: (backpackIdx: number, equipItem: (idx: number) => boolean) => boolean;
   readonly handleUnequip: (slot: EquipmentSlotKey, unequipItem: (slot: EquipmentSlotKey) => boolean) => boolean;
-  readonly handleUsePotion: (idx: number, usePotion: (idx: number) => boolean) => boolean;
+  readonly handleUsePotion: (idx: number, consumePotion: (idx: number) => boolean) => boolean;
   readonly handleDiscard: (backpackIdx: number, discardItem: (idx: number) => boolean) => boolean;
   readonly clearSelection: () => void;
 }
@@ -88,8 +88,8 @@ export function useInventorySelection(
   );
 
   const handleUsePotion = useCallback(
-    (idx: number, usePotion: (idx: number) => boolean): boolean => {
-      const success = usePotion(idx);
+    (idx: number, consumePotion: (idx: number) => boolean): boolean => {
+      const success = consumePotion(idx);
       if (success) clearSelection();
       return success;
     },

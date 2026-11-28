@@ -15,7 +15,6 @@ import type { LocationJsonSchema } from "@game/locations/schema/locationSchema";
  * 3. Every layer and zone effect referenced by src/data/locations/*.json resolves to an existing file.
  */
 describe("Parallax Layer Image Files", () => {
-  const rootDir = path.resolve(__dirname, "../../..");
   const dataDir = repoPath("src/data/locations");
 
   it("resolves every entry in defaultParallaxRegistry to an existing image file on disk", () => {

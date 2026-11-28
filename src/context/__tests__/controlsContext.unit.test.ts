@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import React, { act } from "react";
+import { renderToString } from "react-dom/server";
 import { PlayerId } from "@game/types";
 import gameInputs from "@game/loop/input";
 import { renderCustomHook, cleanupDom } from "@test-utils/domTestUtils";
@@ -118,7 +119,6 @@ describe("ControlsContext - Engine to UI Input Bridge", () => {
 
   describe("ControlsProvider and useControls", () => {
     it("throws MissingContextProviderError when useControls is used outside the provider", () => {
-      const { renderToString } = require("react-dom/server");
       const Component: React.FC = () => {
         useControls();
         return null;

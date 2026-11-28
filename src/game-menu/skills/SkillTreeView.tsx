@@ -1,5 +1,5 @@
 import React from "react";
-import { useSkills } from "@context/GameContext";
+import { useSkills } from "@context/hooks/useSkills";
 import { useSettings } from "@context/SettingsContext";
 import { SkillPlayerTabs } from "./SkillPlayerTabs";
 import { SkillTreeConstellation } from "./SkillTreeConstellation";

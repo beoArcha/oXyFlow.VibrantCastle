@@ -41,7 +41,7 @@ export interface GameEngineContextValue {
     preservePlayerStats?: boolean
   ) => void;
   advanceLocation: () => void;
-  useQuickPotion: (playerIndex: number, slotIndex: number) => boolean;
+  consumeQuickPotion: (playerIndex: number, slotIndex: number) => boolean;
   setPlayerCharacter: (
     playerIndex: number,
     characterId: "valen" | "aurelia"
@@ -108,7 +108,7 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
     engine.advanceToNextLocation();
   }, [engine]);
 
-  const useQuickPotion = useCallback(
+  const consumeQuickPotion = useCallback(
     (playerIndex: number, slotIndex: number) =>
       engine.usePlayerPotion(playerIndex, slotIndex),
     [engine]
@@ -159,7 +159,7 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
       restartFromCheckpoint,
       loadLocation,
       advanceLocation,
-      useQuickPotion,
+      consumeQuickPotion,
       setPlayerCharacter,
       swapCharacters,
       triggerNarration,
@@ -175,7 +175,7 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
     restartFromCheckpoint,
     loadLocation,
     advanceLocation,
-    useQuickPotion,
+    consumeQuickPotion,
     setPlayerCharacter,
     swapCharacters,
     triggerNarration,

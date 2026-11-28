@@ -117,7 +117,7 @@ describe("GameEngineContext & useGameEngine Hook", () => {
     }
 
     await act(async () => {
-      const consumed = result.current.useQuickPotion(0, 0);
+      const consumed = result.current.consumeQuickPotion(0, 0);
       expect(consumed).toBe(true);
     });
 

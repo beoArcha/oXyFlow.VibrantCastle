@@ -41,14 +41,16 @@ let viteMetaModules: Record<string, unknown> = {};
 }
 
 // Node / Bun fallback for server-side / unit test environments
-let nodeFs: { existsSync(p: string): boolean; readFileSync(p: string, enc: string): string } | null = null;
-let nodePath: { resolve(...p: string[]): string } | null = null;
-if (typeof process !== "undefined" && typeof require !== "undefined") {
-  try {
-    nodeFs = require("node:fs");
-    nodePath = require("node:path");
-  } catch (err: unknown) {
-    registryLogger.debug("Node filesystem modules unavailable:", undefined, err);
+type NodeFs = { existsSync(p: string): boolean; readFileSync(p: string, enc: string): string };
+type NodePath = { resolve(...p: string[]): string };
+
+let nodeFs: NodeFs | null = null;
+let nodePath: NodePath | null = null;
+if (typeof process !== "undefined") {
+  const host = process as unknown as { getBuiltinModule?: (id: string) => unknown };
+  if (typeof host.getBuiltinModule === "function") {
+    nodeFs = (host.getBuiltinModule("node:fs") as NodeFs | undefined) ?? null;
+    nodePath = (host.getBuiltinModule("node:path") as NodePath | undefined) ?? null;
   }
 }
 
