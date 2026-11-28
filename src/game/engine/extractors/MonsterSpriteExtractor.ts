@@ -9,6 +9,7 @@ import {
   ISpriteSheetExtractor,
 } from "./ISpriteSheetExtractor";
 import { defaultAtlasSlicingEngine } from "../meta/slicing/AtlasSlicingEngine";
+import { isSafeKey } from "../../utils/safeKeys";
 
 /**
  * Extractor for monsters, beasts, and quadruped animals.
@@ -41,6 +42,7 @@ export class MonsterSpriteExtractor
     const animDefinitions = meta.animations || {};
 
     for (const [animKey, animDef] of Object.entries(animDefinitions)) {
+      if (!isSafeKey(animKey)) continue;
       const row = animDef.row ?? 0;
       const frameCount = animDef.frames ?? 1;
       const fps = animDef.fps ?? 6;
@@ -119,6 +121,7 @@ export class MonsterSpriteExtractor
     });
 
     for (const [animKey, animDef] of Object.entries(animDefinitions)) {
+      if (!isSafeKey(animKey)) continue;
       const trackResolved = framesByTrack.get(animKey) || [];
       trackResolved.sort((a, b) => (a.frameIndex ?? 0) - (b.frameIndex ?? 0));
 
@@ -160,6 +163,7 @@ export class MonsterSpriteExtractor
     }
 
     for (const [trackName, trackResolved] of framesByTrack.entries()) {
+      if (!isSafeKey(trackName)) continue;
       if (!tracks[trackName] && trackResolved.length > 0) {
         trackResolved.sort((a, b) => (a.frameIndex ?? 0) - (b.frameIndex ?? 0));
         const fps = 6;

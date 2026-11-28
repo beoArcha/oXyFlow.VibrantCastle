@@ -1,5 +1,6 @@
 import { ISectionParser } from "./ISectionParser";
 import { IInfoFrames } from "../types";
+import { isSafeKey } from "../../../utils/safeKeys";
 
 export class InfoFramesParser implements ISectionParser<IInfoFrames | undefined> {
   public readonly sectionName = "infoFrames";
@@ -19,6 +20,7 @@ export class InfoFramesParser implements ISectionParser<IInfoFrames | undefined>
     // 1. Direct infoFrames mapping (e.g. structures, gateways)
     if (doc.infoFrames && typeof doc.infoFrames === "object") {
       Object.keys(doc.infoFrames).forEach((key) => {
+        if (!isSafeKey(key)) return;
         const val = Number(doc.infoFrames[key]);
         if (!isNaN(val)) {
           infoFrames[key] = val;

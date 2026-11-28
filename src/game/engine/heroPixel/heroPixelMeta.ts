@@ -1,3 +1,5 @@
+import { isSafeKey, ownGet } from "../../utils/safeKeys";
+
 /**
  * Contract of `<id>_pixel_meta.json`, written by `scripts/sprites/heroMeta.ts`. Only the fields the
  * runtime needs are modelled; everything else in the file is ignored.
@@ -71,10 +73,10 @@ function parseVariant(raw: unknown): HeroPixelVariant | null {
   if (typeof file !== "string" || file.length === 0) return null;
   if (![cellWidth, cellHeight, sheetWidth, sheetHeight, scale].every(isPositive)) return null;
   if (!isRecord(frameRects)) return null;
-  const rects: Record<string, HeroPixelFrameRect> = {};
+  const rects: Record<string, HeroPixelFrameRect> = Object.create(null);
   for (const [key, value] of Object.entries(frameRects)) {
     const rect = parseRect(value);
-    if (rect) rects[key] = rect;
+    if (rect && isSafeKey(key)) rects[key] = rect;
   }
   return {
     file,
@@ -94,7 +96,8 @@ function parseGrid(raw: unknown): HeroPixelMeta["grid"] | null {
   if (!isPositive(packedCell.width) || !isPositive(packedCell.height)) return null;
   const parsed: Record<string, HeroPixelAnimation> = {};
   for (const name of ordering.map(String)) {
-    const anim = parseAnimation(animations[name]);
+    if (!isSafeKey(name)) return null;
+    const anim = parseAnimation(ownGet(animations, name));
     if (!anim) return null;
     parsed[name] = anim;
   }

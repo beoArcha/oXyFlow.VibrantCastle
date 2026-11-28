@@ -1,6 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { AssetError } from "@lib/errors";
 import { parseTilesetMeta } from "../tilesetMeta";
+import { ownGet } from "../../../utils/safeKeys";
 import { createTilesetMetaJson } from "./tilesetFixtures";
 
 describe("parseTilesetMeta", () => {
@@ -22,6 +23,17 @@ describe("parseTilesetMeta", () => {
     expect(meta.choices.fill).toEqual([meta.tiles.fill, meta.tiles.fill_2, meta.tiles.fill_3]);
     expect(meta.choices.top).toHaveLength(2);
     expect(meta.choices.fill_2).toBeUndefined();
+  });
+
+  it("parses tiles named after inherited Object.prototype members without crashing", () => {
+    const raw = createTilesetMetaJson("test_stone", "solid", ["toString", "toString_1"]);
+
+    const meta = parseTilesetMeta(raw);
+
+    const toStringChoices = ownGet(meta.choices, "toString");
+
+    expect(toStringChoices).toHaveLength(2);
+    expect(toStringChoices?.[1]).toEqual(meta.tiles.toString_1);
   });
 
   it("rejects a missing required tile with a structured AssetError", () => {

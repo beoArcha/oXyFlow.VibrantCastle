@@ -790,7 +790,7 @@ The cards below fix the real issues and record the accepted false positives in o
   The total is 795, not 1398.
 
 ### VC-234 · Guard string-keyed writes and registry lookups against prototype keys
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** string keys from parsed JSON or the filesystem can no longer hit `__proto__`, `constructor` or `prototype`. This covers about 37 real, low-severity "object injection" findings; all content today is repo-authored.
 - **Description:** two groups of sites.
   - **About 25 writes into plain `{}` objects:**

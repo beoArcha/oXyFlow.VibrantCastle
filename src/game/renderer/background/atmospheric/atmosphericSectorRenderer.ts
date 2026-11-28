@@ -1,4 +1,5 @@
 import { LocationDefinition } from "@game/locations/types";
+import { ownGet } from "@game/utils/safeKeys";
 
 export interface ISectorAtmosphericRenderer {
   renderSectorAtmosphere(
@@ -466,7 +467,7 @@ export class AtmosphericSectorRenderer implements ISectorAtmosphericRenderer {
     this.lastSectorWidth = viewportWidth;
     this.lastSectorHeight = viewportHeight;
 
-    const spec = SECTOR_ATMOSPHERE_SPECS[worldId] ?? null;
+    const spec = ownGet(SECTOR_ATMOSPHERE_SPECS, worldId) ?? null;
     this.lastSectorSpec = spec;
     if (!spec) {
       this.lastSectorKey = "";
@@ -482,7 +483,7 @@ export class AtmosphericSectorRenderer implements ISectorAtmosphericRenderer {
     this.lastProcWorldId = worldId;
     this.lastProcWidth = viewportWidth;
     this.lastProcHeight = viewportHeight;
-    this.lastProcTheme = PROCEDURAL_FAR_THEMES[worldId] ?? DEFAULT_PROCEDURAL_FAR_THEME;
+    this.lastProcTheme = ownGet(PROCEDURAL_FAR_THEMES, worldId) ?? DEFAULT_PROCEDURAL_FAR_THEME;
     this.lastProcKey = `proc_far_${worldId}_${viewportWidth}_${viewportHeight}`;
   }
 

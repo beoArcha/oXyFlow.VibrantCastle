@@ -1,5 +1,6 @@
 import { LocationId, LocationDefinition } from "./types";
 import { courtyardLocation } from "./definitions/courtyard";
+import { ownGet } from "../utils/safeKeys";
 import { thornChasmLocation } from "./definitions/thorn_chasm";
 import { ashenCatacombsLocation } from "./definitions/ashen_catacombs";
 import { clocktowerLocation } from "./definitions/clocktower";
@@ -35,7 +36,7 @@ export function getAllLocations(): LocationDefinition[] {
 }
 
 export function getLocation(id: LocationId): LocationDefinition {
-  return LOCATION_REGISTRY[id] || courtyardLocation;
+  return ownGet(LOCATION_REGISTRY, id) ?? courtyardLocation;
 }
 
 export function getNextLocation(currentId: LocationId): LocationDefinition {
