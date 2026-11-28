@@ -27,11 +27,12 @@ Detail: [ROADMAP.md](./ROADMAP.md#how-phases-work).
 | 3. Playable vertical slice | 0.2.x | done | [phase-3-0.2.x.md](./phase-3-0.2.x.md) (summary) |
 | 4. Stabilise and set direction | 0.3.x | current | [phase-4-0.3.x.md](./phase-4-0.3.x.md) (cards) |
 | 5. Worlds and characters | 0.4.x | next | [phase-5-0.4.x.md](./phase-5-0.4.x.md) (cards) |
-| 6+ | 0.5.x and later | outline | [ROADMAP.md](./ROADMAP.md#later-phases-outline) |
+| 6. Metroidvania depth | 0.5.x | planned | [phase-6-0.5.x.md](./phase-6-0.5.x.md) (early cards) |
+| 7+ | 0.6.x and later | outline | [ROADMAP.md](./ROADMAP.md#later-phases-outline) |
 
 ## Card format
 
-Each card is a `###` heading `VC-xxx · Title`, grouped by area (A. Stabilisation, B. Assets, C. Maps, D. Characters, E. Menu, F. Docs and settings, G. CI and tests, H. Developer tools, Z. Phase gate). Card codes never change, even when a card moves to another phase.
+Each card is a `###` heading `VC-xxx · Title`, grouped by area (A. Stabilisation, B. Assets, C. Maps, D. Characters, E. Menu, F. Docs and settings, G. CI and tests, H. Developer tools, … , Z. Phase gate). Card codes never change, even when a card moves to another phase.
 
 ```
 ### VC-xxx · Title

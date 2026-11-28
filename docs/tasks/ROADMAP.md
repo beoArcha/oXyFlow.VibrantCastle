@@ -103,13 +103,19 @@ Cards: [phase-5-0.4.x.md](./phase-5-0.4.x.md).
 | [Repo, CI and site](./phase-5-0.4.x.md#i-repo-ci-and-site) | VC-181 … VC-186 | |
 | [Gameplay feel & playtest polish](./phase-5-0.4.x.md#j-gameplay-feel-combat-narration--hud-from-vc-084-playtest) | VC-150 … VC-159, VC-190 … VC-194 | |
 | [Parallax perf follow-ups](./phase-5-0.4.x.md#l-parallax-perf-follow-ups-from-vc-108-round-3) | VC-195, VC-196, VC-197 | |
+| [Owner requests 2026-11-28](./phase-5-0.4.x.md#n-owner-requests-2026-11-28) | VC-212 … VC-222 | |
 | Gameplay gaps (card to be written) | pad layout with bumpers as selectors in gameplay | |
 | [Quality gate](./phase-5-0.4.x.md#z-phase-gate) | VC-199 | |
 
 ## Later phases (outline)
 
-- **Phase 6 (0.5.x): metroidvania depth.** Ability pickups that gate routes, a map screen and maps 2-8 of the first worlds. Also a Mario-feel tuning pass and painted `high` sheets for the enemies that only have SVG tiers.
-- **Phase 7 (0.6.x): story and co-op.** The in-game visual novel and dialogue graph, Bastion narration that reacts to play style, two-player co-op polish and bosses.
+- **Phase 6 (0.5.x): metroidvania depth.** Ability pickups that gate routes, a map screen and maps 2-8 of the first worlds. Also a Mario-feel tuning pass and painted `high` sheets for the enemies that only have SVG tiers. Plus **Android**, an AI-driven hero with 4 colour variants, a tech kit, a JSON observation API and an action protocol (`VC-223`..`VC-228`, cards in [phase-6-0.5.x.md](./phase-6-0.5.x.md)).
+- **Phase 7 (0.6.x): story and co-op.** The in-game visual novel and dialogue graph, Bastion narration that reacts to play style, two-player co-op polish and bosses. Plus **AI controller programs for Android**:
+  - loading a JavaScript program written by an AI, run in a sandbox;
+  - a ready-made prompt that hands the AI the observation and action structures and explains how the program must work;
+  - prepared helper interfaces the program can use;
+  - CPU load and tick-budget metering for each program;
+  - two benchmarks for comparing AI-written controllers.
 - **Phase 8+ (towards 1.0): full campaign.** All 8 x 8 maps, the autumn palette review of every world, EN/PL parity in all content, and release hardening.
 
-These outlines become task cards only when their phase is next.
+These outlines become task cards only when their phase is next, except cards the owner asks for early (phase 6 already has a file).

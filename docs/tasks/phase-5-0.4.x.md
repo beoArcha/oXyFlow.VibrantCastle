@@ -560,6 +560,118 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 
 ---
 
+## N. Owner requests (2026-11-28)
+
+Bugs and fixes reported by the owner from play on 2026-11-28, followed by feature ideas for this phase.
+
+### VC-212 · Play the hero death animation
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Goal:** when HP reaches 0 the hero plays a death animation, then the game shows the death / respawn flow. Today the hero has no death animation.
+- **How (AI):**
+  1. Add a `dead` / `dying` player state that locks input and physics actions.
+  2. Map it to a death animation in the hero atlases for every tier. Use a fallback (fade and collapse) until VC-131 / hero art adds painted frames.
+  3. Hold the respawn flow until the animation ends.
+  4. Add unit tests for the state transition and an integration test for death, animation, then respawn.
+
+### VC-213 · Map change after death must not revive the hero at 0 HP
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Goal:** after the hero dies, changing the map (menu Mapa, "Zmień Lokację") no longer revives them with 0 HP.
+- **How (AI):**
+  1. Find where a location change resets the player state, and route a dead hero through the respawn path instead.
+  2. Respawn restores vitals to a defined value (full, or the rest-zone rule from VC-179) at the target location's spawn or checkpoint.
+  3. Choose one rule: either block map change while the hero is dead, or make it a respawn. Document the rule.
+  4. Add a regression test: die, change map, assert `hp > 0` and the alive state.
+
+### VC-214 · Themed hazard pits per world instead of generic spikes
+- **Phase:** 5 · **Type:** art / feat · **Class:** medium · **Status:** todo (coordinates with VC-133)
+- **Goal:** pits and hazard strips look like they belong to their world. Today every world shows the same row of metal spikes, which is dull.
+- **Description:** examples from the owner:
+  - castle: a moat with sharpened wooden stakes and a floating skeleton;
+  - thorn world: thorns, snakes and scorpions;
+  - alchemist: poison pools and a human skeleton.
+
+  Some places should not have spikes at all.
+- **How (AI):**
+  1. Add a per-world hazard skin (`hazardStyle`) to the tileset / world data, with art in the three tiers.
+  2. Allow animated decor (floating skeleton, bubbling poison, moving snakes and scorpions) as non-colliding props over the hazard hitbox.
+  3. Allow hazard kinds that reuse VC-037 damage types, e.g. poison deals poison damage.
+  4. Review every map 1 and swap or remove spikes where they do not fit.
+
+### VC-215 · Drop down through one-way platforms (crouch + jump)
+- **Phase:** 5 · **Type:** feat · **Class:** small · **Status:** todo
+- **Goal:** the player can drop through semi-solid (one-way) platforms by pressing crouch + jump, as genre convention expects.
+- **How (AI):**
+  1. In the kinematics, when the hero stands on a one-way platform and presses down + jump, skip that platform's collision for a few ticks instead of jumping.
+  2. Keep solid ground unaffected.
+  3. Respect the fixed step at 30, 60, 90 and 120 Hz.
+  4. Add the input to the control hints and the help tab.
+  5. Add unit tests.
+
+### VC-216 · Audit enemy placement against world themes
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo (coordinates with VC-130 / VC-131)
+- **Goal:** every enemy fits the location it appears in.
+- **Description:** some monsters do not fit their location. Example: the pale crystal / ice humanoid in a castle map belongs in an ice world or the alchemist's laboratory.
+- **How (AI):**
+  1. List enemies per location, with a theme tag per enemy in `src/data/enemies`.
+  2. Move or replace mismatches in the location data.
+  3. Add a validator rule (`scripts/validate-level.ts`) that warns when an enemy's theme tags do not include the location's world.
+
+### VC-217 · Clear the save game, with a confirmation modal
+- **Phase:** 5 · **Type:** feat · **Class:** small · **Status:** todo (depends on VC-167)
+- **Goal:** the menu has a "clear save" action that asks first in a confirmation modal ("Are you sure? This cannot be undone").
+- **How (AI):**
+  1. Add the entry under Gra / Ustawienia, using the shared modal component.
+  2. Show PL/EN copy in i18n.
+  3. Wipe the versioned save slot(s) from VC-167, then return to the start state.
+  4. Add a test: the modal cancels with no change, and confirming wipes the slot.
+
+### VC-218 · World travel to visited locations; location areas (boss, rest, speed race)
+- **Phase:** 5 · **Type:** plan / feat · **Class:** large · **Status:** todo (idea)
+- **Goal:** the Mapa tab becomes travel. It shows the 8 worlds as large points, each with its (target) 8 locations, and the player can travel only to locations already visited.
+- **Description:** each location is split into areas: boss, rest (VC-179) and speed race.
+- **How (AI):**
+  1. Write a short design note in `docs/design/` (extend `maps-contract.md`): the world / location / area model, area kinds and visit tracking.
+  2. Record visited locations and areas in the save (VC-167).
+  3. Rebuild the Mapa tab as a world → location picker that locks unvisited entries. Keep a full unlock in the dev dialog Tworzenie.
+  4. Split into follow-up PRs: data model, save, UI.
+
+### VC-219 · Location timer
+- **Phase:** 5 · **Type:** feat · **Class:** small · **Status:** todo (idea)
+- **Goal:** the HUD shows how long the player has spent in the current location. The timer is the base for speed-race areas (VC-218).
+- **How (AI):**
+  1. Count ticks in the engine (deterministic and paused with the game), not wall-clock time in React.
+  2. Expose the count in the snapshot and show `mm:ss` in the HUD.
+  3. Keep a best time per location in the save.
+  4. Add unit tests.
+
+### VC-220 · Restart level
+- **Phase:** 5 · **Type:** feat · **Class:** small · **Status:** todo (idea)
+- **Goal:** the game menu has a visible "Restart poziomu" (restart level) action. It reloads the current location from its start and resets the location timer (VC-219).
+- **How (AI):**
+  1. Add the action to the Gra tab and the pause flow, with a confirmation.
+  2. Reuse the location load path.
+  3. Add a test.
+
+### VC-221 · Symbolic level map that fills in as you progress
+- **Phase:** 5 · **Type:** feat · **Class:** medium · **Status:** todo (idea)
+- **Goal:** a symbolic (node-and-path) map of worlds and levels. Nodes and paths are revealed as the player clears and passes through them, in the overworld style of 2D platformers.
+- **How (AI):**
+  1. Build the map from the world / location graph (VC-218) plus save progress.
+  2. Render it in the Mapa tab as SVG with autumn styling.
+  3. Show cleared, visited and locked states.
+  4. Add tests for the reveal rules.
+
+### VC-222 · Hand-drawn style zone map
+- **Phase:** 5 · **Type:** art / feat · **Class:** medium · **Status:** todo (idea, overlaps the phase 6 map screen)
+- **Goal:** each location has a zone map that looks like a hand-drawn sketch on parchment, revealing the rooms and areas the player has explored.
+- **How (AI):**
+  1. Generate a simplified room layout from the location geometry.
+  2. Render it with a sketchy stroke style (jittered lines, ink and parchment palette).
+  3. Track explored cells in the save.
+  4. Mark the area kinds from VC-218.
+
+---
+
 ## Z. Phase gate
 
 ### VC-199 · Phase 5 quality gate and 0.5.0
