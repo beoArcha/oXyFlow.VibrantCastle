@@ -73,6 +73,8 @@ function entryChecks(ctx: LevelContext, catalog: NonNullable<LevelContext["catal
     .filter((r) => r.target === ctx.blueprint.id);
   const out: Violation[] = [];
   for (const [key, p] of Object.entries(ctx.blueprint.spawnPoints.entries ?? {})) {
+    // checkpoint_mid is a mid-map respawn point (maps-contract section 3), not a portal arrival.
+    if (key === "checkpoint_mid") continue;
     const used = incoming.some((r) => r.entryKey === key || (r.spawn !== undefined && samePoint(r.spawn, p)));
     if (!used) out.push(violation("warn", "ENTRY_UNUSED", `spawn:${key}`, `spawn entry '${key}' (${p.x},${p.y}) is not targeted by any portal`));
   }

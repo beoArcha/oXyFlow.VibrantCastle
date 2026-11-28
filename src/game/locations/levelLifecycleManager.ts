@@ -5,6 +5,7 @@ import {
   SoundType,
   ParticleBurstType,
   PlayerId,
+  Vector2D,
 } from "../types";
 import { LocationId, LocationDefinition, getLocation, getNextLocation } from "./index";
 import { LevelDesigner } from "./levels";
@@ -12,6 +13,8 @@ import { statsManager } from "../logic/stats";
 import { advanceStructureAnimations } from "./structureAnimationClock";
 import { isValidIndex } from "../utils/isValidIndex";
 import { unlockLeverGates } from "./leverGateUnlock";
+import { hasCrossedCheckpointX } from "./checkpoints";
+import { isPlayerAlive } from "../logic/playerDeath";
 
 /**
  * Context interface provided by GameEngine to LevelLifecycleManager.
@@ -58,8 +61,16 @@ export interface ILevelLifecycleManager {
   portalCooldownTimer: number;
   /** True while a hero overlaps an `activation: "interact"` portal (HUD prompt badge, VC-157). */
   isInteractPromptVisible: boolean;
+  /** Mid-map checkpoint passed on this location (VC-157); null until a hero passes it. Cleared on every level reset. */
+  readonly activeCheckpoint: Vector2D | null;
 
   setInteractPromptVisible(visible: boolean): void;
+
+  /** Activates the location's `checkpoint_mid` when a living hero crosses its x. Runs once per simulation step. */
+  updateCheckpointProgress(players: Player[]): void;
+
+  /** Defeat restart: respawns at the active checkpoint (or the map start) with full vitals and kept progression. */
+  restartFromCheckpoint(): void;
 
   loadLocation(
     locationId: LocationId,
@@ -104,6 +115,12 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
   public isLevelTransitionPending: boolean = false;
   public portalCooldownTimer: number = 0;
   public isInteractPromptVisible: boolean = false;
+  public activeCheckpoint: Vector2D | null = null;
+  /**
+   * Hero x at the previous simulation step, per player slot (P1, P2). Seeded from the spawn positions on every
+   * reset so a crossing on the first step is detected; null for an empty slot.
+   */
+  private readonly checkpointProbeX: (number | null)[] = [null, null];
 
   constructor(private readonly context: ILevelLifecycleContext) {}
 
@@ -111,6 +128,40 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
   public setInteractPromptVisible(visible: boolean): void {
     if (this.isInteractPromptVisible === visible) return;
     this.isInteractPromptVisible = visible;
+    this.context.notifyReact();
+  }
+
+  public updateCheckpointProgress(players: Player[]): void {
+    const checkpoint = this.currentLocation.checkpointMid;
+    for (let i = 0; i < this.checkpointProbeX.length && i < players.length; i++) {
+      const player = players[i];
+      const previousX = this.checkpointProbeX[i];
+      this.checkpointProbeX[i] = player.x;
+      if (!checkpoint || previousX === null || !isPlayerAlive(player)) continue;
+      if (hasCrossedCheckpointX(previousX, player.x, checkpoint.x)) {
+        this.activeCheckpoint = checkpoint;
+      }
+    }
+  }
+
+  /** Records each hero's spawn x as the previous-step x, so a checkpoint crossing on the first step counts. */
+  private seedCheckpointProbe(players: Player[]): void {
+    for (let i = 0; i < this.checkpointProbeX.length; i++) {
+      this.checkpointProbeX[i] = isValidIndex(i, players.length) ? players[i].x : null;
+    }
+  }
+
+  public restartFromCheckpoint(): void {
+    const checkpoint = this.activeCheckpoint;
+    this.resetLevel(undefined, checkpoint ?? undefined, true);
+    // The reset clears the checkpoint; the defeat restart keeps it for the next death.
+    this.activeCheckpoint = checkpoint;
+    for (const player of this.context.getPlayers()) {
+      player.health = player.maxHealth;
+      player.mana = player.maxMana;
+      player.stamina = player.maxStamina;
+      player.invulnTicks = 0;
+    }
     this.context.notifyReact();
   }
 
@@ -176,6 +227,8 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
     this.isLevelTransitionPending = false;
     this.portalCooldownTimer = 45;
     this.isInteractPromptVisible = false;
+    this.activeCheckpoint = null;
+    this.seedCheckpointProbe(data.players);
     this.context.resetNarration();
 
     this.context.snapCamera(data.players, this.levelWidth, this.levelHeight);

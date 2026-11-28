@@ -33,6 +33,11 @@ export function advancePlayerDying(player: Player, dt: number): boolean {
   return true;
 }
 
+/** True for a hero that is neither dead, nor dying, nor at 0 HP. */
+export function isPlayerAlive(player: Player): boolean {
+  return !player.isDead && !player.isDying && player.health > 0;
+}
+
 /** Dying progress in [0, 1]: 0 at the moment of death, 1 when the phase ends. */
 export function getPlayerDyingProgress(player: Player): number {
   if (!player.isDying) return 0;

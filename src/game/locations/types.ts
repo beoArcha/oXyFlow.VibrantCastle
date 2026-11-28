@@ -40,6 +40,8 @@ export interface LocationDefinition {
   width: number;
   height: number;
   spawnPoint: Vector2D;
+  /** Mid-map checkpoint from the `checkpoint_mid` spawn entry (VC-157); absent when the map declares none. */
+  checkpointMid?: Vector2D;
   p2SpawnOffset: Vector2D;
   theme: LocationTheme;
   openingNarrationKey: string;

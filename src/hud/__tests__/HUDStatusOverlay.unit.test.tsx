@@ -24,6 +24,7 @@ describe("HUDStatusOverlay Component", () => {
           onOpenMenu={() => {}}
           onNextLocation={() => {}}
           onRestart={() => {}}
+          onRestartFromCheckpoint={() => {}}
         />
       </TestProviders>
     );
@@ -52,6 +53,7 @@ describe("HUDStatusOverlay Component", () => {
           onOpenSkillTree={onOpenSkillTree}
           onNextLocation={() => {}}
           onRestart={() => {}}
+          onRestartFromCheckpoint={() => {}}
         />
       </TestProviders>
     );
@@ -94,6 +96,7 @@ describe("HUDStatusOverlay Component", () => {
           onOpenMenu={onOpenMenu}
           onNextLocation={onNextLocation}
           onRestart={onRestart}
+          onRestartFromCheckpoint={() => {}}
         />
       </TestProviders>
     );
@@ -113,8 +116,9 @@ describe("HUDStatusOverlay Component", () => {
     await unmount();
   });
 
-  it("renders Defeat modal and triggers restart and menu", async () => {
+  it("renders Defeat modal and triggers checkpoint restart and menu", async () => {
     const onRestart = mock(() => {});
+    const onRestartFromCheckpoint = mock(() => {});
     const onOpenMenu = mock(() => {});
 
     const { container, click, unmount } = await renderIntoDom(
@@ -128,6 +132,7 @@ describe("HUDStatusOverlay Component", () => {
           onOpenMenu={onOpenMenu}
           onNextLocation={() => {}}
           onRestart={onRestart}
+          onRestartFromCheckpoint={onRestartFromCheckpoint}
         />
       </TestProviders>
     );
@@ -136,7 +141,8 @@ describe("HUDStatusOverlay Component", () => {
     expect(container.querySelector('[role="dialog"]')).not.toBeNull();
 
     await click(container.querySelector("#defeat-restart-btn")!);
-    expect(onRestart).toHaveBeenCalledTimes(1);
+    expect(onRestartFromCheckpoint).toHaveBeenCalledTimes(1);
+    expect(onRestart).not.toHaveBeenCalled();
 
     await click(container.querySelector("#defeat-menu-btn")!);
     expect(onOpenMenu).toHaveBeenCalledTimes(1);

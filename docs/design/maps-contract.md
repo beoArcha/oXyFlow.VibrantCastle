@@ -46,7 +46,7 @@ Mario spine, Aria-style ribs, Bastion voice.
 
 1. **Start** (first 15% of the route): a safe flat run of at least 480 px from the spawn, no enemy within 400 px, one teaching obstacle.
 2. **Mid checkpoint** (35-65% of the route): spawn entry `checkpoint_mid` on flat ground and a trigger with the same id.
-   The runtime has no checkpoint entity yet; until it does, the entry and trigger are data only (follow-up card).
+   Runtime (VC-157): passing the entry's x while alive activates it; the defeat restart respawns there, and any level reset clears it.
 3. **Goal** (the last 15% horizontally; the top 20% for vertical maps): the forward portal, preceded by the map's main gate.
 4. **Branches**: at least one optional branch off the core path (a high route, a lower cave, a side room) that ends in a reward
    or a secret trigger (`secret_<name>`, voiced by `narratorSecretFoundQuote`). Branches rejoin the core path or

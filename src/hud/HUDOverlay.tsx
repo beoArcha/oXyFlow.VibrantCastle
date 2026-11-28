@@ -34,6 +34,7 @@ export const HUDOverlay: React.FC<HUDOverlayProps> = ({
     narration,
     subAnim,
     restart,
+    restartFromCheckpoint,
     advanceLocation,
     useQuickPotion,
   } = useGameSession();
@@ -123,6 +124,7 @@ export const HUDOverlay: React.FC<HUDOverlayProps> = ({
             onOpenSkillTree={onOpenSkillTree}
             onNextLocation={advanceLocation}
             onRestart={restart}
+            onRestartFromCheckpoint={restartFromCheckpoint}
           />
         )
       }

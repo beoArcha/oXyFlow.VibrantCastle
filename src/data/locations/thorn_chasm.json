@@ -29,6 +29,10 @@
       "from_catacombs": {
         "x": 4200,
         "y": 660
+      },
+      "checkpoint_mid": {
+        "x": 1700,
+        "y": 772
       }
     }
   },
@@ -301,7 +305,9 @@
         "height": 40
       }
     ],
-    "triggers": [],
+    "triggers": [
+      { "id": "checkpoint_mid", "x": 1660, "y": 680, "width": 80, "height": 160, "triggerId": "checkpoint_mid" }
+    ],
     "levers": [],
     "portals": [
       {
