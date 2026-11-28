@@ -67,6 +67,11 @@ function isDrawable(sample: DrawnFrame, map: SpriteAtlasMap): boolean {
   return sample.x >= 0 && sample.y >= 0 && sample.x + sample.w <= map.meta.sheetWidth + 1 && sample.y + sample.h <= map.meta.sheetHeight + 1;
 }
 
+function requireFixture<T>(value: T | null | undefined, label: string): T {
+  if (value === null || value === undefined) throw new TypeError(`fixture missing: ${label}`);
+  return value;
+}
+
 describe("Hero attack frames", () => {
   for (const hero of HEROES) {
     for (const quality of QUALITIES) {
@@ -88,7 +93,7 @@ describe("Hero attack frames", () => {
       it(`should visit every attack frame in order when ${hero} swings at ${quality} quality`, () => {
         // Arrange
         const map = CHARACTER_MANIFESTS[hero].spriteMaps[quality];
-        const frameCount = map.animations.attack!.frameCount;
+        const frameCount = requireFixture(map.animations.attack, "attack").frameCount;
 
         // Act
         const indices = sampleAttack(map, hero, 1).map((s) => s.frameIndex);

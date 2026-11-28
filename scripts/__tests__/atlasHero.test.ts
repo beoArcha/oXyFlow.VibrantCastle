@@ -34,6 +34,11 @@ function synthetic(bodies: [number, number, number, number][]): RgbaImage {
   return image;
 }
 
+function requireFixture<T>(value: T | null | undefined, label: string): T {
+  if (value === null || value === undefined) throw new TypeError(`fixture missing: ${label}`);
+  return value;
+}
+
 describe("runtime extraction harness", () => {
   it("leaves the global scope as it found it", () => {
     // Arrange
@@ -117,7 +122,7 @@ describe("packed Aurelia sheets", () => {
       // Assert
       expect(report.countMismatches).toEqual([]);
       expect(flaggedFrames(report)).toEqual([]);
-      expect(report.frames.length).toBe(Object.values(packedMeta.animations ?? {}).reduce((sum, a) => sum + a.frames!, 0));
+      expect(report.frames.length).toBe(Object.values(packedMeta.animations ?? {}).reduce((sum, a) => sum + requireFixture(a.frames, "frames"), 0));
     });
 
     it(`${tier} tier keeps feet within a few pixels of the frame bottom`, () => {
@@ -175,7 +180,7 @@ describe("packed Valen sheets", () => {
       // Assert
       expect(report.countMismatches).toEqual([]);
       expect(flaggedFrames(report)).toEqual([]);
-      expect(report.frames.length).toBe(Object.values(packedMeta.animations ?? {}).reduce((sum, a) => sum + a.frames!, 0));
+      expect(report.frames.length).toBe(Object.values(packedMeta.animations ?? {}).reduce((sum, a) => sum + requireFixture(a.frames, "frames"), 0));
     });
   }
 
