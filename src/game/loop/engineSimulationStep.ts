@@ -41,6 +41,9 @@ export interface IEngineSimulationContext {
  * environmental collisions, adaptive audio scoring, and particle/narration timers.
  */
 export class EngineSimulationStep {
+  /** Per-player interact (Up) state from the previous tick, for press-edge detection (VC-157). */
+  private readonly upHeldLastTick: Map<string, boolean> = new Map();
+
   constructor(private readonly context: IEngineSimulationContext) {}
 
   public execute(
@@ -121,14 +124,15 @@ export class EngineSimulationStep {
   }
 
   private resolveCollisions(players: Player[], entities: Entity[], levelWidth: number): boolean {
-    return this.context.environmentCollisionSystem.resolveEnvironmentCollisions(
+    const interactPortalInReach = this.context.environmentCollisionSystem.resolveEnvironmentCollisions(
       players,
       entities,
       levelWidth,
       this.context.getPortalCooldownTimer(),
       {
         collisionEngine: this.context.collisions,
-        isInteractPressed: (playerId: string) => this.context.getInputs(playerId).up,
+        isInteractPressed: (playerId: string) =>
+          this.context.getInputs(playerId).up && !this.upHeldLastTick.get(playerId),
         triggerNarration: (id: string) => this.context.triggerNarration(id),
         onGoalReached: (goalEntity?: Entity) =>
           this.context.levelLifecycleManager.handleGoalCompletion(goalEntity),
@@ -140,6 +144,13 @@ export class EngineSimulationStep {
         isLevelTransitionPending: () => this.context.levelLifecycleManager.isLevelTransitionPending,
       }
     );
+
+    // Remember Up for the next tick so interact portals fire on a press edge only (VC-157).
+    for (let i = 0; i < players.length; i++) {
+      this.upHeldLastTick.set(players[i].id, this.context.getInputs(players[i].id).up);
+    }
+
+    return interactPortalInReach;
   }
 
   private modulateMusic(hasAggro: boolean, isAttacking: boolean, hasProjectiles: boolean): void {

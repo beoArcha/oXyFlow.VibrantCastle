@@ -1,9 +1,10 @@
 /**
  * Portal activation modes (VC-157).
  *
- * Behaviour: a portal with `activation: "interact"` fires only while a hero overlaps it AND
- * the interact input (Up) is held. Overlap alone shows the prompt badge flag but does not
- * change the level. Portals with `activation: "touch"` keep firing on overlap alone.
+ * Behaviour: a portal with `activation: "interact"` fires only when a hero overlaps it AND
+ * the interact input (Up) is pressed on that tick (a press edge, not a held key). Overlap alone
+ * shows the prompt badge flag but does not change the level. Portals with `activation: "touch"`
+ * keep firing on overlap alone.
  */
 import { describe, it, expect, beforeEach } from "bun:test";
 import { GameEngine } from "@game/loop/engine";
@@ -104,6 +105,42 @@ describe("Integration: portal activation modes", () => {
       engine.fixedUpdate(1.0);
 
       // Then the portal fires and the hero moves to its target location
+      expect(engine.currentLocationId).toBe("thorn_chasm");
+    });
+
+    it("does not trigger when Up was already held before the hero entered the portal", () => {
+      // Given Up held down while the hero walks in from outside the portal
+      engine.players[0].x = 0;
+      engine.players[0].y = 0;
+      inputs.setAction("up", true);
+      engine.fixedUpdate(1.0);
+
+      // When the hero reaches the portal while Up is still held
+      standHeroInPortal();
+      engine.fixedUpdate(1.0);
+
+      // Then no press edge occurred and the level does not change
+      expect(engine.currentLocationId).toBe("courtyard");
+      expect(engine.isInteractPromptVisible).toBe(true);
+    });
+
+    it("triggers on the next Up press after releasing Up while overlapping", () => {
+      // Given Up held while the hero walks into the portal (no trigger on entry)
+      engine.players[0].x = 0;
+      engine.players[0].y = 0;
+      inputs.setAction("up", true);
+      engine.fixedUpdate(1.0);
+      standHeroInPortal();
+      engine.fixedUpdate(1.0);
+      expect(engine.currentLocationId).toBe("courtyard");
+
+      // When Up is released and pressed again while still overlapping
+      inputs.setAction("up", false);
+      engine.fixedUpdate(1.0);
+      inputs.setAction("up", true);
+      engine.fixedUpdate(1.0);
+
+      // Then the portal fires
       expect(engine.currentLocationId).toBe("thorn_chasm");
     });
 
