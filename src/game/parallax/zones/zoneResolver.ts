@@ -5,7 +5,13 @@ import type {
 } from "@game/locations/schema/locationSchema";
 import type { LocationDefinition } from "@game/locations/types";
 import { resolveBackgroundTier } from "@game/renderer/background/parallaxTiling";
-import { PARALLAX_ZONE_DEFAULTS, type ParallaxZoneKind } from "../meta";
+import {
+  PARALLAX_ZONE_DEFAULTS,
+  type ParallaxQualityTier,
+  type ParallaxZoneKind,
+} from "../meta";
+
+export const PARALLAX_ZONE_KINDS: readonly ParallaxZoneKind[] = ["boss", "rest", "secret", "story"];
 
 export type ZoneLookupSource =
   | Pick<LocationDefinition, "zones" | "bossZones">
@@ -286,4 +292,13 @@ export function buildZoneVariantKey(
   const baseKey = layer.layerKey || layer.id;
   if (!baseKey || baseKey.includes("@")) return undefined;
   return `${baseKey}@${kind}`;
+}
+
+/**
+ * Load-queue cache key of a zone variant at a given quality tier. Keying by tier lets a
+ * quality upgrade load a higher-tier texture under a fresh key instead of being blocked by
+ * the managed lower-tier entry.
+ */
+export function buildZoneVariantCacheKey(variantKey: string, tier: ParallaxQualityTier): string {
+  return `${variantKey}#${tier}`;
 }

@@ -27,6 +27,8 @@ import type { ResolvedParallaxQuality } from "@game/types";
 import { getParallaxQualityCapabilities } from "../parallaxQualityHeuristic";
 import type { ParallaxQualityTier, ParallaxZoneKind } from "../meta";
 import {
+  PARALLAX_ZONE_KINDS,
+  buildZoneVariantCacheKey,
   buildZoneVariantKey,
   createZoneResolutionBuffer,
   resolveClosestParallaxLayer,
@@ -49,11 +51,11 @@ import type {
 export const DEFAULT_ZONE_CROSSFADE_DURATION_MS = 400;
 export const DEFAULT_ZONE_PRELOAD_MARGIN_PX = 520;
 
-const ZONE_KINDS: readonly ParallaxZoneKind[] = ["boss", "rest", "secret", "story"];
-
 interface MutableZoneVariantSlot {
+  /** Tier-keyed load-queue key (see `buildZoneVariantCacheKey`). */
   cacheKey: string;
   url: string | null;
+  tier: ParallaxQualityTier;
   tint: string | null;
   hasVariantEntry: boolean;
   readonly layer: ParallaxLayerSchema;
@@ -63,6 +65,7 @@ function createEmptyVariantSlot(): MutableZoneVariantSlot {
   return {
     cacheKey: "",
     url: null,
+    tier: "high",
     tint: null,
     hasVariantEntry: false,
     layer: {
@@ -950,8 +953,8 @@ export class ParallaxSystem implements IParallaxSystem {
     this.resetZoneCrossfadeState();
 
     const closest = this.cachedClosestLayer;
-    for (let i = 0; i < ZONE_KINDS.length; i++) {
-      const kind = ZONE_KINDS[i];
+    for (let i = 0; i < PARALLAX_ZONE_KINDS.length; i++) {
+      const kind = PARALLAX_ZONE_KINDS[i];
       const slot = this.variantSlots[kind];
       const variantKey = closest ? buildZoneVariantKey(closest, kind) : undefined;
       const entry = variantKey ? this.registry.resolve(variantKey, this.parallaxQuality) : undefined;
@@ -964,7 +967,8 @@ export class ParallaxSystem implements IParallaxSystem {
         continue;
       }
 
-      slot.cacheKey = variantKey;
+      slot.tier = entry?.resolvedTier ?? "high";
+      slot.cacheKey = buildZoneVariantCacheKey(variantKey, slot.tier);
       slot.url = entry?.url ?? null;
       slot.tint = entry?.tint ?? null;
       slot.hasVariantEntry = Boolean(entry?.url);
@@ -1018,6 +1022,7 @@ export class ParallaxSystem implements IParallaxSystem {
           .enqueue({
             cacheKey: slot.cacheKey,
             url: slot.url,
+            tier: slot.tier,
             priority: PARALLAX_LOAD_PRIORITY.ZONE_VARIANT,
             subOrder: this.zoneResolution.nearDistanceSq,
             fadeInOnReady: false,
@@ -1034,9 +1039,16 @@ export class ParallaxSystem implements IParallaxSystem {
 
     if (this.loader.getTexture(slot.url)) return;
     if (this.loader.isTextureLoaded?.(slot.url)) return;
-    if (this.pendingVariantUrls.has(slot.url)) return;
-    this.pendingVariantUrls.add(slot.url);
-    this.loader.loadTexture(slot.url).catch(() => {});
+    const url = slot.url;
+    if (this.pendingVariantUrls.has(url)) return;
+    this.pendingVariantUrls.add(url);
+    // Release the pending marker on settle so a failed load is retried on a later frame.
+    this.loader
+      .loadTexture(url)
+      .catch(() => {})
+      .finally(() => {
+        this.pendingVariantUrls.delete(url);
+      });
   }
 
   private updateZoneCrossfade(nowMs: number): void {
