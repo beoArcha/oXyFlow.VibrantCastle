@@ -37,6 +37,7 @@ import {
 import { ParallaxBackdropRenderer } from "./ParallaxBackdropRenderer";
 import { ParallaxSurfaceCache, type ParallaxSurfaceFactory } from "./ParallaxSurfaceCache";
 import { computeBossScopeIntensity } from "./bossZoneIntensity";
+import { isValidIndex } from "@game/utils/isValidIndex";
 import { defaultPlaceholderRenderer } from "./PlaceholderRenderer";
 import { isDrawableReady } from "@game/engine/drawableReadiness";
 import type {
@@ -343,7 +344,7 @@ export class ParallaxSystem implements IParallaxSystem {
       return true;
     }
     const layers = locationOrId.parallaxBackground?.layers;
-    if (!layers || layers.length === 0) return false;
+    if (!layers) return false;
     for (let i = 0; i < layers.length; i++) {
       if (layers[i].type === "image") return true;
     }
@@ -354,7 +355,7 @@ export class ParallaxSystem implements IParallaxSystem {
     if (this.parallaxQuality === "off") return false;
     if (!this.isSupported(location)) return false;
     const layers = location.parallaxBackground?.layers;
-    if (!layers || layers.length === 0) return false;
+    if (!layers) return false;
     if (!this.isTierEnabled("far", options)) return false;
 
     for (let i = 0; i < layers.length; i++) {
@@ -384,7 +385,7 @@ export class ParallaxSystem implements IParallaxSystem {
     if (!caps.renderImages) return;
     if (caps.farOnly) {
       const farIndex = this.findFarLayerIndex(layers);
-      if (farIndex < 0) return;
+      if (!isValidIndex(farIndex, layers.length)) return;
       const farLayer = layers[farIndex];
       if (this.useExplicitLoadQueue && this.loadQueue.enqueue) {
         this.enqueueLayerProgressive(farLayer, farIndex);
@@ -972,7 +973,7 @@ export class ParallaxSystem implements IParallaxSystem {
       );
     }
 
-    if (leavingReady && leavingSlot && this.leavingZoneAlpha > 0.005) {
+    if (leavingReady && this.leavingZoneAlpha > 0.005) {
       renderTiledDynamicLayer(
         ctx,
         leavingSlot.layer,
@@ -991,7 +992,7 @@ export class ParallaxSystem implements IParallaxSystem {
       );
     }
 
-    if (activeReady && activeSlot && this.activeZoneAlpha > 0.005) {
+    if (activeReady && this.activeZoneAlpha > 0.005) {
       renderTiledDynamicLayer(
         ctx,
         activeSlot.layer,
