@@ -10,6 +10,8 @@ export interface IEngineLoopContext {
   fixedUpdate(stepMultiplier: number): void;
   snapshotPreviousPositions?(): void;
   renderFrame(alpha: number): void;
+  /** Dispatches UI notifications deferred during the frame's fixed steps. */
+  flushStateNotifications(): void;
   executeProtected(operationName: string, action: () => void): boolean;
   onFrameWorkMeasured?(workMs: number, nowMs: number): void;
   notifyStateChanged(): void;
@@ -115,6 +117,7 @@ export class EngineLoopRunner {
       return;
     }
     this.context.fixedUpdate(dtMultiplier);
+    this.context.flushStateNotifications();
     this.context.renderFrame(1.0);
   }
 
@@ -152,6 +155,7 @@ export class EngineLoopRunner {
       }
       updateSteps++;
     }
+    this.context.flushStateNotifications();
 
     if (shouldRender) {
       const alpha = fpsManager.getInterpolationAlpha();

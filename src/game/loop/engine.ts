@@ -43,6 +43,7 @@ import { defaultParallaxLoadQueue, resolveDefaultParallaxConcurrency } from "../
 import { defaultParallaxRegistry } from "../parallax/registry";
 import type { DeviceParallaxSignals } from "../parallax/parallaxQualityHeuristic";
 import { EngineUiSnapshot, EngineUiSnapshotStore } from "./engineUiSnapshot";
+import { EngineStateNotifier } from "./engineStateNotifier";
 
 export type { IGameDependencies };
 export type { EngineUiSnapshot };
@@ -88,8 +89,11 @@ export class GameEngine implements IEngineSubsystemHost {
   public defaultPrimaryCharacter: "valen" | "aurelia" = "valen";
 
   // React listener callbacks & metrics
-  private readonly stateListeners: Set<() => void> = new Set();
   private readonly uiSnapshots: EngineUiSnapshotStore = new EngineUiSnapshotStore();
+  private readonly stateNotifier: EngineStateNotifier = new EngineStateNotifier(
+    () => this.uiSnapshots.invalidate(),
+    (err, listenerCount) => this.logger.error("Error in engine state listener:", { listenerCount }, err)
+  );
   private uiSyncTimer: number = 0;
   public simulationTicks: number = 0;
 
@@ -234,12 +238,11 @@ export class GameEngine implements IEngineSubsystemHost {
   }
 
   public registerStateListener(cb: () => void): () => void {
-    this.stateListeners.add(cb);
-    return () => this.stateListeners.delete(cb);
+    return this.stateNotifier.subscribe(cb);
   }
 
   public clearAllListeners(): void {
-    this.stateListeners.clear();
+    this.stateNotifier.clear();
     this.eventBus.clear();
   }
 
@@ -251,16 +254,14 @@ export class GameEngine implements IEngineSubsystemHost {
     return this.uiSnapshots.read(this);
   }
 
+  /** Inside a fixed step this only marks the state stale; see `flushStateNotifications()`. */
   public notifyReact(): void {
-    // Invalidate before the listeners run: they read the snapshot synchronously.
-    this.uiSnapshots.invalidate();
-    this.stateListeners.forEach((cb) => {
-      try {
-        cb();
-      } catch (err) {
-        this.logger.error("Error in engine state listener:", { listenerCount: this.stateListeners.size }, err);
-      }
-    });
+    this.stateNotifier.notify();
+  }
+
+  /** Dispatches the notifications deferred by fixed steps; the loop calls it once per frame. */
+  public flushStateNotifications(): void {
+    this.stateNotifier.flush();
   }
 
   public checkAndUpdateVitalsSnapshot(): boolean {
@@ -362,6 +363,10 @@ export class GameEngine implements IEngineSubsystemHost {
   }
 
   public fixedUpdate(stepMultiplier: number = 1.0): void {
+    this.stateNotifier.runDeferred(() => this.runFixedStep(stepMultiplier));
+  }
+
+  private runFixedStep(stepMultiplier: number): void {
     this.snapshotPreviousPositions();
     const effectiveDt = stepMultiplier * (debugManager.state.timeScale || 1.0);
     this.simulationTicks += effectiveDt;

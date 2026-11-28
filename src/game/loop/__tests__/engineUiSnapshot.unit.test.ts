@@ -6,10 +6,16 @@ import { PlayerId } from "@game/types";
 const SETTLE_STEPS = 240;
 const MEASURED_STEPS = 120;
 
+/** Runs one fixed step and its frame flush, as the loop runner does. */
+function step(engine: GameEngine): void {
+  engine.fixedUpdate(1);
+  engine.flushStateNotifications();
+}
+
 /** Runs fixed steps until the hero has landed and the arrival narration has finished typing. */
 function settle(engine: GameEngine): void {
   for (let i = 0; i < SETTLE_STEPS; i++) {
-    engine.fixedUpdate(1);
+    step(engine);
   }
 }
 
@@ -103,7 +109,7 @@ describe("GameEngine.getUiSnapshot", () => {
 
     // Act
     for (let i = 0; i < MEASURED_STEPS; i++) {
-      engine.fixedUpdate(1);
+      step(engine);
       seen.add(engine.getUiSnapshot());
     }
     unsubscribe();
@@ -120,7 +126,7 @@ describe("GameEngine.getUiSnapshot", () => {
 
     // Act
     for (let i = 0; i < MEASURED_STEPS; i++) {
-      engine.fixedUpdate(1);
+      step(engine);
     }
 
     // Assert

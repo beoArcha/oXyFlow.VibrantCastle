@@ -480,6 +480,7 @@ describe("Game Loop, 60 Hz Fixed Physics & Render Pacing", () => {
           action();
           return true;
         },
+        flushStateNotifications: () => {},
         onFrameWorkMeasured: (workMs, nowMs) => measured.push({ workMs, nowMs }),
         notifyStateChanged: () => {},
         logger: engineLogger,
