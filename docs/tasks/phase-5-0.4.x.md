@@ -736,7 +736,7 @@ The cards below fix the real issues and record the accepted false positives in o
   6. Add an integration test on the middleware: a traversal request (plain and URL-encoded `..`) gets `403` and never reaches the next handler.
 
 ### VC-231 · Typed dispatch and allowlists for dynamic lookups
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** dynamic `obj[key](...)` calls and `obj[key] = value` writes in production code and scripts use closed, typed maps. This covers 6 "non-static function lookup" findings and 1 "prototype pollution" finding.
 - **Description:** flagged sites:
   - `scripts/sprites/heroRender.ts`: 21;

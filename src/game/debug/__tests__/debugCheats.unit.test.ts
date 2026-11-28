@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "bun:test";
 import { DebugCheatsController, IDebugCheatsContext } from "../debugCheatsController";
-import { Player, Enemy, PlayerId, SoundType } from "../../types";
+import { Player, Enemy, PlayerId, PlayerStatKey, SoundType } from "../../types";
 import { GameEngine } from "../../loop/engine";
 
 describe("DebugCheatsController (SRP & Clean Code)", () => {
@@ -257,6 +257,17 @@ describe("DebugCheatsController (SRP & Clean Code)", () => {
 
       controller.setPlayerStat(0, "health", 15000);
       expect(mockPlayer.health).toBe(9999);
+    });
+
+    it("ignores an unknown stat key without touching the player", () => {
+      const before = { ...mockPlayer };
+      const unknownStat = "__proto__" as PlayerStatKey;
+
+      controller.setPlayerStat(0, unknownStat, 500);
+
+      expect(mockPlayer).toEqual(before);
+      expect(Object.getPrototypeOf(mockPlayer)).toBe(Object.prototype);
+      expect(reactNotifications).toBe(0);
     });
   });
 

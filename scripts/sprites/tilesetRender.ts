@@ -3,7 +3,7 @@ import { PixelCanvas, TRANSPARENT } from "./pixelCanvas";
 import { blit, type SheetImage } from "./render";
 import { tileLayout } from "./tilesetLayout";
 import { TILE_PIXELS, type TilesetSpriteDefinition } from "./tilesetTypes";
-import { TIER_LABEL, type Tier } from "./types";
+import { TIER_LABEL, tierDrawer, type Tier } from "./types";
 
 export interface RenderedTileset {
   sheet: SheetImage;
@@ -15,7 +15,7 @@ function drawTile(def: TilesetSpriteDefinition, tier: Tier, name: string): Pixel
   const size = TILE_PIXELS[tier];
   const canvas = new PixelCanvas(size, size);
   try {
-    def.draw[tier](canvas, name);
+    tierDrawer(def.draw, tier)(canvas, name);
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause);
     throw spriteError(
