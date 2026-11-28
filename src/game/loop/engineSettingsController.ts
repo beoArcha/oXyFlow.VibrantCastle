@@ -81,6 +81,7 @@ export class EngineSettingsController {
       budgetMs: resolveFrameBudgetMsForFps(initialTargetFps),
     });
     this.autoDowngradeProbe.setEnabled(initialParallaxQuality === "auto");
+    fpsManager.setTargetFps(initialTargetFps);
     this.resolvedParallaxQuality = resolveParallaxQuality(initialParallaxQuality, this.deviceSignals);
     this.context.spriteSources.setQuality(this.settings.display.assetQuality);
     this.context.onParallaxQualityChanged?.(this.resolvedParallaxQuality);
@@ -125,9 +126,15 @@ export class EngineSettingsController {
   }
 
   public setTargetFps(fps: TargetFps): void {
+    const isChanged = this.settings.display.targetFps !== fps;
     this.settings.display.targetFps = fps;
     fpsManager.setTargetFps(fps);
     this.autoDowngradeProbe.setBudgetMs(resolveFrameBudgetMsForFps(fps));
+    if (isChanged) {
+      // A new budget invalidates the finished probe window and any earlier downgrade.
+      this.hasProbeDowngraded = false;
+      this.autoDowngradeProbe.reset();
+    }
     this.context.notifyStateChanged();
   }
 
