@@ -475,7 +475,7 @@ The cards are in sections B2 to I below.
 - **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** analysed (2026-11-28): did not reproduce. Four WebKit runs of `grand_bastion` at DPR 2 gave max <= 8 ms (perf flags are `--locations` / `--dprs`), so the 64 ms spike from round 3 is not seen. Reopen only if it returns in a new round.
 - **Goal:** bring WebKit `grand_bastion` DPR 2 `p99` (`52.60 ms`) and `max` (`64.00 ms`) within `<= 2 × p95` and `< 33 ms`.
 - **Description:** observed in `VC-108` round 3 (`docs/perf/round-3.md`): `grand_bastion` DPR 2 passes `p95` (`7.00 ms <= 8.3 ms`) on WebKit 27.2, but hits a single-frame `64.00 ms` tail spike while all other 15 WebKit runs stay at `max <= 20.00 ms`.
-- **How (AI):** profile `grand_bastion` DPR 2 under WebKit (`bun run perf:parallax -- --browser webkit --location grand_bastion`), isolate whether the spike comes from `<canvas>` fallback surface transfer or first-draw image decode, smooth/defer the work, and re-measure.
+- **How (AI):** profile `grand_bastion` DPR 2 under WebKit (`bun run perf:parallax -- --browser webkit --locations grand_bastion --dprs 2`), isolate whether the spike comes from `<canvas>` fallback surface transfer or first-draw image decode, smooth/defer the work, and re-measure.
 
 ### VC-197 · Fix parallax `off` mode slower than `low` on `clocktower` (`VC-108` follow-up)
 - **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** done (2026-11-28, #178)
