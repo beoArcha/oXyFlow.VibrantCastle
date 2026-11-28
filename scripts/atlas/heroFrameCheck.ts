@@ -118,7 +118,9 @@ export function checkHeroTracks(
   for (const [animation, declared] of Object.entries(meta.animations ?? {})) {
     const track = tracks[animation];
     const detected = track?.frames.length ?? 0;
-    if (detected !== declared.frames) countMismatches.push([animation, declared.frames, detected]);
+    if (declared.frames !== undefined && detected !== declared.frames) {
+      countMismatches.push([animation, declared.frames, detected]);
+    }
     track?.frames.forEach((frame, index) => {
       frames.push(reportFrame(image, labelled, bodyIds, labelled.islands, animation, index, frame));
     });

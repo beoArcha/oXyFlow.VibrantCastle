@@ -55,16 +55,17 @@ describe("characterProfiles lore & subtle gameplay differences", () => {
     const valenPlayer = LevelDesigner.createPlayerEntity(PlayerId.Player1, "valen", 100, 100);
     const aureliaPlayer = LevelDesigner.createPlayerEntity(PlayerId.Player2, "aurelia", 100, 100);
 
-    expect(valenPlayer.maxHealth).toBe(115);
-    expect(valenPlayer.maxMana).toBe(90);
-    expect(valenPlayer.maxStamina).toBe(115);
-
-    expect(aureliaPlayer.maxHealth).toBe(90);
-    expect(aureliaPlayer.maxMana).toBe(125);
-    expect(aureliaPlayer.maxStamina).toBe(95);
-
     const valenDerived = calculatePlayerDerivedStats(valenPlayer);
     const aureliaDerived = calculatePlayerDerivedStats(aureliaPlayer);
+
+    // Spawn max vitals include starter gear (VC-190), so they match the derived stats.
+    expect(valenPlayer.maxHealth).toBe(valenDerived.maxHp);
+    expect(valenPlayer.maxMana).toBe(valenDerived.maxMana);
+    expect(valenPlayer.maxStamina).toBe(valenDerived.maxStamina);
+
+    expect(aureliaPlayer.maxHealth).toBe(aureliaDerived.maxHp);
+    expect(aureliaPlayer.maxMana).toBe(aureliaDerived.maxMana);
+    expect(aureliaPlayer.maxStamina).toBe(aureliaDerived.maxStamina);
 
     expect(valenDerived.maxHp).toBeGreaterThan(aureliaDerived.maxHp);
     expect(aureliaDerived.maxMana).toBeGreaterThan(valenDerived.maxMana);

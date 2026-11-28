@@ -371,7 +371,7 @@ The cards are in sections B2 to I below.
 ## J. Gameplay feel, combat, narration & HUD (from VC-084 playtest)
 
 ### VC-150 · Fix lever activation from sword reach and spell projectiles
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** slashing a lever within `40 px` sword reach or hitting it with a spell projectile flips the lever reliably without requiring player body overlap.
 - **Description:** `CombatSystem.processMeleeAttacks` and `CombatSystem.updateProjectiles` delegate lever hits to `CollisionEngine.resolve`, which re-checks the player's body AABB instead of the sword `attackBox` or projectile (`src/game/physics/collisions.ts:242`).
 - **How (AI):** extract a direct lever activation helper on `LeverCollisionStrategy` (or call `onLeverActivated` directly from `CombatSystem` when `isHit` is true), preserve `isActivated` idempotency + SFX/narration, and add AAA unit + integration tests for ranged sword and spell lever hits.
@@ -429,9 +429,10 @@ The cards are in sections B2 to I below.
 ## K. Playtest polish & UI/devtools fixes (from VC-089)
 
 ### VC-190 · Sync initial player max HP/MP/Stamina with equipped starter gear
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** HUD vitals and Inventory derived stats show identical max HP, Mana, and Stamina right from initial spawn.
 - **Description:** observed in VC-089 playtest: on fresh load in `courtyard`, the HUD shows `115 / 115` HP, `90 / 90` Mana, `115 / 115` Stamina while `InventoryStats` (`calculatePlayerDerivedStats`) displays `115 / 190`, `90 / 125`, `115 / 135`.
+- **Decision:** `LevelDesigner.createPlayerEntity` runs the existing `syncPlayerMaxStats` (gear + skills, no duplicated formula) once on creation. A fresh spawn starts with current HP/MP/Stamina at the gear-aware max (full). The VC-213 respawn rule in `createLocationState` is unchanged; it reads the already synced `maxHealth`/`maxMana`/`maxStamina`, so a dead hero also respawns at the gear-aware max.
 - **How (AI):** call the derived-stats recomputation/sync on initial player creation or level reset in `src/game/` (keeping HP/MP/Stamina clamped to max) and add a unit test asserting HUD snapshot and `calculatePlayerDerivedStats` match on spawn.
 
 ### VC-191 · Keep Inventory item inspector visible above the fold at 1280×800
@@ -441,7 +442,7 @@ The cards are in sections B2 to I below.
 - **How (AI):** tighten vertical spacing in `InventoryPanel` / `InventoryPaperdoll` / `InventoryQuickBelt` (or auto-scroll the inspector into view on selection) and verify with a `1280×800` headless screenshot.
 
 ### VC-192 · Clean up raw hero id, duplicate vitals labels, and legacy P1 status title
-- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28)
 - **Goal:** replace `P1 · valen` and duplicate progress-bar numbers in `DebugSubtab.tsx`, and replace `"Gracz 1 (Valen - Szkarłat)"` in `src/i18n/modules/hud.ts`.
 - **Description:** observed in VC-089 (`19_dev_debug.png` and `06_dialog_tab_character.png`): `DebugSubtab.tsx` prints the raw `player.characterId` and repeats HP/MP/SP text above and inside `ProgressBar`, while `p1Status` still says `"Valen - Szkarłat"`.
 - **How (AI):** resolve localized hero names in `DebugSubtab.tsx`, render each vitals readout once, update `p1Status` in `src/i18n/modules/hud.ts`, and update affected unit tests.
@@ -829,7 +830,14 @@ The cards below fix the real issues and record the accepted false positives in o
   4. Split into 2 PRs if needed: engine core, then controllers and debug.
 
 ### VC-236 · Make data and index types honest; drop redundant optional chaining
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Outcome (2026-11-28):**
+  - Optional in the type, `??` kept: raw animation `row` / `frames` (`ISpriteSheetExtractor.ts`), because the meta parser falls back to layout values. Nullable: `SpriteAtlasMap.animations` (`Partial<Record<...>>`), `PixelBoundsScanner.findRowBoundaries(image)`, and the `ASPECT_RATIO_MAP` lookup.
+  - `??` removed: `layer.depth` and `spawnPoint` in `locationAssetLifecycle.ts`. The location schema and the parallax layer schema require them. `??` removed from `modal.tsx` (overflow), `tooltip.tsx` (props), and `select.tsx` / `switch.tsx` kept, since `size` can be `null` through the cva variant type.
+  - `?.` removed where the left side is non-null by type: `location.theme`, `variant`, `document.body` / focus in `modal.tsx`.
+  - Not changed: `trackResolved[0]?.row`, `items[0]?.id` and similar index reads. Without `noUncheckedIndexedAccess` the type says non-null, but the runtime value can be undefined. These belong to VC-235. `navigator.clipboard?.`, `document.body?.` guards and `any`-typed values stay.
+  - Codacy's exact list of 13 source `?.` sites was not in the repo. The sites above were found by stripping `?.` and checking which lines tsc still flags. Some sites may remain for the owner to check.
+  - `noUncheckedIndexedAccess` (note, not enabled): `tsc --noEmit --noUncheckedIndexedAccess` gives 2357 errors, 1228 outside tests. Adopt it later under its own card, after VC-235, and fix the index reads in one pass.
 - **Goal:** defaults (`??`) and optional chains match the real data contract. This covers 67 findings: 20 `??` on a non-nullable left side, 8 "no overlap" and 37 redundant `?.`, plus 2 unsafe auto-fixes.
 - **Description:**
   - Several `??` defaults guard JSON-sourced fields that the types declare required: `animDef.frames` / `row`, `spawnPoint`, `layer.depth`. They appear in the extractors, `locationAssetLifecycle.ts`, `locationParser.ts`, and the UI files `select.tsx`, `switch.tsx`, `tooltip.tsx`, `modal.tsx` and `useResponsiveCanvas.ts`. The fix is to make those fields optional in the types, not to delete the defaults.

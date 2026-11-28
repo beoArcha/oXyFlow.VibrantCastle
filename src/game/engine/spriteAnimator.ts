@@ -42,6 +42,7 @@ export class SpriteAnimator {
         : animName;
 
     const track = spriteMap.animations[resolvedName] || spriteMap.animations.idle;
+    if (!track) return 0;
     const duration = Math.max(1, track.frameDuration);
     const totalFrames = Math.max(1, track.frameCount);
 

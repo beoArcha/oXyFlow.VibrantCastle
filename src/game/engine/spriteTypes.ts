@@ -232,7 +232,8 @@ export interface SpriteAtlasMeta {
 
 export interface SpriteAtlasMap {
   meta: SpriteAtlasMeta;
-  animations: Record<AnimationName, SpriteAnimationTrack>;
+  /** Partial: a sheet may lack a track, so lookups by animation name can miss. */
+  animations: Partial<Record<AnimationName, SpriteAnimationTrack>>;
 }
 
 export type CharacterSpriteQuality = AssetQuality;
