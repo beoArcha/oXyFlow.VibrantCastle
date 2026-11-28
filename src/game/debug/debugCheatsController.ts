@@ -1,4 +1,5 @@
 import { Player, Enemy, Item, PlayerId, SoundType, PlayerStatKey, ParticleBurstType } from "../types";
+import { isValidIndex } from "../utils/isValidIndex";
 import { SPELL_REGISTRY } from "../logic/magic";
 import { ITEM_REGISTRY } from "../logic/inventory";
 import { statsManager } from "../logic/stats";
@@ -197,7 +198,7 @@ export class DebugCheatsController {
 
   public refillVitals(playerIndex: number = 0): void {
     const players = this.context.getPlayers();
-    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    if (!isValidIndex(playerIndex, players.length)) return;
     const player = players[playerIndex];
     player.health = player.maxHealth;
     player.mana = player.maxMana;
@@ -214,7 +215,7 @@ export class DebugCheatsController {
     value: number
   ): void {
     const players = this.context.getPlayers();
-    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    if (!isValidIndex(playerIndex, players.length)) return;
     const player = players[playerIndex];
     const clamped = Math.max(1, Math.min(9999, Math.round(value)));
     switch (stat) {
@@ -247,7 +248,7 @@ export class DebugCheatsController {
 
   public unlockAllSkills(playerIndex: number = 0): void {
     const players = this.context.getPlayers();
-    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    if (!isValidIndex(playerIndex, players.length)) return;
     const player = players[playerIndex];
     const allSpellIds = Object.keys(SPELL_REGISTRY);
     player.unlockedSkills = Array.from(new Set([...player.unlockedSkills, ...allSpellIds]));
@@ -259,7 +260,7 @@ export class DebugCheatsController {
 
   public giveAllWeapons(playerIndex: number = 0): void {
     const players = this.context.getPlayers();
-    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    if (!isValidIndex(playerIndex, players.length)) return;
     const player = players[playerIndex];
     const weapons = Object.values(ITEM_REGISTRY).filter((item) => item.type === "weapon");
     weapons.forEach((w) => {
@@ -275,7 +276,7 @@ export class DebugCheatsController {
 
   public givePotions(playerIndex: number = 0): void {
     const players = this.context.getPlayers();
-    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    if (!isValidIndex(playerIndex, players.length)) return;
     const player = players[playerIndex];
     // ITEM_REGISTRY is Record<string, Item> and stays empty when items.json fails to decode,
     // so the lookups are typed as possibly missing.
@@ -304,7 +305,7 @@ export class DebugCheatsController {
 
   public clearInventory(playerIndex: number = 0): void {
     const players = this.context.getPlayers();
-    if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) return;
+    if (!isValidIndex(playerIndex, players.length)) return;
     const player = players[playerIndex];
     player.inventory.backpack = Array(12).fill(null);
     this.context.playSFX(SoundType.SFX_HIT);
