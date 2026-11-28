@@ -18,9 +18,10 @@ export class MetaInfoParser implements ISectionParser<IMetaInfo> {
       };
     }
 
-    const doc = raw as Record<string, any>;
-    const id = doc.id || doc.characterId || doc.entityId || "unnamed_entity";
-    const entityType: EntityType = doc.entityType || "humanoid";
+    const doc = raw as Record<string, unknown>;
+    const idValue = doc.id || doc.characterId || doc.entityId;
+    const id = typeof idValue === "string" ? idValue : "unnamed_entity";
+    const entityType: EntityType = typeof doc.entityType === "string" ? doc.entityType : "humanoid";
     const version = String(doc.version || "1.0");
     const description = String(doc.description || "");
 
@@ -29,8 +30,8 @@ export class MetaInfoParser implements ISectionParser<IMetaInfo> {
       entityType,
       version,
       description,
-      characterId: doc.characterId,
-      entityId: doc.entityId,
+      characterId: typeof doc.characterId === "string" ? doc.characterId : undefined,
+      entityId: typeof doc.entityId === "string" ? doc.entityId : undefined,
     };
   }
 }
