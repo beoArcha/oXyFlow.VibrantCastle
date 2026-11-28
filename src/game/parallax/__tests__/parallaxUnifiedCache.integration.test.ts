@@ -13,8 +13,6 @@ import { createDefaultParallaxSystem } from "../parallaxWiring";
 const COURTYARD = "courtyard" as LocationId;
 const ALCHEMIST_LIBRARY = "alchemist_library" as LocationId;
 
-const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-
 /** Image stand-in: resolves `onload` on the next microtask so the real default decoder can finish. */
 class FakeImage {
   crossOrigin = "";
@@ -48,10 +46,6 @@ function layerUrls(location: LocationDefinition): string[] {
   return defaultLocationAssetLifecycle.getLayerUrls(location.id, "high");
 }
 
-async function settle(): Promise<void> {
-  for (let i = 0; i < 5; i++) await flush();
-}
-
 describe("Default parallax wiring shares one cache with the location lifecycle (VC-204)", () => {
   const originalImage = (globalThis as { Image?: unknown }).Image;
   const originalCreateImageBitmap = (globalThis as { createImageBitmap?: unknown }).createImageBitmap;
@@ -80,7 +74,6 @@ describe("Default parallax wiring shares one cache with the location lifecycle (
     await defaultLocationAssetLifecycle.enterLocation(COURTYARD);
     system.render(createMockContext2D(), courtyard, 4800, 1040, 1280, 720, 0, 0, 1);
     system.preload(layers);
-    await settle();
 
     const loadedKeys = urls.filter((url) => defaultParallaxLoadQueue.getTexture(url) !== null);
     expect(loadedKeys.length).toBeGreaterThan(0);
@@ -88,7 +81,6 @@ describe("Default parallax wiring shares one cache with the location lifecycle (
     // When: alchemist_library is entered and courtyard is not one of its direct neighbours
     await defaultLocationAssetLifecycle.enterLocation(ALCHEMIST_LIBRARY);
     system.render(createMockContext2D(), alchemist, 800, 600, 800, 600, 0, 0, 1);
-    await settle();
 
     // Then: no courtyard-only texture survives in the shared queue or in the asset loader.
     // Textures the new location still needs (e.g. the shared fx sigil) are legitimately kept.
