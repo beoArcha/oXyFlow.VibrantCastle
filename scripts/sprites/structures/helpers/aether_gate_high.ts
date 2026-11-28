@@ -12,7 +12,6 @@ const STONE_HI: Rgb = [138, 144, 168];
 const IRON_DARK: Rgb = [36, 40, 52];
 const IRON_MID: Rgb = [60, 68, 84];
 const IRON_LIGHT: Rgb = [94, 106, 126];
-const IRON_SPEC: Rgb = [134, 148, 170];
 
 const BRASS_DARK: Rgb = [102, 64, 22];
 const BRASS_MID: Rgb = [164, 112, 38];
