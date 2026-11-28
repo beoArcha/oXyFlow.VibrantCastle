@@ -5,10 +5,10 @@
  */
 
 declare module "bun:test" {
-  export interface BunMatcher<T = any> {
-    toBe(expected: any, message?: string): void;
-    toEqual(expected: any, message?: string): void;
-    toStrictEqual(expected: any, message?: string): void;
+  export interface BunMatcher<T = unknown> {
+    toBe(expected: unknown, message?: string): void;
+    toEqual(expected: unknown, message?: string): void;
+    toStrictEqual(expected: unknown, message?: string): void;
     toBeDefined(message?: string): void;
     toBeUndefined(message?: string): void;
     toBeNull(message?: string): void;
@@ -27,35 +27,35 @@ declare module "bun:test" {
     toBeLessThan(expected: number | bigint, message?: string): void;
     toBeLessThanOrEqual(expected: number | bigint, message?: string): void;
     toBeCloseTo(expected: number, precision?: number, message?: string): void;
-    toBeInstanceOf(expected: any, message?: string): void;
-    toContain(expected: any, message?: string): void;
-    toContainEqual(expected: any, message?: string): void;
+    toBeInstanceOf(expected: abstract new (...args: never[]) => unknown, message?: string): void;
+    toContain(expected: unknown, message?: string): void;
+    toContainEqual(expected: unknown, message?: string): void;
     toHaveLength(expected: number, message?: string): void;
-    toHaveProperty(keyPath: string | readonly string[], value?: any, message?: string): void;
+    toHaveProperty(keyPath: string | readonly string[], value?: unknown, message?: string): void;
     toMatch(expected: string | RegExp, message?: string): void;
-    toMatchObject(expected: Record<string, any> | Array<any>, message?: string): void;
-    toThrow(expected?: string | RegExp | Error | (new (...args: any[]) => any)): void;
-    toThrowError(expected?: string | RegExp | Error | (new (...args: any[]) => any)): void;
+    toMatchObject(expected: object, message?: string): void;
+    toThrow(expected?: string | RegExp | Error | (new (...args: never[]) => unknown)): void;
+    toThrowError(expected?: string | RegExp | Error | (new (...args: never[]) => unknown)): void;
     toHaveBeenCalled(): void;
     toHaveBeenCalledTimes(expected: number): void;
-    toHaveBeenCalledWith(...expected: any[]): void;
-    toHaveBeenLastCalledWith(...expected: any[]): void;
-    toHaveBeenNthCalledWith(n: number, ...expected: any[]): void;
+    toHaveBeenCalledWith(...expected: unknown[]): void;
+    toHaveBeenLastCalledWith(...expected: unknown[]): void;
+    toHaveBeenNthCalledWith(n: number, ...expected: unknown[]): void;
     toHaveReturned(): void;
     toHaveReturnedTimes(expected: number): void;
-    toHaveReturnedWith(expected: any): void;
-    toHaveLastReturnedWith(expected: any): void;
-    toHaveNthReturnedWith(n: number, expected: any): void;
+    toHaveReturnedWith(expected: unknown): void;
+    toHaveLastReturnedWith(expected: unknown): void;
+    toHaveNthReturnedWith(n: number, expected: unknown): void;
     not: BunMatcher<T>;
     resolves: BunMatcher<T>;
     rejects: BunMatcher<T>;
   }
 
-  export type Mock<T extends (...args: any[]) => any = (...args: any[]) => any> = T & {
+  export type Mock<T extends (...args: never[]) => unknown = (...args: unknown[]) => unknown> = T & {
     mock: {
       calls: Parameters<T>[];
-      results: { type: "return" | "throw"; value: any }[];
-      instances: any[];
+      results: { type: "return" | "throw"; value: unknown }[];
+      instances: unknown[];
     };
     mockClear(): void;
     mockReset(): void;
@@ -66,8 +66,8 @@ declare module "bun:test" {
     mockReturnValueOnce(val: ReturnType<T>): Mock<T>;
     mockResolvedValue(val: Awaited<ReturnType<T>>): Mock<T>;
     mockResolvedValueOnce(val: Awaited<ReturnType<T>>): Mock<T>;
-    mockRejectedValue(val: any): Mock<T>;
-    mockRejectedValueOnce(val: any): Mock<T>;
+    mockRejectedValue(val: unknown): Mock<T>;
+    mockRejectedValueOnce(val: unknown): Mock<T>;
   };
 
   export function describe(name: string, fn: () => void): void;
@@ -75,7 +75,10 @@ declare module "bun:test" {
     export function only(name: string, fn: () => void): void;
     export function skip(name: string, fn: () => void): void;
     export function todo(name: string): void;
-    export function each(table: readonly any[]): (name: string, fn: (...args: any[]) => void | Promise<void>) => void;
+    export function each<T extends readonly [unknown, ...unknown[]]>(
+      table: readonly T[]
+    ): (name: string, fn: (...args: T) => void | Promise<void>) => void;
+    export function each<T>(table: readonly T[]): (name: string, fn: (arg: T) => void | Promise<void>) => void;
   }
 
   export function it(name: string, fn: () => void | Promise<void>, timeout?: number): void;
@@ -83,12 +86,15 @@ declare module "bun:test" {
     export function only(name: string, fn: () => void | Promise<void>): void;
     export function skip(name: string, fn: () => void | Promise<void>): void;
     export function todo(name: string): void;
-    export function each(table: readonly any[]): (name: string, fn: (...args: any[]) => void | Promise<void>) => void;
+    export function each<T extends readonly [unknown, ...unknown[]]>(
+      table: readonly T[]
+    ): (name: string, fn: (...args: T) => void | Promise<void>) => void;
+    export function each<T>(table: readonly T[]): (name: string, fn: (arg: T) => void | Promise<void>) => void;
   }
 
   export const test: typeof it;
 
-  export function expect<T = any>(actual: T): BunMatcher<T>;
+  export function expect<T = unknown>(actual: T): BunMatcher<T>;
 
   export function beforeAll(fn: () => void | Promise<void>): void;
   export function beforeEach(fn: () => void | Promise<void>): void;
@@ -98,11 +104,12 @@ declare module "bun:test" {
   export function spyOn<T extends object, K extends keyof T>(
     obj: T,
     method: K
-  ): T[K] extends (...args: any[]) => any ? Mock<T[K]> : Mock<(...args: any[]) => any>;
+  ): T[K] extends (...args: never[]) => unknown ? Mock<T[K]> : Mock<(...args: unknown[]) => unknown>;
 
-  export function mock<T extends (...args: any[]) => any>(fn?: T): Mock<T>;
+  export function mock<T extends (...args: never[]) => unknown>(fn: T): Mock<T>;
+  export function mock(fn?: undefined): Mock<(...args: unknown[]) => unknown>;
   export namespace mock {
-    export function module(specifier: string, factory: () => any): void;
+    export function module(specifier: string, factory: () => unknown): void;
     export function restore(): void;
   }
 }
