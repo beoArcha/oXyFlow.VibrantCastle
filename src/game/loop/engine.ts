@@ -42,8 +42,10 @@ import { defaultLocationAssetLifecycle } from "../locations/locationAssetLifecyc
 import { defaultParallaxLoadQueue, resolveDefaultParallaxConcurrency } from "../parallax/loading";
 import { defaultParallaxRegistry } from "../parallax/registry";
 import type { DeviceParallaxSignals } from "../parallax/parallaxQualityHeuristic";
+import { EngineUiSnapshot, EngineUiSnapshotStore } from "./engineUiSnapshot";
 
 export type { IGameDependencies };
+export type { EngineUiSnapshot };
 
 /**
  * Core Game Engine and Orchestrator Facade.
@@ -87,6 +89,7 @@ export class GameEngine implements IEngineSubsystemHost {
 
   // React listener callbacks & metrics
   private readonly stateListeners: Set<() => void> = new Set();
+  private readonly uiSnapshots: EngineUiSnapshotStore = new EngineUiSnapshotStore();
   private uiSyncTimer: number = 0;
   public simulationTicks: number = 0;
 
@@ -240,7 +243,17 @@ export class GameEngine implements IEngineSubsystemHost {
     this.eventBus.clear();
   }
 
+  /**
+   * Returns the same frozen snapshot until the next `notifyReact()`, then a fresh copy.
+   * Suitable as a `useSyncExternalStore` getSnapshot.
+   */
+  public getUiSnapshot(): EngineUiSnapshot {
+    return this.uiSnapshots.read(this);
+  }
+
   public notifyReact(): void {
+    // Invalidate before the listeners run: they read the snapshot synchronously.
+    this.uiSnapshots.invalidate();
     this.stateListeners.forEach((cb) => {
       try {
         cb();

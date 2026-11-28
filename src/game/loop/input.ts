@@ -1,12 +1,24 @@
 import { InputMap, PlayerId, GamepadBindingMap } from "../types";
 import { isValidIndex } from "../utils/isValidIndex";
 import defaultControlsJson from "@data/defaults/defaultControls.json";
+import { deepFreeze } from "@/lib/deepFreeze";
 
 export interface ConnectedGamepadInfo {
   index: number;
   id: string;
   buttonsCount: number;
   axesCount: number;
+}
+
+/**
+ * Frozen copy of both players' keyboard and gamepad bindings.
+ * The same object is returned until a binding changes.
+ */
+export interface InputBindingsSnapshot {
+  /** Increases by one for every rebuilt snapshot. */
+  readonly revision: number;
+  readonly keyboard: Readonly<Record<PlayerId, Record<keyof InputMap, string[]>>>;
+  readonly gamepad: Readonly<Record<PlayerId, GamepadBindingMap>>;
 }
 
 /**
@@ -22,6 +34,8 @@ export class GameInputEngine {
   private activeKeys: Set<string> = new Set();
   private gamepadListeners: ((connected: boolean, pad: ConnectedGamepadInfo) => void)[] = [];
   private bindingsListeners: (() => void)[] = [];
+  private bindingsSnapshot: InputBindingsSnapshot | null = null;
+  private bindingsRevision = 0;
 
   // Ergonomic separated keyboard bindings loaded from JSON
   private defaultKeyboardBindings: Record<PlayerId, Record<keyof InputMap, string[]>> = {
@@ -120,7 +134,22 @@ export class GameInputEngine {
   }
 
   private notifyBindingsListeners() {
+    // Drop the cached snapshot before the listeners run: they read it synchronously.
+    this.bindingsSnapshot = null;
     this.bindingsListeners.forEach(l => l());
+  }
+
+  /** Suitable as a `useSyncExternalStore` getSnapshot together with `onBindingsChange`. */
+  public getBindingsSnapshot(): InputBindingsSnapshot {
+    if (!this.bindingsSnapshot) {
+      this.bindingsRevision += 1;
+      this.bindingsSnapshot = deepFreeze({
+        revision: this.bindingsRevision,
+        keyboard: structuredClone(this.keyboardBindings),
+        gamepad: structuredClone(this.gamepadBindings),
+      });
+    }
+    return this.bindingsSnapshot;
   }
 
   public getConnectedGamepads(): Gamepad[] {
