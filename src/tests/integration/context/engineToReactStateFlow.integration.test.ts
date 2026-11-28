@@ -55,7 +55,7 @@ describe("Engine to React State Flow Integration Tests", () => {
     });
 
     it("dispatches ITEM_CONSUMED event when potion is consumed via command controller", () => {
-      const consumedListener = mock();
+      const consumedListener = mock((payload: { playerIndex: number; slotIndex: number }) => payload);
       const unsubscribe = engine.eventBus.on("ITEM_CONSUMED", consumedListener);
 
       const player = engine.players[0];
@@ -84,7 +84,7 @@ describe("Engine to React State Flow Integration Tests", () => {
 
       // Verify domain event emitted
       expect(consumedListener).toHaveBeenCalledTimes(1);
-      const call = (consumedListener as any).mock.calls[0][0];
+      const call = consumedListener.mock.calls[0][0];
       expect(call.playerIndex).toBe(0);
       expect(call.slotIndex).toBe(0);
 
