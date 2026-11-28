@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { EngineBoundProviderProps } from "./IContext";
-import { useEngineSubscription } from "./hooks/useEngineSubscription";
+import { useEngineUiSnapshot } from "./hooks/useEngineUiSnapshot";
 import {
   SkillsContext,
   type SkillUnlockEvaluation,
@@ -26,28 +26,17 @@ export type SkillsProviderProps = EngineBoundProviderProps;
 export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine }) => {
   const isLoaded = true;
   const [activePlayerIndex, setActivePlayerIndex] = useState(0);
-  const [stateVersion, setStateVersion] = useState(0);
+  const snapshot = useEngineUiSnapshot(engine);
+  const { players } = snapshot;
 
-  useEngineSubscription(() => {
-    setStateVersion((v) => v + 1);
-  }, engine);
+  const activePlayer = useMemo(
+    () => resolveActivePlayer(players, activePlayerIndex, { allowFallback: true }),
+    [players, activePlayerIndex]
+  );
 
-  const activePlayer = useMemo(() => {
-    const raw = resolveActivePlayer(engine.players, activePlayerIndex, { allowFallback: true });
-    if (!raw) return undefined;
-    return {
-      ...raw,
-      unlockedSkills: [...raw.unlockedSkills],
-    };
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
-  }, [engine.players, activePlayerIndex, stateVersion]);
-
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
-  const p1 = useMemo(() => engine.players[0], [engine.players, stateVersion]);
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
-  const p2 = useMemo(() => engine.players[1], [engine.players, stateVersion]);
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
-  const isTwoPlayer = useMemo(() => engine.players.length > 1, [engine.players, stateVersion]);
+  const p1 = players[0];
+  const p2 = players[1];
+  const isTwoPlayer = players.length > 1;
 
   const activeCharacter = useMemo(() => {
     return getCharacterKey(activePlayer?.characterId || "valen");
@@ -92,12 +81,12 @@ export const SkillsProvider: React.FC<SkillsProviderProps> = ({ children, engine
   const getTargetPlayer = useCallback(
     (playerIndex?: number): Player | undefined => {
       const pIdx = typeof playerIndex === "number" ? playerIndex : activePlayerIndex;
-      if (!isValidPlayerIndex(engine.players, pIdx)) {
+      if (!isValidPlayerIndex(players, pIdx)) {
         return undefined;
       }
-      return engine.players[pIdx];
+      return players[pIdx];
     },
-    [engine.players, activePlayerIndex]
+    [players, activePlayerIndex]
   );
 
   const evaluateSkill = useCallback(
