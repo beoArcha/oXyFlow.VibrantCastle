@@ -1,12 +1,11 @@
 import { describe, expect, it, spyOn } from "bun:test";
 import type { LocationDefinition, LocationId } from "@game/locations/types";
 import { createMockContext2D } from "@test-utils";
-import { ParallaxLoadQueue, type IParallaxTextureDecoder, type ParallaxDrawableTexture } from "../../loading";
+import { ParallaxLoadQueue, type IParallaxTextureDecoder } from "../../loading";
 import { ParallaxRegistry, type ParallaxDiscoveryData } from "../../registry";
 import { ParallaxSystem } from "../ParallaxSystem";
 
 const FAR_KEY = "courtyard:far";
-const FRAMES = 10;
 
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
@@ -64,40 +63,58 @@ describe("ParallaxSystem render-time miss enqueueing", () => {
     const location = makeLocation();
 
     // When
-    for (let tick = 0; tick < FRAMES; tick++) renderFrame(system, location, tick);
+    for (let tick = 0; tick < 10; tick++) renderFrame(system, location, tick);
 
     // Then
-    const farEnqueues = enqueue.mock.calls.filter(([task]) => task.cacheKey === FAR_KEY);
-    expect(farEnqueues).toHaveLength(1);
+    expect(enqueue.mock.calls.filter(([task]) => task.cacheKey === FAR_KEY)).toHaveLength(1);
   });
 
-  it("does not re-enqueue a failed miss on later frames until quality changes", async () => {
-    // Given: a decoder that always fails for the far layer
+  it("retries a failed miss after 120 and 240 frames, then stops at three attempts", async () => {
+    // Given: a decoder that always fails for the far layer; the failure settles after each frame
     const registry = new ParallaxRegistry(makeDiscovery(), "high");
     const queue = new ParallaxLoadQueue({ decoder: makeDecoder(async () => null), concurrency: 1 });
     const enqueue = spyOn(queue, "enqueue");
     const system = new ParallaxSystem({ registry, loadQueue: queue, parallaxQuality: "high" });
     const location = makeLocation();
-    const farEnqueueCount = () => enqueue.mock.calls.filter(([task]) => task.cacheKey === FAR_KEY).length;
+    const farEnqueues = () => enqueue.mock.calls.filter(([task]) => task.cacheKey === FAR_KEY).length;
+    const countAtFrame: number[] = [];
 
-    // When: the first frame misses and the decode fails, then nine more frames render
-    renderFrame(system, location, 0);
-    await flush();
-    expect(farEnqueueCount()).toBe(1);
-    for (let tick = 1; tick < FRAMES; tick++) {
-      renderFrame(system, location, tick);
+    // When: 700 frames render; countAtFrame[n - 1] is the enqueue count after frame n
+    for (let frame = 1; frame <= 700; frame++) {
+      renderFrame(system, location, frame);
       await flush();
+      countAtFrame.push(farEnqueues());
     }
 
-    // Then: the failed key is not re-enqueued on the following frames
-    expect(farEnqueueCount()).toBe(1);
+    // Then: attempt 1 at frame 1; retry 1 only once 120 frames have passed; retry 2 after a further 240;
+    // no enqueue after the third attempt
+    expect(countAtFrame[0]).toBe(1);
+    expect(countAtFrame[119]).toBe(1);
+    expect(countAtFrame[120]).toBe(2);
+    expect(countAtFrame[359]).toBe(2);
+    expect(countAtFrame[360]).toBe(3);
+    expect(countAtFrame[699]).toBe(3);
+  });
 
-    // When: quality changes, which clears the failed set
+  it("resets the failed-miss retry state when parallax quality changes", async () => {
+    // Given: one failed attempt, so the key is inside its backoff window
+    const registry = new ParallaxRegistry(makeDiscovery(), "high");
+    const queue = new ParallaxLoadQueue({ decoder: makeDecoder(async () => null), concurrency: 1 });
+    const enqueue = spyOn(queue, "enqueue");
+    const system = new ParallaxSystem({ registry, loadQueue: queue, parallaxQuality: "high" });
+    const location = makeLocation();
+    renderFrame(system, location, 1);
+    await flush();
+    renderFrame(system, location, 2);
+    await flush();
+    expect(enqueue.mock.calls.filter(([task]) => task.cacheKey === FAR_KEY)).toHaveLength(1);
+
+    // When: quality changes
     system.setParallaxQuality("mid");
-    renderFrame(system, location, FRAMES);
+    renderFrame(system, location, 3);
     await flush();
 
-    // Then
-    expect(farEnqueueCount()).toBe(2);
+    // Then: the key is enqueued again without waiting out the backoff
+    expect(enqueue.mock.calls.filter(([task]) => task.cacheKey === FAR_KEY)).toHaveLength(2);
   });
 });

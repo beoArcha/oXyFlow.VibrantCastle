@@ -141,6 +141,16 @@ const DEFAULT_FLAGS: IParallaxFlags = {
 
 const EMPTY_LAYERS: readonly ParallaxLayerSchema[] = [];
 
+/** Frames to wait after a failed render-time miss before its first retry; doubles per failed attempt. */
+const MISS_RETRY_BASE_FRAMES = 120;
+/** Total enqueue attempts per miss key before it stays skipped until a location or quality change. */
+const MISS_RETRY_MAX_ATTEMPTS = 3;
+
+interface MissFailure {
+  failedAtFrame: number;
+  attempts: number;
+}
+
 function defaultNow(): number {
   return typeof performance !== "undefined" ? performance.now() : Date.now();
 }
@@ -193,9 +203,10 @@ export class ParallaxSystem implements IParallaxSystem {
     story: createEmptyVariantSlot(),
   };
   private readonly pendingVariantUrls = new Set<string>();
-  /** Queue keys whose last miss-driven load resolved empty; cleared on location or quality change. */
-  private readonly failedMissKeys = new Set<string>();
-  private failedMissEpoch = 0;
+  /** Failed render-time miss loads by queue key; cleared on location or quality change. */
+  private readonly missFailures = new Map<string, MissFailure>();
+  private missFailureEpoch = 0;
+  private frameIndex = 0;
   private failedMissLocation: LocationDefinition | null = null;
   private zoneStateLocation: LocationDefinition | null = null;
   private zoneStateLayers: readonly ParallaxLayerSchema[] | null = null;
@@ -407,6 +418,7 @@ export class ParallaxSystem implements IParallaxSystem {
     tickCount: number,
     options?: ParallaxRenderOptions
   ): void {
+    this.frameIndex++;
     if (location !== this.failedMissLocation) {
       this.failedMissLocation = location;
       this.clearFailedMisses();
@@ -643,20 +655,44 @@ export class ParallaxSystem implements IParallaxSystem {
 
   /**
    * Enqueues a render-time miss at most once per key: `isManaged` covers cached, pending and in-flight
-   * keys before any descriptor is built, and keys that failed to decode stay skipped until the next
-   * location or quality change.
+   * keys before any descriptor is built. A key whose load failed is retried after an exponential
+   * backoff (120, 240 frames) for at most three attempts; the failure map is cleared on location or
+   * quality change. Steady-state frames allocate nothing.
    */
   private enqueueMissedLayer(layer: ParallaxLayerSchema, cacheKey: string): void {
-    if (this.failedMissKeys.has(cacheKey) || this.loadQueue.isManaged(cacheKey)) return;
-    const epoch = this.failedMissEpoch;
+    const failure = this.missFailures.get(cacheKey);
+    if (failure !== undefined && !this.isMissRetryDue(failure)) return;
+    if (this.loadQueue.isManaged(cacheKey)) return;
+    const epoch = this.missFailureEpoch;
     this.enqueueLayerProgressive(layer, 0)?.then((texture) => {
-      if (!texture && epoch === this.failedMissEpoch) this.failedMissKeys.add(cacheKey);
+      if (epoch !== this.missFailureEpoch) return;
+      if (texture) {
+        this.missFailures.delete(cacheKey);
+      } else {
+        this.recordMissFailure(cacheKey);
+      }
     });
   }
 
+  private isMissRetryDue(failure: MissFailure): boolean {
+    if (failure.attempts >= MISS_RETRY_MAX_ATTEMPTS) return false;
+    const backoffFrames = MISS_RETRY_BASE_FRAMES * 2 ** (failure.attempts - 1);
+    return this.frameIndex - failure.failedAtFrame >= backoffFrames;
+  }
+
+  private recordMissFailure(cacheKey: string): void {
+    const failure = this.missFailures.get(cacheKey);
+    if (failure === undefined) {
+      this.missFailures.set(cacheKey, { failedAtFrame: this.frameIndex, attempts: 1 });
+      return;
+    }
+    failure.failedAtFrame = this.frameIndex;
+    failure.attempts++;
+  }
+
   private clearFailedMisses(): void {
-    this.failedMissKeys.clear();
-    this.failedMissEpoch++;
+    this.missFailures.clear();
+    this.missFailureEpoch++;
   }
 
   private enqueueLayerProgressive(
@@ -681,8 +717,13 @@ export class ParallaxSystem implements IParallaxSystem {
         : tier === "boss_stage" || tier === "boss_world"
           ? "boss"
           : "dynamic";
-    return this.loadQueue
-      .enqueue!({
+    const queue = this.loadQueue;
+    if (!queue.enqueue) {
+      this.preloadLayerViaLoader(layer);
+      return null;
+    }
+    return queue
+      .enqueue({
         cacheKey: layer.layerKey || url,
         url,
         tier: resolvedTier,
