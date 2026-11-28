@@ -177,9 +177,9 @@ describe("Domain Logging", () => {
 
       // Fill every belt slot and place a potion in the backpack to equip
       const beltPotion = player.inventory.quickPotions[0];
-      expect(beltPotion).not.toBeNull();
-      player.inventory.quickPotions = player.inventory.quickPotions.map(() => ({ ...beltPotion! }));
-      player.inventory.backpack[10] = { ...beltPotion! };
+      if (!beltPotion) throw new TypeError("fixture missing: belt potion");
+      player.inventory.quickPotions = player.inventory.quickPotions.map(() => ({ ...beltPotion }));
+      player.inventory.backpack[10] = { ...beltPotion };
       records = [];
 
       const equipRes = equipItem(player, 10);
