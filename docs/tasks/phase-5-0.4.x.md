@@ -472,7 +472,7 @@ The cards are in sections B2 to I below.
 - **How (AI):** install the matching Playwright Firefox build (`firefox-1572`), run `bun run perf:parallax -- --browser firefox`, fix any Firefox-specific decode/composite bottlenecks if over budget, and append results to `docs/perf/`.
 
 ### VC-196 · Eliminate WebKit `grand_bastion` DPR 2 tail spike (`VC-108` follow-up)
-- **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** analysed (2026-11-28): did not reproduce. Four WebKit runs of `grand_bastion` at DPR 2 gave max <= 8 ms (perf flags are `--locations` / `--dprs`), so the 64 ms spike from round 3 is not seen. Reopen only if it returns in a new round.
+- **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** closed (2026-11-28): not reproducible. Four WebKit runs of `grand_bastion` at DPR 2 gave max <= 8 ms (perf flags are `--locations` / `--dprs`). Owner: the round-3 spike was probably an external factor (another app loading). Do not re-measure; stay vigilant, and reopen if a WebKit tail spike shows up again in a later perf round.
 - **Goal:** bring WebKit `grand_bastion` DPR 2 `p99` (`52.60 ms`) and `max` (`64.00 ms`) within `<= 2 × p95` and `< 33 ms`.
 - **Description:** observed in `VC-108` round 3 (`docs/perf/round-3.md`): `grand_bastion` DPR 2 passes `p95` (`7.00 ms <= 8.3 ms`) on WebKit 27.2, but hits a single-frame `64.00 ms` tail spike while all other 15 WebKit runs stay at `max <= 20.00 ms`.
 - **How (AI):** profile `grand_bastion` DPR 2 under WebKit (`bun run perf:parallax -- --browser webkit --locations grand_bastion --dprs 2`), isolate whether the spike comes from `<canvas>` fallback surface transfer or first-draw image decode, smooth/defer the work, and re-measure.
@@ -927,22 +927,22 @@ The cards below fix the real issues and record the accepted false positives in o
   4. Typecheck and run the full suite.
 
 ### VC-237 · Make ESLint run: pin TypeScript for lint or wait for TS 7 support, then fix the findings
-- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** todo (needs an owner decision)
+- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** blocked (upstream)
+- **Owner (2026-11-28):** wait for TypeScript 7 support in typescript-eslint rather than pin TS 6. An alternative Rust-based toolchain is being evaluated.
 - **Goal:** `eslint` runs in `lint` and in CI with no errors.
 - **Description:** `typescript-eslint` 8.74 rejects the TypeScript 7 toolchain in `package.json`, so `eslint .` cannot run (see VC-205, which left `lint` unchanged). Once it runs: 143 errors and 305 warnings (193 `no-explicit-any`, 107 `no-unused-vars`, 88 `react-refresh`).
-- **Decision needed (owner):** pin TypeScript 6 for the lint step only, or wait until `typescript-eslint` supports TypeScript 7.
 - **How (AI):**
   1. Apply the owner's choice to the lint toolchain and keep `bun run typecheck` on the chosen compiler.
   2. Fix the errors: replace `any` with real types, remove unused variables, and split non-component exports out of component files where `react-refresh` flags them. Accept a `react-refresh` item only with a reason in the VC-232 list.
   3. Wire `eslint` into `lint` and check that CI runs it.
 
 ### VC-238 · Respawn at `checkpoint_mid` after a defeat (VC-157 part 2)
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo (needs an owner decision)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** in progress (2026-11-28)
+- **Owner (2026-11-28):** the restart after death uses the checkpoint; the settings "Restart location" still restarts from the map start.
 - **Goal:** a defeat in a location that has a `checkpoint_mid` entry respawns the hero at that checkpoint.
 - **Description:** VC-157 part 1 made `activation: "interact"` portals work. The `checkpoint_mid` respawn is still open: `handlePitFall` has only the lethal branch, and the defeat restart shares `restart()` with the "Restart location" button. No location data has a `checkpoint_mid` entry yet.
-- **Decision needed (owner):** should the defeat restart use the checkpoint, separate from the settings "Restart location" action, which keeps restarting from the location start?
 - **How (AI):**
-  1. Once decided, add a defeat path that finds the checkpoint in the location and respawns there, using the respawn vitals rule from VC-213.
+  1. Add a defeat path that finds the checkpoint in the location and respawns there, using the respawn vitals rule from VC-213.
   2. Keep "Restart location" unchanged.
   3. Add unit tests: a defeat with a checkpoint respawns there, and a location without one falls back to its start.
   4. If the field is new, add it to the location contract in `docs/design/maps-contract.md`.

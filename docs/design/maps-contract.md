@@ -152,7 +152,7 @@ go into `KNOWN_LEVEL_DEFECTS` and leave it with the map PR that fixes them.
 
 ## 9. Owner decisions (approved 2026-11-27)
 
-1. **Mid checkpoint:** data only for now (`checkpoint_mid` entry in every map). A real checkpoint entity with respawn logic is a separate phase-5 card (VC-238, waiting for the owner's decision on the defeat restart).
+1. **Mid checkpoint:** data only for now (`checkpoint_mid` entry in every map). A real checkpoint entity with respawn logic is a separate phase-5 card (VC-238). Owner decision (2026-11-28): the restart after death uses the checkpoint.
 2. **eclipse_crown boss zone on map 1:** kept as a preview (mini-boss); the real world boss stays on W8-8.
 3. **eclipse_crown -> courtyard loop:** kept as the only allowed one-way portal (campaign close, new game plus hook).
 4. **Courtyard vault -> clocktower portal:** kept as a two-way secret shortcut.
