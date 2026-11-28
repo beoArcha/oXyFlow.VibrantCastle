@@ -117,10 +117,9 @@ jobs:
         run: bun run build:game
 
   oxlint-report:
-    name: Oxlint (report)
+    name: Oxlint
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

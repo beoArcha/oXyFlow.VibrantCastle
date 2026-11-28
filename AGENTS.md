@@ -69,8 +69,8 @@ Full rules: [`.agents/rules/orchestration_and_phases.md`](./.agents/rules/orches
 ```bash
 bun dev               # Local dev server (Vite, port 3000)
 bun run typecheck     # tsc --noEmit
-bun run lint          # tsc --noEmit
-bun run lint:oxlint   # Oxlint (non-blocking CI report until the fix plan reaches 0 errors)
+bun run lint          # tsc --noEmit && oxlint (errors block; warnings report)
+bun run lint:oxlint   # Oxlint only
 bun test:unit         # Unit tests (AAA)
 bun test:integration  # Integration tests (BDT)
 bun test:scripts      # Tooling and script tests
