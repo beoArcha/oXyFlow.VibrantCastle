@@ -12,6 +12,8 @@ import {
   gameInputs,
   ConnectedGamepadInfo,
   type InputBindingsSnapshot,
+  type KeyboardBindingsView,
+  type GamepadBindingsView,
 } from "@game/loop/input";
 import { MissingContextProviderError } from "@lib/errors";
 import { BaseProviderProps } from "./IContext";
@@ -92,13 +94,13 @@ function readConnectedGamepads(): ConnectedGamepadInfo[] {
 }
 
 export interface ControlsContextValue {
-  p1Keyboard: Record<keyof InputMap, string[]>;
-  p2Keyboard: Record<keyof InputMap, string[]>;
-  p1Gamepad: GamepadBindingMap;
-  p2Gamepad: GamepadBindingMap;
+  p1Keyboard: KeyboardBindingsView;
+  p2Keyboard: KeyboardBindingsView;
+  p1Gamepad: GamepadBindingsView;
+  p2Gamepad: GamepadBindingsView;
   connectedGamepads: ConnectedGamepadInfo[];
-  getKeyboardBindings: (playerId: PlayerId) => Record<keyof InputMap, string[]>;
-  getGamepadBindings: (playerId: PlayerId) => GamepadBindingMap;
+  getKeyboardBindings: (playerId: PlayerId) => KeyboardBindingsView;
+  getGamepadBindings: (playerId: PlayerId) => GamepadBindingsView;
   setKeyboardBinding: (
     playerId: PlayerId,
     action: keyof InputMap,

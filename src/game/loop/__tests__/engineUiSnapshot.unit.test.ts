@@ -271,4 +271,52 @@ describe("GameInputEngine.getBindingsSnapshot", () => {
     expect(after.gamepad[PlayerId.Player2].jump).toBe(3);
     expect(Object.isFrozen(after.gamepad[PlayerId.Player2])).toBe(true);
   });
+
+  it("should keep the bound keys when the caller mutates the array it passed in", () => {
+    // Arrange
+    const keys = ["KeyZ"];
+    inputs.setKeyboardBinding(PlayerId.Player1, "jump", keys);
+    const snapshot = inputs.getBindingsSnapshot();
+
+    // Act
+    keys.push("KeyQ");
+    // An unrelated rebind rebuilds the snapshot from the live maps.
+    inputs.setGamepadBinding(PlayerId.Player2, "jump", 3);
+
+    // Assert
+    expect(snapshot.keyboard[PlayerId.Player1].jump).toEqual(["KeyZ"]);
+    expect(inputs.getBindingsSnapshot()).not.toBe(snapshot);
+    expect(inputs.getKeyboardBindings(PlayerId.Player1).jump).toEqual(["KeyZ"]);
+  });
+
+  it("should return frozen snapshot entries instead of the live maps when bindings are read by player", () => {
+    // Arrange
+    const snapshot = inputs.getBindingsSnapshot();
+
+    // Act
+    const keyboard = inputs.getKeyboardBindings(PlayerId.Player1);
+    const gamepad = inputs.getGamepadBindings(PlayerId.Player1);
+
+    // Assert
+    expect(keyboard).toBe(snapshot.keyboard[PlayerId.Player1]);
+    expect(gamepad).toBe(snapshot.gamepad[PlayerId.Player1]);
+    expect(Object.isFrozen(keyboard.jump)).toBe(true);
+    expect(Object.isFrozen(gamepad)).toBe(true);
+  });
+
+  it("should return a new snapshot with the default keys when bindings are reset to defaults", () => {
+    // Arrange
+    const defaultJump = [...inputs.getKeyboardBindings(PlayerId.Player1).jump];
+    inputs.setKeyboardBinding(PlayerId.Player1, "jump", ["KeyZ"]);
+    const before = inputs.getBindingsSnapshot();
+
+    // Act
+    inputs.resetToDefaults();
+    const after = inputs.getBindingsSnapshot();
+
+    // Assert
+    expect(after).not.toBe(before);
+    expect(after.revision).toBe(before.revision + 1);
+    expect(after.keyboard[PlayerId.Player1].jump).toEqual(defaultJump);
+  });
 });

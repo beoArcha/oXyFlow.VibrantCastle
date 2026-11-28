@@ -17,9 +17,14 @@ export interface ConnectedGamepadInfo {
 export interface InputBindingsSnapshot {
   /** Increases by one for every rebuilt snapshot. */
   readonly revision: number;
-  readonly keyboard: Readonly<Record<PlayerId, Record<keyof InputMap, string[]>>>;
-  readonly gamepad: Readonly<Record<PlayerId, GamepadBindingMap>>;
+  readonly keyboard: Readonly<Record<PlayerId, KeyboardBindingsView>>;
+  readonly gamepad: Readonly<Record<PlayerId, GamepadBindingsView>>;
 }
+
+/** Read-only view of one player's keyboard bindings; the arrays are frozen. */
+export type KeyboardBindingsView = Readonly<Record<keyof InputMap, readonly string[]>>;
+/** Read-only view of one player's gamepad bindings. */
+export type GamepadBindingsView = Readonly<GamepadBindingMap>;
 
 /**
  * Handles keyboard and Gamepad (Controller) inputs for players on single-screen multiplayer.
@@ -163,20 +168,22 @@ export class GameInputEngine {
     this.activeKeys.clear();
   }
 
-  public getKeyboardBindings(playerId: PlayerId): Record<keyof InputMap, string[]> {
-    return this.keyboardBindings[playerId];
+  /** Returns the frozen snapshot entry, never the live map, so callers cannot change bindings unnotified. */
+  public getKeyboardBindings(playerId: PlayerId): KeyboardBindingsView {
+    return this.getBindingsSnapshot().keyboard[playerId];
   }
 
   public setKeyboardBinding(playerId: PlayerId, action: keyof InputMap, keys: string[]) {
     this.keyboardBindings[playerId] = {
       ...this.keyboardBindings[playerId],
-      [action]: keys,
+      // Copy: the caller keeps its array, and a later write to it must not bypass the notification.
+      [action]: [...keys],
     };
     this.notifyBindingsListeners();
   }
 
-  public getGamepadBindings(playerId: PlayerId): GamepadBindingMap {
-    return this.gamepadBindings[playerId];
+  public getGamepadBindings(playerId: PlayerId): GamepadBindingsView {
+    return this.getBindingsSnapshot().gamepad[playerId];
   }
 
   public setGamepadBinding(playerId: PlayerId, action: keyof GamepadBindingMap, buttonIndex: number) {

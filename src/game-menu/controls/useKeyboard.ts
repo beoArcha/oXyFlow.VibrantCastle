@@ -1,9 +1,10 @@
 import { useCallback } from "react";
 import { InputMap, PlayerId } from "@game/types";
 import { useControls } from "@context/ControlsContext";
+import type { KeyboardBindingsView } from "@game/loop/input";
 
 export interface UseKeyboardResult {
-  readonly bindings: Record<keyof InputMap, string[]>;
+  readonly bindings: KeyboardBindingsView;
   readonly setBinding: (action: keyof InputMap, code: string, key?: string) => void;
   readonly resetBindings: () => void;
 }
