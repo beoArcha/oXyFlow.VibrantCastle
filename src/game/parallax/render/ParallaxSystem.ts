@@ -953,8 +953,7 @@ export class ParallaxSystem implements IParallaxSystem {
     this.resetZoneCrossfadeState();
 
     const closest = this.cachedClosestLayer;
-    for (let i = 0; i < PARALLAX_ZONE_KINDS.length; i++) {
-      const kind = PARALLAX_ZONE_KINDS[i];
+    for (const kind of PARALLAX_ZONE_KINDS) {
       const slot = this.variantSlots[kind];
       const variantKey = closest ? buildZoneVariantKey(closest, kind) : undefined;
       const entry = variantKey ? this.registry.resolve(variantKey, this.parallaxQuality) : undefined;

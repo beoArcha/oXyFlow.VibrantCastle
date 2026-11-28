@@ -226,8 +226,7 @@ describe("Zone variant parallax textures across enter, leave and quality upgrade
         attempts.push(url);
         if (failNext) {
           failNext = false;
-          const failure: unknown = "network";
-          return Promise.reject(failure);
+          return Promise.reject(new TypeError("network"));
         }
         return Promise.resolve({});
       },
