@@ -9,6 +9,7 @@ import { Player, Enemy } from "@game/types";
 import { LocationId, LocationDefinition, ALL_LOCATIONS } from "@game/locations";
 import defaultGameEngine, { GameEngine } from "@game/loop/engine";
 import { MissingContextProviderError } from "@lib/errors";
+import type { DeepReadonly } from "@lib/deepReadonly";
 import { BaseProviderProps } from "./IContext";
 import { useEngineUiSnapshot } from "./hooks/useEngineUiSnapshot";
 import { useSafeTimeout } from "./hooks/useSafeTimeout";
@@ -28,7 +29,7 @@ export interface GameEngineContextValue {
   setPaused: (paused: boolean) => void;
   togglePause: (forceState?: boolean) => boolean;
   currentLocationId: LocationId;
-  currentLocation: LocationDefinition;
+  currentLocation: DeepReadonly<LocationDefinition>;
   availableLocations: LocationDefinition[];
   narration: string;
   subAnim: boolean;

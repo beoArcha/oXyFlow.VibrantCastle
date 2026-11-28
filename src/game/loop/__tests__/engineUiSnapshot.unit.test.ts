@@ -1,8 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { GameEngine } from "../engine";
+import { GameEngine, type EngineUiSnapshot } from "../engine";
 import { GameInputEngine } from "../input";
 import { PlayerId } from "@game/types";
 import { getLocation } from "@game/locations";
+
+/** True when every key of T is writable; a compile-time probe, no runtime value involved. */
+type IsWritable<T> = (<U>() => U extends T ? 1 : 2) extends (<U>() => U extends { -readonly [K in keyof T]: T[K] } ? 1 : 2)
+  ? true
+  : false;
+type SnapshotLocation = EngineUiSnapshot["currentLocation"];
 
 const SETTLE_STEPS = 240;
 const MEASURED_STEPS = 120;
@@ -97,6 +103,21 @@ describe("GameEngine.getUiSnapshot", () => {
     expect(snapshot.players[0]).not.toBe(livePlayer);
     expect(Object.isFrozen(livePlayer)).toBe(false);
     expect(Object.isFrozen(livePlayer.inventory.backpack)).toBe(false);
+  });
+
+  it("should share the engine's location unfrozen and type it read-only down to nested fields", () => {
+    // Arrange
+    const locationWritable: IsWritable<SnapshotLocation> = false;
+    const spawnPointWritable: IsWritable<SnapshotLocation["spawnPoint"]> = false;
+    const themeWritable: IsWritable<SnapshotLocation["theme"]> = false;
+
+    // Act
+    const snapshot = engine.getUiSnapshot();
+
+    // Assert
+    expect(snapshot.currentLocation).toBe(engine.currentLocation);
+    expect(Object.isFrozen(engine.currentLocation)).toBe(false);
+    expect([locationWritable, spawnPointWritable, themeWritable]).toEqual([false, false, false]);
   });
 
   it("should build at most one snapshot per notification when fixed steps run", () => {

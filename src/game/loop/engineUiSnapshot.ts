@@ -1,6 +1,7 @@
 import type { Player, Enemy } from "../types";
 import type { LocationId, LocationDefinition } from "../locations";
 import { deepFreeze } from "@/lib/deepFreeze";
+import type { DeepReadonly } from "@/lib/deepReadonly";
 
 /**
  * Immutable copy of the engine state the React overlay reads.
@@ -18,8 +19,14 @@ export interface EngineUiSnapshot {
   readonly isPaused: boolean;
   readonly isRunning: boolean;
   readonly currentLocationId: LocationId;
-  /** Shared, read-only content definition: referenced, not copied. */
-  readonly currentLocation: LocationDefinition;
+  /**
+   * The engine's own location definition, shared rather than copied: it is static content
+   * from the location registry, and cloning it per snapshot would also copy its factory
+   * functions. It is not frozen either: the snapshot does not own it, and the same registry
+   * object is held by the engine and by every later load of the location. The DeepReadonly
+   * type keeps UI code from writing to it at compile time.
+   */
+  readonly currentLocation: DeepReadonly<LocationDefinition>;
   readonly narration: string;
 }
 
