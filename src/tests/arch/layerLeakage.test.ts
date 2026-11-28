@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -20,9 +21,9 @@ function assertZeroLeakageViolations(
 
 describe("Layer Leakage & Engine Instantiation Boundaries", () => {
   const rootDir = process.cwd();
-  const gameMenuDir = path.join(rootDir, "src", "game-menu");
-  const hudDir = path.join(rootDir, "src", "hud");
-  const developerDir = path.join(rootDir, "src", "developer");
+  const gameMenuDir = repoPath("src", "game-menu");
+  const hudDir = repoPath("src", "hud");
+  const developerDir = repoPath("src", "developer");
   const dataStudioDir = path.join(developerDir, "subtabs", "datastudio");
 
   it("ensures UI components in src/game-menu/, src/hud/ and src/developer/ never instantiate engine or manager classes directly", () => {

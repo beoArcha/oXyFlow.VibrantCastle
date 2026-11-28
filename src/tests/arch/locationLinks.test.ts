@@ -1,8 +1,9 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
 
-const locationsDir = path.resolve(__dirname, "../../data/locations");
+const locationsDir = repoPath("src/data/locations");
 
 type Json = unknown;
 type LocationFile = { file: string; data: Record<string, Json> & { id?: string; spawnPoints?: Json } };

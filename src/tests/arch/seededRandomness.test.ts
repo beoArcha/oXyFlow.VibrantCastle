@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -15,7 +16,7 @@ import { stripComments } from "./helpers/archScanner";
  */
 
 const repoRoot = process.cwd();
-const gameRoot = path.join(repoRoot, "src", "game");
+const gameRoot = repoPath("src", "game");
 
 const ALLOWED_FILES: ReadonlySet<string> = new Set([
   "src/game/engine/audio/bgmSynthesizer.ts",
