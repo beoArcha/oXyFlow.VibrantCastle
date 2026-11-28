@@ -1,33 +1,29 @@
 export type TargetFps = 30 | 60 | 90 | 120;
 
 /**
- * FPS Management and Physics Normalization System.
- * 
- * Based on 15-FPS quantum multiples:
- * - 30 FPS = 2 * 15 (steps = 2)  => Multiplier = 4 / 2 = 2.00x
- * - 60 FPS = 4 * 15 (steps = 4)  => Multiplier = 4 / 4 = 1.00x (Baseline standard)
- * - 90 FPS = 6 * 15 (steps = 6)  => Multiplier = 4 / 6 = 0.6667x
- * - 120 FPS = 8 * 15 (steps = 8) => Multiplier = 4 / 8 = 0.50x
- * 
- * Guarantees that physics, movement, animations, and gameplay progress at the exact same
- * real-world speed across 30, 60, 90, and 120 FPS.
+ * FPS Management, Render Cap Pacing, and Fixed 60 Hz Simulation Accumulator.
+ *
+ * Simulation always advances at a deterministic 60 Hz fixed step (dt = 1/60 s,
+ * stepMultiplier = 1.0), independent of the configured render cap (30/60/90/120 FPS).
+ * Render frames are paced to `1000 / targetFps` ms and interpolated using
+ * `alpha = accumulator / FIXED_STEP_MS`.
  */
 export class FPSManager {
-  public static readonly BASE_QUANTUM = 15;
   public static readonly BASELINE_FPS = 60;
-  public static readonly BASELINE_STEPS = 60 / 15; // 4 steps
+  public static readonly FIXED_STEP_MS = 1000 / FPSManager.BASELINE_FPS;
+  private static readonly STEP_EPSILON_MS = 1e-6;
 
   public static readonly SUPPORTED_FPS: readonly TargetFps[] = [30, 60, 90, 120];
   public static readonly MAX_ACCUMULATOR_MS = 250; // Guard against spiral of death after background tab pause
 
   private targetFps: TargetFps = 60;
-  private lastFrameTimestamp: number = 0;
+  private lastFrameTimestamp: number | null = null;
   private accumulator: number = 0;
 
   // Real-time FPS measurement
   private measuredFps: number = 60;
   private frameCountInWindow: number = 0;
-  private lastFpsWindowTime: number = 0;
+  private lastFpsWindowTime: number | null = null;
 
   constructor(initialFps: TargetFps = 60) {
     this.setTargetFps(initialFps);
@@ -36,7 +32,6 @@ export class FPSManager {
   public setTargetFps(fps: TargetFps) {
     if (FPSManager.SUPPORTED_FPS.includes(fps)) {
       this.targetFps = fps;
-      this.accumulator = 0;
     }
   }
 
@@ -45,42 +40,17 @@ export class FPSManager {
   }
 
   /**
-   * Returns the multiple of 15 for the given or current target FPS.
-   * 30 -> 2
-   * 60 -> 4
-   * 90 -> 6
-   * 120 -> 8
+   * Duration of a single deterministic 60 Hz simulation step in milliseconds.
    */
-  public get15Steps(fps: TargetFps = this.targetFps): number {
-    return Math.round(fps / FPSManager.BASE_QUANTUM);
+  public getFixedStepMs(): number {
+    return FPSManager.FIXED_STEP_MS;
   }
 
   /**
-   * Calculates the physics/movement delta multiplier relative to the 60 FPS standard baseline.
-   * Multiplier formula: BASELINE_STEPS / steps(targetFps) = 4 / (targetFps / 15) = 60 / targetFps.
-   * 
-   * - At 30 FPS: dtMultiplier = 2.0 (covers 2x 60Hz delta per frame => identical speed)
-   * - At 60 FPS: dtMultiplier = 1.0 (baseline standard)
-   * - At 90 FPS: dtMultiplier = 2/3 ≈ 0.6667 (covers 2/3 delta per frame)
-   * - At 120 FPS: dtMultiplier = 0.5 (covers 0.5 delta per frame)
-   */
-  public getDtMultiplier(fps: TargetFps = this.targetFps): number {
-    const steps = this.get15Steps(fps);
-    return FPSManager.BASELINE_STEPS / steps;
-  }
-
-  /**
-   * Expected duration of a single simulation step in milliseconds.
-   */
-  public getFixedStepMs(fps: TargetFps = this.targetFps): number {
-    return 1000 / fps;
-  }
-
-  /**
-   * Delta multiplier for the current target framerate fixed step.
+   * Delta multiplier for the 60 Hz simulation step (always 1.0).
    */
   public getStepMultiplier(): number {
-    return this.getDtMultiplier(this.targetFps);
+    return 1.0;
   }
 
   /**
@@ -93,12 +63,12 @@ export class FPSManager {
   }
 
   /**
-   * Consumes a single fixed step if enough time has accumulated.
+   * Consumes a single 60 Hz fixed step if enough time has accumulated.
    */
   public consumeFixedStep(): boolean {
-    const stepMs = this.getFixedStepMs();
-    if (this.accumulator >= stepMs) {
-      this.accumulator -= stepMs;
+    const stepMs = FPSManager.FIXED_STEP_MS;
+    if (this.accumulator + FPSManager.STEP_EPSILON_MS >= stepMs) {
+      this.accumulator = Math.max(0, this.accumulator - stepMs);
       return true;
     }
     return false;
@@ -108,23 +78,21 @@ export class FPSManager {
    * Returns current interpolation factor alpha in [0.0, 1.0] for decoupled rendering.
    */
   public getInterpolationAlpha(): number {
-    const stepMs = this.getFixedStepMs();
-    if (stepMs <= 0) return 1.0;
-    return Math.max(0.0, Math.min(1.0, this.accumulator / stepMs));
+    return Math.max(0.0, Math.min(1.0, this.accumulator / FPSManager.FIXED_STEP_MS));
   }
 
   /**
-   * Expected duration of a single frame in milliseconds (backward compatibility).
+   * Target interval between rendered frames in milliseconds for the configured FPS cap.
    */
   public getTargetFrameIntervalMs(fps: TargetFps = this.targetFps): number {
-    return this.getFixedStepMs(fps);
+    return 1000 / fps;
   }
 
   /**
    * Records a rendered frame timestamp and updates measured FPS telemetry.
    */
   public recordFrameRender(timestamp: number) {
-    if (this.lastFpsWindowTime === 0) {
+    if (this.lastFpsWindowTime === null) {
       this.lastFpsWindowTime = timestamp;
       this.frameCountInWindow = 1;
       return;
@@ -139,11 +107,11 @@ export class FPSManager {
   }
 
   /**
-   * Determines if a game tick should execute at the current timestamp,
-   * providing precise throttling to target FPS.
+   * Determines if a render frame should execute at the current timestamp,
+   * pacing execution to the configured FPS cap.
    */
   public shouldExecuteFrame(timestamp: number): boolean {
-    if (this.lastFrameTimestamp === 0) {
+    if (this.lastFrameTimestamp === null) {
       this.lastFrameTimestamp = timestamp;
       this.lastFpsWindowTime = timestamp;
       this.frameCountInWindow = 1;
@@ -152,15 +120,15 @@ export class FPSManager {
 
     const interval = this.getTargetFrameIntervalMs();
     const elapsed = timestamp - this.lastFrameTimestamp;
+    // Scale tolerance with the frame interval so pacing stays within +/-1 ms across 30-120 FPS.
+    const tolerance = Math.min(0.9, interval * 0.06);
 
-    // 1.5ms tolerance to prevent vsync stutter
-    if (elapsed >= interval - 1.5) {
-      // Adjust last frame timestamp, avoiding long spiral-of-death delays if tab was inactive
+    if (elapsed >= interval - tolerance) {
+      // Avoid spiral-of-death burst rendering if the tab was inactive.
       if (elapsed > interval * 4) {
         this.lastFrameTimestamp = timestamp;
       } else {
         this.lastFrameTimestamp += interval;
-        // Keep within reasonable bounds of current timestamp
         if (this.lastFrameTimestamp < timestamp - interval) {
           this.lastFrameTimestamp = timestamp;
         }
@@ -185,10 +153,11 @@ export class FPSManager {
   }
 
   public reset() {
-    this.lastFrameTimestamp = 0;
+    this.lastFrameTimestamp = null;
     this.accumulator = 0;
     this.frameCountInWindow = 0;
-    this.lastFpsWindowTime = 0;
+    this.lastFpsWindowTime = null;
+    this.measuredFps = this.targetFps;
   }
 }
 

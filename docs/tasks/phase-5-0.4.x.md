@@ -104,7 +104,7 @@ The cards are in sections B2 to I below.
   4. Attach a headless screenshot strip of the walk-through.
 
 ### VC-026 … VC-028 · Fix new maps: ashen_catacombs, alchemist_library, eclipse_crown
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** todo (after VC-020). One card per map.
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** VC-026 ashen_catacombs done (2026-11-28); VC-027, VC-028 todo (after VC-020). One card per map.
 - **Goal:** bring the three new maps up to the contract (scale, flow, lever and gate, entries).
 - **How (AI):** same as VC-021, against the contract only.
 
@@ -199,7 +199,7 @@ The cards are in sections B2 to I below.
   4. Extend the arch rule from `render()` to `update()`.
 
 ### VC-163 · FPS cap and 60 Hz physics base
-- **Phase:** 5 · **Type:** fix / refactor · **Class:** medium · **Status:** todo
+- **Phase:** 5 · **Type:** fix / refactor · **Class:** medium · **Status:** done (2026-11-28)
 - **Goal:** the configured FPS cap really holds (30 / 60 / 90 / 120). Physics always runs at a 60 Hz fixed step, independent of the render rate. Rendering interpolates between physics states.
 - **How (AI):**
   1. Make the loop accumulator 60 Hz only, while the render pacing follows the cap.
@@ -244,9 +244,23 @@ The cards are in sections B2 to I below.
 ## G. Menu, Tworzenie and loot
 
 ### VC-168 · Menu fixes
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
-- **Goal:** fix the menu issues found in the phase 4 play-tests (VC-084, VC-089), and add save/load entries (VC-167).
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** partial (2026-11-28)
+- **Goal:** fix the menu issues found in the phase 4 play-tests (VC-084, VC-089). Save/load entries (VC-167) are a later feature and are not part of this card.
 - **How (AI):** collect the issues from the play-test docs and fix them one small PR at a time, with headless screenshots.
+- **Description (2026-11-28, batch 1 on `fix/menu-batch-1`):** issues collected from `docs/design/gameplay-playtest.md` (VC-084), `docs/design/final-playtest-phase4.md` (VC-089) and `docs/design/gate-phase4-review.md`. Already fixed and skipped: VC-191, VC-192, VC-194, VC-201.
+
+| Issue | Source | Still present | Status |
+| :--- | :--- | :---: | :--- |
+| Header brand shows `Słoneczny Bastion Zamku` / `Sunny Bastion of the Castle` (also in the help guide subtitle) | VC-084 §5, VC-089 §4 (VC-156) | yes | fixed in batch 1: `hud.ts` title and `helpGuideSubtitle` now read `Vibrant Castle` |
+| Raw hex Tailwind classes in `src/game-menu/` (`GameLayout.tsx` x3, `DisplayTab.tsx`, `GraphicsQualitySection.tsx`) | gate-phase4-review M-5 (VC-210) | yes | fixed in batch 1: the five listed classes use `@ui` tokens. Other files still open (see checklist) |
+| Dialog-open check via global `[data-slot="dialog-content"]` selector in `useMenuGamepad.ts` and `useAppHotkeys.ts` | gate-phase4-review Low 4 | yes | open (checklist) |
+
+Not menu scope, so not tracked here: narrator banner over the play field (VC-084, VC-156 HUD part), `Quick potion slot` log noise (VC-193, done), HUD vitals sync (VC-190, done).
+
+- **Remaining checklist (follow-up PRs):**
+  - [ ] Replace the remaining raw hex classes in `src/game-menu/` (about 35 occurrences: `AtlasSheetViewer`, `CharacterStage`, `GamepadMapper`, `StatsWeaponsCard`, `VolumePresetBar`, `AudioTab`, `GameCombatTipsSection`, `GameConfigBarSection`, `GameSaveSection`, `LocationsTab`, `SkillDetailsCard`, `SkillNodeItem`, `SkillPlayerTabs`, `SkillPropertyMatrix`, `SkillRequirementRow`, `SkillRestrictionsBox`, `SkillTreeConstellation`). Add a token for `#0c0402`/`#1c0c07`-like tones if the nearest token is visibly off.
+  - [ ] Extend `src/tests/arch/designSystemBoundaries.test.ts` to `src/game-menu/` and `src/hud/` once the list above is empty.
+  - [ ] Replace the global dialog selector with an explicit open-dialog count from the modal manager (`useMenuGamepad.ts`, `useAppHotkeys.ts`).
 
 ### VC-169 · Tworzenie expansion
 - **Phase:** 5 · **Type:** feat · **Class:** medium · **Status:** todo

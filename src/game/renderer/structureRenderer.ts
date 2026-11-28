@@ -1,6 +1,7 @@
 import { Entity, CollisionType } from "@game/types";
 import { LanguageCode, t } from "@i18n";
 import { ViewCuller } from "./viewCulling";
+import { interpolateCoord } from "@game/utils/interpolation";
 import {
   IAtlasSpriteRenderer,
   RenderAtlasFrameOptions,
@@ -40,7 +41,8 @@ export interface IStructureRenderer {
     entities: Entity[],
     language: LanguageCode,
     tickCount: number,
-    view?: ViewCuller
+    view?: ViewCuller,
+    interpolationAlpha?: number
   ): void;
 }
 
@@ -112,7 +114,12 @@ export class StructureRenderer implements IStructureRenderer {
    * platform) when the entity has no tileset or its sheet is not loaded. Allocation-free after the
    * first frame of an entity: the tile plan is cached and destination rects are integers.
    */
-  private renderTiled(ctx: CanvasRenderingContext2D, entity: Entity): boolean {
+  private renderTiled(
+    ctx: CanvasRenderingContext2D,
+    entity: Entity,
+    renderX: number,
+    renderY: number
+  ): boolean {
     if (!entity.tileset) return false;
     const tileset = this.tilesets.resolve(entity.tileset);
     if (!tileset) return false;
@@ -125,8 +132,8 @@ export class StructureRenderer implements IStructureRenderer {
 
     const k = tileset.tile / tileset.meta.worldTile;
     const tile = tileset.tile;
-    const originX = Math.round(entity.x);
-    const originY = Math.round(entity.y);
+    const originX = Math.round(renderX);
+    const originY = Math.round(renderY);
     const cells = plan.cells;
     const smoothing = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = false;
@@ -155,34 +162,40 @@ export class StructureRenderer implements IStructureRenderer {
     entities: Entity[],
     language: LanguageCode,
     tickCount: number,
-    view?: ViewCuller
+    view?: ViewCuller,
+    interpolationAlpha: number = 1.0
   ): void {
     let drawn = 0;
     for (let i = 0; i < entities.length; i++) {
       const entity = entities[i];
-      if (view && !view.intersects(entity.x, entity.y, entity.width, gateFullHeight(entity))) continue;
+      const renderX = interpolateCoord(entity.prevX, entity.x, interpolationAlpha);
+      const renderY = interpolateCoord(entity.prevY, entity.y, interpolationAlpha);
+      if (view && !view.intersects(renderX, renderY, entity.width, gateFullHeight(entity))) continue;
       drawn++;
 
       switch (entity.type) {
         case CollisionType.Goal:
-          this.renderGoalPortal(ctx, entity, language, tickCount);
+          this.renderGoalPortal(ctx, entity, language, tickCount, renderX, renderY);
           break;
 
         case CollisionType.Lever:
-          this.renderLever(ctx, entity, tickCount);
+          this.renderLever(ctx, entity, tickCount, renderX, renderY);
           break;
 
         case CollisionType.Solid:
-          if (entity.structureId === PORTCULLIS_ATLAS_ID) this.renderGate(ctx, entity, tickCount);
-          else if (!isGateOpen(entity)) this.renderSolidPlatform(ctx, entity);
+          if (entity.structureId === PORTCULLIS_ATLAS_ID) {
+            this.renderGate(ctx, entity, tickCount, renderX, renderY);
+          } else if (!isGateOpen(entity)) {
+            this.renderSolidPlatform(ctx, entity, renderX, renderY);
+          }
           break;
 
         case CollisionType.OneWay:
-          this.renderOneWayPlatform(ctx, entity);
+          this.renderOneWayPlatform(ctx, entity, renderX, renderY);
           break;
 
         case CollisionType.Hazard:
-          this.renderHazard(ctx, entity, tickCount);
+          this.renderHazard(ctx, entity, tickCount, renderX, renderY);
           break;
       }
     }
@@ -196,9 +209,11 @@ export class StructureRenderer implements IStructureRenderer {
     ctx: CanvasRenderingContext2D,
     entity: Entity,
     language: LanguageCode,
-    tickCount: number
+    tickCount: number,
+    renderX: number,
+    renderY: number
   ): void {
-    const cx = Math.round(entity.x + entity.width / 2);
+    const cx = Math.round(renderX + entity.width / 2);
 
     // 1. Attempt Aether Gate Atlas Rendering
     const atlasId = entity.structureId || "aether_gate";
@@ -209,8 +224,8 @@ export class StructureRenderer implements IStructureRenderer {
       o.atlasId = atlasId;
       o.animationName = entity.animationState || (entity.isActivated ? "active" : "inactive");
       o.ticks = entity.animationTicks !== undefined ? entity.animationTicks : tickCount;
-      o.x = entity.x;
-      o.y = entity.y;
+      o.x = renderX;
+      o.y = renderY;
       o.width = entity.width;
       o.height = entity.height;
       renderedWithAtlas = this.atlasRenderer.render(ctx, o);
@@ -218,7 +233,7 @@ export class StructureRenderer implements IStructureRenderer {
 
     // 2. Procedural Fallback if atlas not available
     if (!renderedWithAtlas) {
-      const cy = entity.y + entity.height / 2;
+      const cy = renderY + entity.height / 2;
       const innerColor = entity.portalColors?.inner || "#ffffff";
       const outerColor = entity.portalColors?.outer || "#06b6d4";
       const borderColor = entity.portalColors?.border || "#d97706";
@@ -236,7 +251,7 @@ export class StructureRenderer implements IStructureRenderer {
         this.portalGradientCache.set(cacheKey, gradient);
       }
 
-      const pulse = Math.sin((tickCount + entity.x) * 0.05) * 3;
+      const pulse = Math.sin((tickCount + renderX) * 0.05) * 3;
 
       ctx.save();
       ctx.translate(cx, cy);
@@ -248,7 +263,7 @@ export class StructureRenderer implements IStructureRenderer {
         0,
         Math.max(10, entity.width / 2 + pulse),
         Math.max(10, entity.height / 2),
-        Math.sin((tickCount + entity.x) * 0.03),
+        Math.sin((tickCount + renderX) * 0.03),
         0,
         Math.PI * 2
       );
@@ -267,7 +282,7 @@ export class StructureRenderer implements IStructureRenderer {
     // 3. Floating Destination Label Badge
     const displayLabel = entity.labelKey ? t(language, entity.labelKey) : entity.label;
     if (displayLabel) {
-      this.renderPortalBadge(ctx, entity, displayLabel, cx);
+      this.renderPortalBadge(ctx, displayLabel, cx, renderY);
     }
   }
 
@@ -283,9 +298,9 @@ export class StructureRenderer implements IStructureRenderer {
 
   private renderPortalBadge(
     ctx: CanvasRenderingContext2D,
-    entity: Entity,
     displayLabel: string,
-    cx: number
+    cx: number,
+    renderY: number
   ): void {
     ctx.save();
     ctx.font = "bold 11px system-ui, sans-serif";
@@ -293,7 +308,7 @@ export class StructureRenderer implements IStructureRenderer {
     const badgeW = textWidth + 16;
     const badgeH = 20;
     const badgeX = cx - badgeW / 2;
-    const badgeY = entity.y - 28;
+    const badgeY = renderY - 28;
 
     ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
     ctx.strokeStyle = "#f59e0b";
@@ -310,15 +325,21 @@ export class StructureRenderer implements IStructureRenderer {
     ctx.restore();
   }
 
-  private renderLever(ctx: CanvasRenderingContext2D, entity: Entity, tickCount: number): void {
+  private renderLever(
+    ctx: CanvasRenderingContext2D,
+    entity: Entity,
+    tickCount: number,
+    renderX: number,
+    renderY: number
+  ): void {
     const leverAtlasId = entity.structureId;
     if (leverAtlasId && this.atlasRenderer.hasAtlas(leverAtlasId)) {
       const rendered = this.atlasRenderer.render(ctx, {
         atlasId: leverAtlasId,
         animationName: entity.animationState || (entity.isActivated ? "active" : "inactive"),
         ticks: entity.animationTicks !== undefined ? entity.animationTicks : tickCount,
-        x: entity.x,
-        y: entity.y,
+        x: renderX,
+        y: renderY,
         width: entity.width,
         height: entity.height,
       });
@@ -326,58 +347,68 @@ export class StructureRenderer implements IStructureRenderer {
     }
 
     ctx.fillStyle = "#5c3d2e";
-    ctx.fillRect(entity.x - 5, entity.y + entity.height - 10, entity.width + 10, 10);
+    ctx.fillRect(renderX - 5, renderY + entity.height - 10, entity.width + 10, 10);
 
     ctx.lineWidth = 4;
     ctx.strokeStyle = "#c29547";
     ctx.beginPath();
-    ctx.moveTo(entity.x + entity.width / 2, entity.y + entity.height - 5);
+    ctx.moveTo(renderX + entity.width / 2, renderY + entity.height - 5);
 
     if (entity.isActivated) {
-      ctx.lineTo(entity.x + entity.width + 10, entity.y + 5);
+      ctx.lineTo(renderX + entity.width + 10, renderY + 5);
     } else {
-      ctx.lineTo(entity.x - 10, entity.y + 5);
+      ctx.lineTo(renderX - 10, renderY + 5);
     }
     ctx.stroke();
 
     ctx.fillStyle = entity.isActivated ? "#22c55e" : "#ef4444";
     ctx.beginPath();
     if (entity.isActivated) {
-      ctx.arc(entity.x + entity.width + 10, entity.y + 5, 6, 0, Math.PI * 2);
+      ctx.arc(renderX + entity.width + 10, renderY + 5, 6, 0, Math.PI * 2);
     } else {
-      ctx.arc(entity.x - 10, entity.y + 5, 6, 0, Math.PI * 2);
+      ctx.arc(renderX - 10, renderY + 5, 6, 0, Math.PI * 2);
     }
     ctx.fill();
   }
 
-  private renderSolidPlatform(ctx: CanvasRenderingContext2D, entity: Entity): void {
-    if (this.renderTiled(ctx, entity)) return;
+  private renderSolidPlatform(
+    ctx: CanvasRenderingContext2D,
+    entity: Entity,
+    renderX: number,
+    renderY: number
+  ): void {
+    if (this.renderTiled(ctx, entity, renderX, renderY)) return;
     ctx.fillStyle = entity.color || "#b35a38";
-    ctx.fillRect(entity.x, entity.y, entity.width, entity.height);
+    ctx.fillRect(renderX, renderY, entity.width, entity.height);
 
     ctx.fillStyle = "#e2b653";
-    ctx.fillRect(entity.x, entity.y, entity.width, 4);
+    ctx.fillRect(renderX, renderY, entity.width, 4);
 
     ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
-    for (let bx = entity.x; bx < entity.x + entity.width; bx += 40) {
-      ctx.fillRect(bx, entity.y, 2, entity.height);
+    for (let bx = renderX; bx < renderX + entity.width; bx += 40) {
+      ctx.fillRect(bx, renderY, 2, entity.height);
     }
-    for (let by = entity.y; by < entity.y + entity.height; by += 20) {
-      ctx.fillRect(entity.x, by, entity.width, 2);
+    for (let by = renderY; by < renderY + entity.height; by += 20) {
+      ctx.fillRect(renderX, by, entity.width, 2);
     }
   }
 
-  private renderOneWayPlatform(ctx: CanvasRenderingContext2D, entity: Entity): void {
-    if (this.renderTiled(ctx, entity)) return;
+  private renderOneWayPlatform(
+    ctx: CanvasRenderingContext2D,
+    entity: Entity,
+    renderX: number,
+    renderY: number
+  ): void {
+    if (this.renderTiled(ctx, entity, renderX, renderY)) return;
     ctx.fillStyle = entity.color || "#d98a55";
-    ctx.fillRect(entity.x, entity.y, entity.width, entity.height);
+    ctx.fillRect(renderX, renderY, entity.width, entity.height);
 
     ctx.fillStyle = entity.borderColor || "#fde047";
-    ctx.fillRect(entity.x, entity.y, entity.width, 4);
+    ctx.fillRect(renderX, renderY, entity.width, 4);
 
     ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
-    for (let bx = entity.x + 8; bx < entity.x + entity.width - 8; bx += 22) {
-      ctx.fillRect(bx, entity.y + 4, 3, Math.max(6, entity.height - 4));
+    for (let bx = renderX + 8; bx < renderX + entity.width - 8; bx += 22) {
+      ctx.fillRect(bx, renderY + 4, 3, Math.max(6, entity.height - 4));
     }
   }
 
@@ -415,17 +446,23 @@ export class StructureRenderer implements IStructureRenderer {
    * (bays and spikes) slides up into the lintel, clipped to the gate's closed rect. Falls back to the
    * procedural platform (which already shrinks with the collision height) when the atlas is missing.
    */
-  private renderGate(ctx: CanvasRenderingContext2D, entity: Entity, tickCount: number): void {
+  private renderGate(
+    ctx: CanvasRenderingContext2D,
+    entity: Entity,
+    tickCount: number,
+    renderX: number,
+    renderY: number
+  ): void {
     const aspect = this.atlasRenderer.hasAtlas(PORTCULLIS_ATLAS_ID)
       ? this.atlasRenderer.getBodyAspect(PORTCULLIS_ATLAS_ID)
       : 0;
     if (aspect <= 0) {
-      if (!isGateOpen(entity)) this.renderSolidPlatform(ctx, entity);
+      if (!isGateOpen(entity)) this.renderSolidPlatform(ctx, entity, renderX, renderY);
       return;
     }
 
-    const x = Math.round(entity.x);
-    const y = Math.round(entity.y);
+    const x = Math.round(renderX);
+    const y = Math.round(renderY);
     const w = Math.round(entity.width);
     const full = Math.round(gateFullHeight(entity));
     const layout = planPortcullis(w, aspect, this.gateLayout);
@@ -488,28 +525,39 @@ export class StructureRenderer implements IStructureRenderer {
   }
 
   /** Thorn strip tiled along the hazard width; procedural spikes when the atlas is missing. */
-  private renderHazard(ctx: CanvasRenderingContext2D, entity: Entity, tickCount: number): void {
+  private renderHazard(
+    ctx: CanvasRenderingContext2D,
+    entity: Entity,
+    tickCount: number,
+    renderX: number,
+    renderY: number
+  ): void {
     const aspect = this.atlasRenderer.hasAtlas(HAZARD_ATLAS_ID) ? this.atlasRenderer.getBodyAspect(HAZARD_ATLAS_ID) : 0;
     const count = hazardTileCount(entity.width, entity.height, aspect);
     if (count > 0) {
       const step = entity.width / count;
       const o = this.hazardOptions;
       const tileH = Math.min(entity.height, step / aspect);
-      o.y = entity.y + entity.height - tileH;
+      o.y = renderY + entity.height - tileH;
       o.height = tileH;
       o.width = step;
       let drawn = true;
       for (let i = 0; i < count && drawn; i++) {
-        o.x = entity.x + i * step;
+        o.x = renderX + i * step;
         o.ticks = tickCount + i * 7;
         drawn = this.atlasRenderer.render(ctx, o);
       }
       if (drawn) return;
     }
-    this.renderHazardSpikes(ctx, entity);
+    this.renderHazardSpikes(ctx, entity, renderX, renderY);
   }
 
-  private renderHazardSpikes(ctx: CanvasRenderingContext2D, entity: Entity): void {
+  private renderHazardSpikes(
+    ctx: CanvasRenderingContext2D,
+    entity: Entity,
+    renderX: number,
+    renderY: number
+  ): void {
     const width = entity.width;
     const height = entity.height;
     const spikeWidth = 20;
@@ -517,12 +565,12 @@ export class StructureRenderer implements IStructureRenderer {
 
     ctx.fillStyle = "#e06c35";
     for (let i = 0; i < numSpikes; i++) {
-      const sx = entity.x + i * spikeWidth;
-      const sy = entity.y + height;
+      const sx = renderX + i * spikeWidth;
+      const sy = renderY + height;
 
       ctx.beginPath();
       ctx.moveTo(sx, sy);
-      ctx.lineTo(sx + spikeWidth / 2, entity.y);
+      ctx.lineTo(sx + spikeWidth / 2, renderY);
       ctx.lineTo(sx + spikeWidth, sy);
       ctx.closePath();
       ctx.fill();
@@ -530,7 +578,7 @@ export class StructureRenderer implements IStructureRenderer {
       ctx.fillStyle = "#fbbf24";
       ctx.beginPath();
       ctx.moveTo(sx + spikeWidth / 3, sy);
-      ctx.lineTo(sx + spikeWidth / 2, entity.y + height * 0.3);
+      ctx.lineTo(sx + spikeWidth / 2, renderY + height * 0.3);
       ctx.lineTo(sx + (2 * spikeWidth) / 3, sy);
       ctx.closePath();
       ctx.fill();

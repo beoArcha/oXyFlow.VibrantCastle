@@ -77,8 +77,6 @@ export function resolveModuleSpecifier(
   specifier: string,
   rootDir: string
 ): string | null {
-  const srcDir = path.join(rootDir, "src");
-
   // Filter out node_modules / standard library packages
   if (!specifier.startsWith(".") && !specifier.startsWith("@/")) {
     let isConfiguredAlias = false;

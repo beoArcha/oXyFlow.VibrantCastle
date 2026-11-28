@@ -124,7 +124,7 @@ describe("RPG Mechanics Integration", () => {
 
       const validSoulTypes = new Set(["bullet", "guardian", "enchant"]);
 
-      for (const [enemyId, enemy] of Object.entries(enemies)) {
+      for (const enemy of Object.values(enemies)) {
         expect(enemy.soulDrop).toBeDefined();
         if (!enemy.soulDrop) continue;
 
@@ -151,7 +151,7 @@ describe("RPG Mechanics Integration", () => {
       skillsData.aurelia.forEach((s) => masterSkillIds.add(s.id));
 
       const enemies = decodedRes.value;
-      for (const [enemyId, enemy] of Object.entries(enemies)) {
+      for (const enemy of Object.values(enemies)) {
         if (enemy.soulDrop) {
           expect(masterSkillIds.has(enemy.soulDrop.grantedSkillId)).toBe(true);
         }
@@ -167,11 +167,11 @@ describe("RPG Mechanics Integration", () => {
 
       const enemies = decodedRes.value;
 
-      for (const [enemyId, enemy] of Object.entries(enemies)) {
+      for (const enemy of Object.values(enemies)) {
         // Resistances
         expect(enemy.elementalResistances).toBeDefined();
         if (enemy.elementalResistances) {
-          for (const [element, mult] of Object.entries(enemy.elementalResistances)) {
+          for (const mult of Object.values(enemy.elementalResistances)) {
             expect(typeof mult).toBe("number");
             expect(mult).toBeGreaterThanOrEqual(-1.5);
             expect(mult).toBeLessThanOrEqual(2.5);
@@ -200,7 +200,7 @@ describe("RPG Mechanics Integration", () => {
       const dictPl = translations.pl as unknown as Record<string, string>;
       const dictEn = translations.en as unknown as Record<string, string>;
 
-      for (const [enemyId, enemy] of Object.entries(enemies)) {
+      for (const enemy of Object.values(enemies)) {
         // Bestiary keys
         if (enemy.bestiary) {
           const entryKey = enemy.bestiary.bestiaryKey;

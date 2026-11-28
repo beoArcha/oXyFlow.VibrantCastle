@@ -4,9 +4,7 @@ import valenPortraitsMeta from "@assets/characters/valen/valen_portraits_meta.js
 import aureliaPortraitsMeta from "@assets/characters/aurelia/aurelia_portraits_meta.json";
 import { visualNovelCodec } from "@lib/codecs/visualNovelCodec";
 import {
-  validateVisualNovelNode,
   validateVisualNovelScene,
-  validateVisualNovelDocument,
   VisualNovelSceneJsonSchema
 } from "../visualNovelSchema";
 import { translations } from "@i18n/index";
@@ -64,8 +62,8 @@ describe("Visual Novel Scene Schema & Portrait Emotion Referential Integrity", (
     if (!result.isOk()) return;
 
     const doc = result.value;
-    for (const [sceneId, scene] of Object.entries(doc.scenes)) {
-      for (const [nodeId, node] of Object.entries(scene.nodes)) {
+    for (const scene of Object.values(doc.scenes)) {
+      for (const node of Object.values(scene.nodes)) {
         if (node.speaker === "valen" && node.emotion) {
           expect(valenEmotionsSet.has(node.emotion)).toBe(true);
         } else if (node.speaker === "aurelia" && node.emotion) {
@@ -81,13 +79,13 @@ describe("Visual Novel Scene Schema & Portrait Emotion Referential Integrity", (
     if (!result.isOk()) return;
 
     const doc = result.value;
-    for (const [sceneId, scene] of Object.entries(doc.scenes)) {
+    for (const scene of Object.values(doc.scenes)) {
       const nodeKeys = new Set(Object.keys(scene.nodes));
 
       // Initial node
       expect(nodeKeys.has(scene.initialNodeId)).toBe(true);
 
-      for (const [nodeId, node] of Object.entries(scene.nodes)) {
+      for (const node of Object.values(scene.nodes)) {
         // Next node link
         if (node.nextNodeId) {
           expect(nodeKeys.has(node.nextNodeId)).toBe(true);
@@ -112,11 +110,11 @@ describe("Visual Novel Scene Schema & Portrait Emotion Referential Integrity", (
     const dictEn = translations.en as unknown as Record<string, string>;
 
     const doc = result.value;
-    for (const [sceneId, scene] of Object.entries(doc.scenes)) {
+    for (const scene of Object.values(doc.scenes)) {
       expect(dictPl[scene.titleKey]).toBeDefined();
       expect(dictEn[scene.titleKey]).toBeDefined();
 
-      for (const [nodeId, node] of Object.entries(scene.nodes)) {
+      for (const node of Object.values(scene.nodes)) {
         // Dialogue text
         expect(dictPl[node.dialogueKey]).toBeDefined();
         expect(dictPl[node.dialogueKey]?.length).toBeGreaterThan(0);

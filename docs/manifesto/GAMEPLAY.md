@@ -14,7 +14,7 @@
 
 ## 2. Kinematics & Platforming Physics
 
-All constants are authored in 60 Hz units (`src/game/physics/playerKinematics.ts`) and scaled by `dtMultiplier = 60 / targetFps`.
+All constants are authored in 60 Hz units (`src/game/physics/playerKinematics.ts`) and executed on a fixed 60 Hz simulation step (`stepMultiplier = 1.0`), while the FPS cap only paces rendering with sub-step interpolation.
 
 ```mermaid
 graph TD
