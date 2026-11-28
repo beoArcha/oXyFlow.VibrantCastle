@@ -25,6 +25,8 @@ import {
 
 export const DEFAULT_PARALLAX_FADE_DURATION_MS = 200;
 export const DEFAULT_PARALLAX_IDLE_FRAME_BUDGET_MS = 2.5;
+/** Non-FAR decode starts allowed in one idle slice; the slice budget and deadline still apply. */
+export const MAX_NON_FAR_STARTS_PER_IDLE = 2;
 
 const TIER_RANK: Readonly<Record<ParallaxQualityTier, number>> = {
   low: 1,
@@ -484,5 +486,5 @@ export const defaultParallaxLoadQueue = new ParallaxLoadQueue({
   resolveDefaultSurfaceMetrics: resolveBrowserSurfaceMetrics,
   scheduleIdle: !IS_TEST_RUNTIME && typeof Image !== "undefined" ? createBrowserIdleScheduler() : undefined,
   idleFrameBudgetMs: DEFAULT_PARALLAX_IDLE_FRAME_BUDGET_MS,
-  maxStartsPerIdleSlice: 1,
+  maxStartsPerIdleSlice: MAX_NON_FAR_STARTS_PER_IDLE,
 });

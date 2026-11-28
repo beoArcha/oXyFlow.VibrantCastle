@@ -1,5 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import {
+  MAX_NON_FAR_STARTS_PER_IDLE,
   ParallaxLoadQueue,
   PARALLAX_LOAD_PRIORITY,
   browserParallaxBitmapDecoder,
@@ -584,5 +585,41 @@ describe("ParallaxLoadQueue", () => {
 
     // Assert
     expect(started).toEqual(["far.png", "var_a.png", "var_b.png", "var_c.png"]);
+  });
+
+  it("starts up to MAX_NON_FAR_STARTS_PER_IDLE non-far tasks in one idle slice and defers the rest", () => {
+    // Arrange
+    const started: string[] = [];
+    const idleCallbacks: Array<(deadline: ParallaxIdleDeadline) => void> = [];
+    const decoder: IParallaxTextureDecoder = {
+      loadAndDecode(url) {
+        started.push(url);
+        return new Promise<ParallaxDecodeResult>(() => {});
+      },
+    };
+    const queue = new ParallaxLoadQueue({
+      decoder,
+      concurrency: 2,
+      now: () => 0,
+      idleFrameBudgetMs: 2.5,
+      maxStartsPerIdleSlice: MAX_NON_FAR_STARTS_PER_IDLE,
+      scheduleIdle: (cb) => {
+        idleCallbacks.push(cb);
+      },
+    });
+    void queue.enqueueBatch([
+      { cacheKey: "k:a", url: "var_a.png", priority: PARALLAX_LOAD_PRIORITY.LAYER, subOrder: 0.1 },
+      { cacheKey: "k:b", url: "var_b.png", priority: PARALLAX_LOAD_PRIORITY.LAYER, subOrder: 0.2 },
+      { cacheKey: "k:c", url: "var_c.png", priority: PARALLAX_LOAD_PRIORITY.LAYER, subOrder: 0.3 },
+    ]);
+
+    // Act
+    idleCallbacks.shift()!({ timeRemaining: () => 5.0, didTimeout: false });
+
+    // Assert
+    expect(MAX_NON_FAR_STARTS_PER_IDLE).toBe(2);
+    // Both in-flight slots are now full, so var_c waits and no further idle slice is queued.
+    expect(started).toEqual(["var_a.png", "var_b.png"]);
+    expect(idleCallbacks.length).toBe(0);
   });
 });

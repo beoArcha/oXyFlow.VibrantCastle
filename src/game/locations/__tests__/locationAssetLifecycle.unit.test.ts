@@ -2,7 +2,10 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import {
   LocationAssetLifecycle,
   ILocationAssetLoader,
+  __resetDefaultsForTests,
+  defaultLocationAssetLifecycle,
 } from "../locationAssetLifecycle";
+import { defaultParallaxRegistry } from "@game/parallax/registry";
 import type { LocationDefinition, LocationId } from "../types";
 
 const BYTES_PER_TEXTURE = 2048 * 768 * 4;
@@ -218,5 +221,79 @@ describe("LocationAssetLifecycle", () => {
       expect(loader.cache.size).toBeGreaterThan(0);
       for (const u of loader.cache) expect(allowed.has(u)).toBe(true);
     }
+  });
+});
+
+describe("LocationAssetLifecycle simplified quality", () => {
+  const simplifiedLocation = {
+    id: "simple",
+    height: 720,
+    portals: [],
+    parallaxBackground: {
+      layers: [
+        { id: "far_main", tier: "far", imageUrl: "far_main.png" },
+        { id: "mid_band", tier: "mid", imageUrl: "mid_band.png" },
+        { id: "far_second", tier: "far", imageUrl: "far_second.png" },
+        { id: "close_fx", tier: "close", imageUrl: "close_fx.png" },
+      ],
+    },
+  } as unknown as LocationDefinition;
+
+  it("returns only the far layer from getLayerUrls and loads exactly that layer", async () => {
+    // Arrange
+    const loader = new FakeLoader();
+    const idleTasks: Array<() => void> = [];
+    const lifecycle = new LocationAssetLifecycle({
+      loader,
+      parallaxQuality: "simplified",
+      resolveLocation: () => simplifiedLocation,
+      scheduleIdle: (task) => idleTasks.push(task),
+    });
+
+    // Act
+    const layerUrls = lifecycle.getLayerUrls(asId("simple"));
+    await lifecycle.enterLocation(asId("simple"));
+    while (idleTasks.length) idleTasks.shift()!();
+    await new Promise((r) => setTimeout(r, 0));
+
+    // Assert
+    expect(layerUrls).toEqual(["far_main.png"]);
+    expect(loader.loadCalls).toEqual(layerUrls);
+  });
+
+  it("widens back to every tier's layers when quality leaves simplified", () => {
+    // Arrange
+    const lifecycle = new LocationAssetLifecycle({
+      loader: new FakeLoader(),
+      parallaxQuality: "simplified",
+      resolveLocation: () => simplifiedLocation,
+      scheduleIdle: () => {},
+    });
+
+    // Act
+    void lifecycle.setParallaxQuality("high");
+
+    // Assert
+    expect(lifecycle.getLayerUrls(asId("simple")).sort()).toEqual(
+      ["close_fx.png", "far_main.png", "far_second.png", "mid_band.png"]
+    );
+  });
+});
+
+describe("default module singletons", () => {
+  it("__resetDefaultsForTests restores quality and clears the current location", () => {
+    // Arrange
+    defaultParallaxRegistry.setParallaxQuality("low");
+    void defaultLocationAssetLifecycle.setParallaxQuality("simplified");
+    expect(defaultParallaxRegistry.getParallaxQuality()).toBe("low");
+    expect(defaultLocationAssetLifecycle.getParallaxQuality()).toBe("simplified");
+
+    // Act
+    __resetDefaultsForTests();
+
+    // Assert
+    expect(defaultParallaxRegistry.getParallaxQuality()).toBe("high");
+    expect(defaultLocationAssetLifecycle.getParallaxQuality()).toBe("high");
+    expect(defaultLocationAssetLifecycle.currentLocationId).toBeNull();
   });
 });
