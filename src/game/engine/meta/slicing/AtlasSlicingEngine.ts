@@ -1,8 +1,8 @@
 import { ISlicingStrategy, SlicingContext } from "./ISlicingStrategy";
-import { GridCountSlicingStrategy, defaultGridCountSlicingStrategy } from "./GridCountSlicingStrategy";
-import { CellSizeSlicingStrategy, defaultCellSizeSlicingStrategy } from "./CellSizeSlicingStrategy";
-import { FreeformRectSlicingStrategy, defaultFreeformRectSlicingStrategy } from "./FreeformRectSlicingStrategy";
-import { AutoIslandSlicingStrategy, defaultAutoIslandSlicingStrategy } from "./AutoIslandSlicingStrategy";
+import { defaultGridCountSlicingStrategy } from "./GridCountSlicingStrategy";
+import { defaultCellSizeSlicingStrategy } from "./CellSizeSlicingStrategy";
+import { defaultFreeformRectSlicingStrategy } from "./FreeformRectSlicingStrategy";
+import { defaultAutoIslandSlicingStrategy } from "./AutoIslandSlicingStrategy";
 import { IPixelBuffer } from "./BackgroundProcessor";
 import { LoggerManager, ILogger } from "@lib/logger";
 import {

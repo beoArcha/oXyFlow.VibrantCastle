@@ -1,4 +1,3 @@
-import { IAtlasBackgroundConfig } from "../types";
 import { LoggerManager } from "@lib/logger";
 
 const backgroundProcessorLogger = LoggerManager.getInstance().getLogger("AtlasSlicing:BackgroundProcessor");
