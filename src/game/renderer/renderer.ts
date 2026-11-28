@@ -139,6 +139,7 @@ export class GameRenderer {
     this.viewportHeight = this.canvas.height / this.scaleFactor;
 
     this.ctx.imageSmoothingEnabled = filterMode === "smooth";
+    this.parallaxSystem.setBackingScale?.(this.scaleFactor);
 
     if (this.isHardwareAccelerated) {
       this.backdropCache.resize(this.viewportWidth, this.viewportHeight);

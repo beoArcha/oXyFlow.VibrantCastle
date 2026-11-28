@@ -132,7 +132,12 @@ export const createBrowserBackdropSurfaceFactory: () => PlaceholderSurfaceFactor
           typeof canvas.transferToImageBitmap === "function"
             ? () => {
                 const bitmap = canvas.transferToImageBitmap();
-                return { source: bitmap, release: () => bitmap.close() };
+                return {
+                  source: bitmap,
+                  release: () => {
+                    bitmap.close();
+                  },
+                };
               }
             : undefined,
         release: () => {

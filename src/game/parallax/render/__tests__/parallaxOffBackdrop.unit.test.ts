@@ -46,16 +46,19 @@ function makeLocation(overrides: Partial<LocationDefinition> = {}): LocationDefi
 interface SurfaceSpy {
   factory: (width: number, height: number) => PlaceholderSurfaceTarget | null;
   created: MockContext2D[];
+  sizes: [number, number][];
   released: number;
 }
 
 function createSurfaceSpy(): SurfaceSpy {
   const spy: SurfaceSpy = {
     created: [],
+    sizes: [],
     released: 0,
     factory: (width, height) => {
       const ctx = createMockContext2D(width, height);
       spy.created.push(ctx);
+      spy.sizes.push([width, height]);
       return {
         source: {} as CanvasImageSource,
         ctx,
@@ -171,6 +174,72 @@ describe("PlaceholderRenderer cached off backdrop", () => {
     expect(mainCtx.getDrawImageCalls()[1][0]).toBe(bitmaps[1].source);
   });
 
+  it("sizes the surface to the rounded-up viewport and paints all of it", () => {
+    // Arrange
+    const surfaces = createSurfaceSpy();
+    const renderer = new PlaceholderRenderer({ surfaceFactory: surfaces.factory });
+    const mainCtx = createMockContext2D(1000, 625);
+
+    // Act
+    renderer.renderCachedGradientBackdrop(mainCtx, makeLocation(), 1000.4, 625.6);
+
+    // Assert
+    expect(surfaces.sizes).toEqual([[1001, 626]]);
+    expect(surfaces.created[0].getFillRectCalls()).toEqual([{ x: 0, y: 0, w: 1001, h: 626 }]);
+  });
+
+  it("rebuilds at the new resolution when the backing scale changes, and not otherwise", () => {
+    // Arrange
+    const surfaces = createSurfaceSpy();
+    const renderer = new PlaceholderRenderer({ surfaceFactory: surfaces.factory });
+    const mainCtx = createMockContext2D(1000, 625);
+    const location = makeLocation();
+    renderer.renderCachedGradientBackdrop(mainCtx, location, 1000, 625);
+
+    // Act
+    renderer.setBackingScale(2);
+    renderer.renderCachedGradientBackdrop(mainCtx, location, 1000, 625);
+    renderer.setBackingScale(2);
+    renderer.renderCachedGradientBackdrop(mainCtx, location, 1000, 625);
+
+    // Assert
+    expect(surfaces.sizes).toEqual([
+      [1000, 625],
+      [2000, 1250],
+    ]);
+    expect(surfaces.released).toBe(1);
+  });
+
+  it("releases both the committed bitmap and the paint target when the surface is rebuilt", () => {
+    // Arrange
+    let bitmapClosed = 0;
+    let targetReleased = 0;
+    const renderer = new PlaceholderRenderer({
+      surfaceFactory: (width, height) => ({
+        source: {} as CanvasImageSource,
+        ctx: createMockContext2D(width, height),
+        commit: () => ({
+          source: {} as CanvasImageSource,
+          release: () => {
+            bitmapClosed++;
+          },
+        }),
+        release: () => {
+          targetReleased++;
+        },
+      }),
+    });
+    const mainCtx = createMockContext2D(1000, 625);
+    renderer.renderCachedGradientBackdrop(mainCtx, makeLocation(), 1000, 625);
+
+    // Act
+    renderer.renderCachedGradientBackdrop(mainCtx, makeLocation(), 1200, 700);
+
+    // Assert
+    expect(bitmapClosed).toBe(1);
+    expect(targetReleased).toBe(1);
+  });
+
   it("returns false without a surface factory so the caller falls back to a direct fill", () => {
     // Arrange
     const renderer = new PlaceholderRenderer();
@@ -218,6 +287,21 @@ describe("ParallaxSystem off mode backdrop", () => {
     // Act & Assert
     expect(offSystem.hasOpaqueFullBackdrop(location)).toBe(true);
     expect(highSystem.hasOpaqueFullBackdrop(location)).toBe(false);
+  });
+
+  it("releases the cached off backdrop surface on dispose", () => {
+    // Arrange
+    const surfaces = createSurfaceSpy();
+    const system = createSystem("off", surfaces);
+    const mainCtx = createMockContext2D(1000, 625);
+    system.render(mainCtx, makeLocation(), 3000, 1000, 1000, 625, 0, 0, 0);
+
+    // Act
+    system.dispose();
+
+    // Assert
+    expect(surfaces.created.length).toBe(1);
+    expect(surfaces.released).toBe(1);
   });
 
   it("blits the cached surface on every off-mode frame without per-frame gradients", () => {

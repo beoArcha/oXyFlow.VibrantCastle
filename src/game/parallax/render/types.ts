@@ -77,12 +77,14 @@ export interface IPlaceholderRenderer {
     viewportHeight: number
   ): boolean;
   hasOpaqueGradientBackdrop?(location: LocationDefinition): boolean;
+  setBackingScale?(scale: number): void;
 }
 
 export interface IParallaxSystem {
   isSupported(locationOrId: string | LocationDefinition): boolean;
   hasOpaqueFarBackdrop?(location: LocationDefinition, options?: ParallaxRenderOptions): boolean;
   hasOpaqueFullBackdrop?(location: LocationDefinition): boolean;
+  setBackingScale?(scale: number): void;
   getParallaxQuality?(): ResolvedParallaxQuality;
   setParallaxQuality?(quality: ResolvedParallaxQuality): void;
   preload(layers?: readonly ParallaxLayerSchema[]): void;

@@ -297,12 +297,21 @@ export class ParallaxSystem implements IParallaxSystem {
     this.unsubscribeRelease?.();
     this.unsubscribeRelease = null;
     this.backdropRenderer.clearCaches();
+    this.placeholderRenderer.clearCaches?.();
     this.surfaceCache.clear();
     this.pendingVariantUrls.clear();
     this.zoneStateLocation = null;
     this.zoneStateLayers = null;
     this.cachedClosestLayer = null;
     this.resetZoneCrossfadeState();
+  }
+
+  /**
+   * Sets the canvas backing-store pixels per viewport unit. The cached `off` backdrop is
+   * rebuilt at the new resolution on its next draw.
+   */
+  public setBackingScale(scale: number): void {
+    this.placeholderRenderer.setBackingScale?.(scale);
   }
 
   public clearCaches(): void {
