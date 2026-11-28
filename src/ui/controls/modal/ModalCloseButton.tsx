@@ -3,8 +3,7 @@ import { X } from "lucide-react";
 import { cn } from "@lib/utils";
 import { useModalContext } from "./ModalContext";
 
-export interface ModalCloseButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
+export type ModalCloseButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 /**
  * Standard accessible close button for modal dialogues.
