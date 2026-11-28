@@ -213,7 +213,7 @@ export function consumePotion(player: Player, slotIndex: number): Result<PotionC
     const error = new GameplayError(`Quick potion slot ${slotIndex + 1} is empty`, ErrorCode.GAMEPLAY_ITEM_NOT_FOUND, {
       details: { slotIndex, playerId: player.id },
     });
-    inventoryLogger.warn(error.message, error.toLogContext());
+    inventoryLogger.debug(error.message, error.toLogContext());
     return err(error);
   }
 

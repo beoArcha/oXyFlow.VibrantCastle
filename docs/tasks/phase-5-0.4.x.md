@@ -448,7 +448,7 @@ The cards are in sections B2 to I below.
 - **How (AI):** resolve localized hero names in `DebugSubtab.tsx`, render each vitals readout once, update `p1Status` in `src/i18n/modules/hud.ts`, and update affected unit tests.
 
 ### VC-193 · Throttle or downgrade `Quick potion slot 1 is empty` warning
-- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28)
 - **Goal:** empty quick-potion slot lookups no longer flood the `Logi` ring buffer with repeated `WARN` entries.
 - **Description:** observed in VC-089 (`20_dev_logs.png`): `game:inventory` emits repeated `WARN Quick potion slot 1 is empty` records during gameplay/input checks.
 - **How (AI):** downgrade empty-slot attempts to `DEBUG` (or rate-limit per slot) in the inventory potion handler and add a unit test.

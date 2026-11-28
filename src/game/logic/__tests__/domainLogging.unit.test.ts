@@ -136,7 +136,7 @@ describe("Domain Logging", () => {
       expect(failLog?.context?.code).toBe("GAMEPLAY_ITEM_NOT_FOUND");
     });
 
-    it("logs DEBUG on successful potion consumption and WARN on empty slot", () => {
+    it("logs DEBUG on successful potion consumption", () => {
       const player = createMockPlayer({ health: 50, maxHealth: 100 });
 
       // Default inventory has health potion in belt slot 0
@@ -148,8 +148,13 @@ describe("Domain Logging", () => {
       );
       expect(successLog).toBeDefined();
       expect(successLog?.context?.potionId).toBe("potion_health");
+    });
+
+    it("logs DEBUG (not WARN) when consuming from an empty quick-potion slot", () => {
+      const player = createMockPlayer({ health: 50, maxHealth: 100 });
 
       // Consume until empty (count starts at 2)
+      consumePotion(player, 0);
       consumePotion(player, 0);
       records = [];
 
@@ -157,11 +162,34 @@ describe("Domain Logging", () => {
       const failRes = consumePotion(player, 0);
       expect(failRes.ok).toBe(false);
 
-      const failLog = records.find(
-        (r) => r.category === "game:inventory" && r.level === LogLevel.WARN && r.message.includes("empty")
+      const inventoryRecords = records.filter((r) => r.category === "game:inventory");
+      const emptyWarn = inventoryRecords.find((r) => r.level === LogLevel.WARN && r.message.includes("is empty"));
+      expect(emptyWarn).toBeUndefined();
+
+      const emptyDebug = inventoryRecords.find((r) => r.level === LogLevel.DEBUG && r.message.includes("is empty"));
+      expect(emptyDebug).toBeDefined();
+      expect(emptyDebug?.message).toBe("Quick potion slot 1 is empty");
+      expect(emptyDebug?.context?.code).toBe("GAMEPLAY_ITEM_NOT_FOUND");
+    });
+
+    it("still logs WARN when the quick-potion belt is full", () => {
+      const player = createMockPlayer();
+
+      // Fill every belt slot and place a potion in the backpack to equip
+      const beltPotion = player.inventory.quickPotions[0];
+      if (!beltPotion) throw new TypeError("fixture missing: belt potion");
+      player.inventory.quickPotions = player.inventory.quickPotions.map(() => ({ ...beltPotion }));
+      player.inventory.backpack[10] = { ...beltPotion };
+      records = [];
+
+      const equipRes = equipItem(player, 10);
+      expect(equipRes.ok).toBe(false);
+
+      const fullLog = records.find(
+        (r) => r.category === "game:inventory" && r.level === LogLevel.WARN && r.message.includes("belt is full")
       );
-      expect(failLog).toBeDefined();
-      expect(failLog?.context?.code).toBe("GAMEPLAY_ITEM_NOT_FOUND");
+      expect(fullLog).toBeDefined();
+      expect(fullLog?.context?.code).toBe("GAMEPLAY_SLOT_LOCKED");
     });
 
     it("logs DEBUG on item discard and WARN when slot is empty", () => {
