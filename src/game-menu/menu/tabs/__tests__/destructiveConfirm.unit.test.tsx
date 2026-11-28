@@ -234,6 +234,8 @@ describe("Destructive actions require confirmation (PR-4)", () => {
       savedMainHand = player.inventory.equipment.mainHand;
       player.inventory.backpack.fill(null);
       player.inventory.equipment.mainHand = null;
+      // Nothing is mounted yet: publish the direct mutation so the first render reads it.
+      gameEngine.notifyReact();
     });
 
     afterEach(() => {
@@ -241,6 +243,7 @@ describe("Destructive actions require confirmation (PR-4)", () => {
       if (!player) return;
       player.inventory.backpack.splice(0, player.inventory.backpack.length, ...(savedBackpack as typeof player.inventory.backpack));
       player.inventory.equipment.mainHand = savedMainHand as typeof player.inventory.equipment.mainHand;
+      gameEngine.notifyReact();
     });
 
     it("shows one sentence for an empty backpack instead of a grid of placeholders", async () => {
@@ -288,11 +291,14 @@ describe("Destructive actions require confirmation (PR-4)", () => {
           rarity: "common",
         } as unknown as NonNullable<typeof player.inventory.backpack[number]>;
       }
+      // Nothing is mounted yet: publish the direct mutation so the first render reads it.
+      gameEngine.notifyReact();
     });
 
     afterEach(() => {
       const player = gameEngine.players[0];
       if (player) player.inventory.backpack[0] = previousSlot as typeof player.inventory.backpack[number];
+      gameEngine.notifyReact();
     });
 
     it("discard opens a confirm and removes the item only on confirm", async () => {
