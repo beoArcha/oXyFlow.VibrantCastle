@@ -36,7 +36,7 @@ jobs:
       commit_count: ${{ steps.diff.outputs.commit_count }}
     steps:
       - name: Checkout full history
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
           fetch-depth: 0
@@ -74,7 +74,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout exact target commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.check-diff.outputs.target_sha }}
           fetch-depth: 0
@@ -130,7 +130,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout target commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.check-diff.outputs.target_sha }}
           fetch-depth: 0
@@ -196,7 +196,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout promoted release
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: release
           fetch-depth: 0

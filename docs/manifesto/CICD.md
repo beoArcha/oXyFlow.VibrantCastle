@@ -11,7 +11,8 @@ This document specifies the automated CI/CD pipeline, branching topology, releas
 
 ### 1.1. Core Pipeline Invariants
 
-1. **Bun Runtime Discipline**: All pipeline steps execute natively via Bun using the shared composite action `.github/actions/setup-bun-cached` (`bun install --frozen-lockfile`). Node.js and npm are prohibited.
+1. **Bun Runtime Discipline**: All pipeline steps execute natively via Bun using the shared composite action `.github/actions/setup-bun-cached` (`bun install --frozen-lockfile`). Node.js and npm are prohibited. The action defaults to Bun `1.4.2`, the version in use locally.
+1a. **Pinned Actions**: Every third-party `uses:` is pinned to a full commit SHA with the release tag as a trailing comment (`# v4.4.0`). Local `./` actions are not pinned.
 2. **Two-Branch Topology**:
    - `main`: Active development and integration branch.
    - `release`: Production-only branch promoted from verified `main` commits and deployed to GitHub Pages.
@@ -75,7 +76,7 @@ graph TD
   - `unit-coverage`: `bun run test:unit:coverage` (uploads `coverage/unit` artifact).
   - `integration-coverage`: `bun run test:integration:coverage` (uploads `coverage/integration` artifact).
   - `arch-and-levels`: runs `bun run test:arch`, `bun scripts/validate-level.ts --all`, and `bun run test:scripts`.
-  - `coverage-gate`: depends on `unit-coverage` and `integration-coverage`, downloads LCOV artifacts, and runs `bun run coverage:gate` against `scripts/coverage.json` (`74 / 58 / 73`).
+  - `coverage-gate`: depends on `unit-coverage` and `integration-coverage`, downloads LCOV artifacts (a missing artifact fails the job; no `continue-on-error`), and runs `bun run coverage:gate` against `scripts/coverage.json` (`74 / 58 / 73`).
   - `quick-build`: `bun run build:game` (`vite build`).
 
 ### 3.2. `ci-main.yml` — Main Full Verification
@@ -104,7 +105,7 @@ graph TD
 - **Trigger**: `workflow_dispatch` (manual redeploy) and `workflow_call` (from `release-promote.yml`). No `push` trigger: a push to `release` does not deploy by itself.
 - **Permissions**: `contents: read` at workflow level; `deploy` job adds `pages: write` and `id-token: write`.
 - **Jobs**:
-  1. `build-and-smoke`: Runs `bun run build:pages` (wiki + `/game/`), verifies `bun run test:e2e`, and uploads the `dist` artifact via `actions/upload-pages-artifact@v3`.
-  2. `deploy`: Publishes to the `github-pages` environment via `actions/deploy-pages@v4`.
+  1. `build-and-smoke`: Runs `bun run build:pages` (wiki + `/game/`), verifies `bun run test:e2e`, and uploads the `dist` artifact via `actions/upload-pages-artifact` (SHA-pinned, v3.0.1).
+  2. `deploy`: Publishes to the `github-pages` environment via `actions/deploy-pages` (SHA-pinned, v4.0.5).
 
 To preview the Pages distribution locally, run `bun run build:pages` followed by `bun run preview:pages` (serves `dist/` statically under `/oXyFlow.VibrantCastle/`). Do **not** run `bun run dist/index.html` — it starts Bun's single-entry HTML dev server and answers every path with the wiki page.
