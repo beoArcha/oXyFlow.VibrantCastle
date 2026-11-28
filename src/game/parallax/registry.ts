@@ -304,6 +304,7 @@ export class ParallaxRegistry implements IParallaxRegistry {
   ): void {
     const { worldId, layers } = meta;
     for (const [slot, rawLayer] of Object.entries(layers)) {
+      if (!rawLayer) continue;
       const resolved = resolveLayerWithDefaults(rawLayer);
       const key = `${worldId}:${slot}`;
       const label = formatSlotLabel(worldId, slot);

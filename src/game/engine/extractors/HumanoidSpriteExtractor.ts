@@ -1,3 +1,4 @@
+import { isValidIndex } from "../../utils/isValidIndex";
 import {
   CharacterAnimationTrack,
   CharacterAnimationFrame,
@@ -88,8 +89,8 @@ export class HumanoidSpriteExtractor
 
       // Safe fallback for crouch if dedicated row not present in spritesheet
       if (selectedIslands.length === 0 && animKey === "crouch" && imageLoaded) {
-        const jumpY0 = 2 < rowBoundaries.length ? rowBoundaries[2] : Math.round(2 * baseRowH);
-        const jumpY1 = 3 < rowBoundaries.length ? rowBoundaries[3] : Math.round(3 * baseRowH);
+        const jumpY0 = isValidIndex(2, rowBoundaries.length) ? rowBoundaries[2] : Math.round(2 * baseRowH);
+        const jumpY1 = isValidIndex(3, rowBoundaries.length) ? rowBoundaries[3] : Math.round(3 * baseRowH);
         const jumpIslands = PixelBoundsScanner.scanRowIslands(textureOrDimensions as HTMLImageElement, jumpY0, jumpY1, 25, 8);
         if (jumpIslands.length >= 7) {
           selectedIslands = [jumpIslands[6], jumpIslands[7]];
@@ -121,7 +122,7 @@ export class HumanoidSpriteExtractor
         // Fallback when image is not yet rendered to canvas
         let currentCol = animDef.frameOffset ?? 0;
         for (let f = 0; f < frameCount; f++) {
-          const span = f < slotSpans.length ? slotSpans[f] : 1;
+          const span = isValidIndex(f, slotSpans.length) ? slotSpans[f] : 1;
           if (currentCol >= totalCols) break;
 
           const effectiveSpan = Math.min(span, totalCols - currentCol);

@@ -10,6 +10,7 @@ import { LocationId, LocationDefinition, getLocation, getNextLocation } from "./
 import { LevelDesigner } from "./levels";
 import { statsManager } from "../logic/stats";
 import { advanceStructureAnimations } from "./structureAnimationClock";
+import { isValidIndex } from "../utils/isValidIndex";
 import { unlockLeverGates } from "./leverGateUnlock";
 
 /**
@@ -116,7 +117,7 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
   /** Character of the first live player, or undefined when no player exists yet. */
   private firstPlayerCharacterId(): "valen" | "aurelia" | undefined {
     const players = this.context.getPlayers();
-    return players.length > 0 ? players[0].characterId : undefined;
+    return isValidIndex(0, players.length) ? players[0].characterId : undefined;
   }
 
   public resetLevel(

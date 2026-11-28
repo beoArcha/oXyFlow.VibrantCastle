@@ -28,6 +28,11 @@ describe("resolveAnimationFrame frame index bounds", () => {
     expect(result.frame?.x).toBe(0);
   });
 
+  it("falls back to the first frame for a fractional index, as the old lookup did", () => {
+    const result = resolveAnimationFrame(shortTrackMap, "idle", 0.5, noSheet, noLoad);
+    expect(result.frame?.x).toBe(0);
+  });
+
   it("returns no frame when the track lists no frames at all", () => {
     const emptyTrackMap = {
       meta: { sheetWidth: 30, sheetHeight: 10 },

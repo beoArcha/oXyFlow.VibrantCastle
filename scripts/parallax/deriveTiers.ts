@@ -94,7 +94,7 @@ function findClosestSlot(meta: WorldParallaxMeta): string {
   let bestDepth = -Infinity;
 
   for (const [slot, layer] of Object.entries(meta.layers)) {
-    if (slot === "far") continue;
+    if (slot === "far" || !layer) continue;
     const depth = layer.depth ?? 0;
     if (depth >= bestDepth) {
       bestDepth = depth;

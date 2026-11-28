@@ -7,6 +7,7 @@ import {
   SpriteSheetTexture,
 } from "./spriteTypes";
 import { PixelBoundsScanner } from "./extractors";
+import { isValidIndex } from "../utils/isValidIndex";
 
 /** Number of animation rows of a painted sheet; its row height is the unit of the on-screen scale. */
 const PAINTED_SHEET_ROWS = 8;
@@ -226,7 +227,7 @@ export function resolveAnimationFrame(
   if (!animTrack) return EMPTY_FRAME_RESULT;
   const safeIdx = Math.abs(frameIndex) % Math.max(1, animTrack.frameCount);
   const frames = animTrack.frames;
-  const baseFrame: SpriteFrame | undefined = safeIdx < frames.length ? frames[safeIdx] : frames[0];
+  const baseFrame: SpriteFrame | undefined = isValidIndex(safeIdx, frames.length) ? frames[safeIdx] : frames[0];
   const texture = getSheet(spriteMap);
 
   if (!texture) {

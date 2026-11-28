@@ -252,6 +252,15 @@ describe("GameInputEngine & Controller Mapping", () => {
       expect(padInputs.jump).toBe(true);
     });
 
+    it("reads a negative button binding as released instead of throwing", () => {
+      const buttons = [{ pressed: true, value: 1.0 }];
+      setupMockGamepads([{ connected: true, axes: [0, 0], buttons }]);
+      inputEngine.setGamepadBinding(PlayerId.Player1, "jump", -1);
+
+      const padInputs = inputEngine.getGamepadInputs(PlayerId.Player1);
+      expect(padInputs.jump).toBe(false);
+    });
+
     it("registers button presses and analog trigger values (> 0.4)", () => {
       const buttons = new Array(16).fill({ pressed: false, value: 0 });
       // Jump button (A / Cross, button 0)

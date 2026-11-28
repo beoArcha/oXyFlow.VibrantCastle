@@ -322,13 +322,14 @@ function sortGenerated(generated: Record<string, ParallaxGeneratedEntry>): Recor
 }
 
 function syncLayerZonesAndTiling(
-  existingLayers: Readonly<Record<string, ParallaxLayerMeta>>,
+  existingLayers: Readonly<Partial<Record<string, ParallaxLayerMeta>>>,
   filesBySlot: ReadonlyMap<string, ParsedParallaxFile[]>,
   generated: Readonly<Record<string, ParallaxGeneratedEntry>>
 ): Record<string, ParallaxLayerMeta> {
   const synced: Record<string, ParallaxLayerMeta> = {};
 
   for (const [slot, layer] of Object.entries(existingLayers)) {
+    if (!layer) continue;
     const zoneEntries: Partial<Record<ParallaxZoneKind, ParallaxZoneOverride>> = {
       ...(layer.zones ?? {}),
     };

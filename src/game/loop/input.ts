@@ -1,4 +1,5 @@
 import { InputMap, PlayerId, GamepadBindingMap } from "../types";
+import { isValidIndex } from "../utils/isValidIndex";
 import defaultControlsJson from "@data/defaults/defaultControls.json";
 
 export interface ConnectedGamepadInfo {
@@ -14,7 +15,7 @@ export interface ConnectedGamepadInfo {
  */
 /** D-pad and face buttons are optional on some pads; an index past the end reads as released. */
 function isButtonPressedAt(buttons: ReadonlyArray<GamepadButton>, index: number): boolean {
-  return index < buttons.length && buttons[index].pressed;
+  return isValidIndex(index, buttons.length) && buttons[index].pressed;
 }
 
 export class GameInputEngine {
@@ -186,7 +187,7 @@ export class GameInputEngine {
     }
     const gamepads = this.getConnectedGamepads();
     const padIndex = id === PlayerId.Player1 ? 0 : 1;
-    const pad: Gamepad | undefined = padIndex < gamepads.length ? gamepads[padIndex] : undefined;
+    const pad: Gamepad | undefined = isValidIndex(padIndex, gamepads.length) ? gamepads[padIndex] : undefined;
 
     if (!pad) {
       return {};
@@ -197,7 +198,7 @@ export class GameInputEngine {
     const buttons = pad.buttons;
 
     const isPressed = (btnIdx: number | undefined) => {
-      if (btnIdx === undefined || btnIdx >= buttons.length) return false;
+      if (btnIdx === undefined || !isValidIndex(btnIdx, buttons.length)) return false;
       return buttons[btnIdx].pressed || buttons[btnIdx].value > 0.4;
     };
 
