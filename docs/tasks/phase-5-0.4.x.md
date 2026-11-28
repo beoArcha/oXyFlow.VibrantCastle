@@ -316,7 +316,7 @@ The cards are in sections B2 to I below.
 ## I. Repo, CI and site
 
 ### VC-181 · GitHub workflow analysis and optimisation
-- **Phase:** 5 · **Type:** ci · **Class:** medium · **Status:** todo
+- **Phase:** 5 · **Type:** ci · **Class:** medium · **Status:** analysed (2026-11-28): docs/design/ci-review.md
 - **Goal:** faster and cheaper CI with the same safety: find the changes the workflows need and apply them.
 - **How (AI):**
   1. Write `docs/design/ci-review.md`: the job graph, the duration per job from recent runs (`gh run list` / `gh run view --json`), duplicate work across ci-pr, ci-main, deploy-pages and release-promote, cache hit rates, concurrency groups, path filters, and the required checks against branch protection.
