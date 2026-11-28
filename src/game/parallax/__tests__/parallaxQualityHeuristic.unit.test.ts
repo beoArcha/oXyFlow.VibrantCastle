@@ -13,6 +13,7 @@ import type { GameAudioEngine } from "@game/engine/audioEngine";
 import type { INarrationSystem } from "@game/engine/narrationSystem";
 import type { ISpriteSourceFactory } from "@game/engine/sprites";
 import type { ResolvedParallaxQuality } from "@game/types";
+import { fpsManager } from "@game/engine/fpsManager";
 
 describe("ParallaxQualityHeuristic", () => {
   it("should return simplified when prefersReducedMotion is enabled", () => {
@@ -409,5 +410,98 @@ describe("ParallaxFrameTimeProbe", () => {
         screenHeight: Number.NaN,
       })
     ).toBe("mid");
+  });
+});
+
+describe("EngineSettingsController target FPS switches", () => {
+  const createController = (qualityChanges: ResolvedParallaxQuality[]) =>
+    new EngineSettingsController({
+      audio: { setBGMVolume: () => {}, setSFXVolume: () => {} } as unknown as GameAudioEngine,
+      narration: { setLanguage: () => {} } as unknown as INarrationSystem,
+      spriteSources: { setQuality: () => {} } as unknown as ISpriteSourceFactory,
+      onHardwareAccelerationChanged: () => {},
+      onTwoPlayerChanged: () => {},
+      onParallaxQualityChanged: (q) => qualityChanges.push(q),
+      initialDeviceParallaxSignals: {
+        hardwareConcurrency: 8,
+        deviceMemory: 16,
+        devicePixelRatio: 1,
+        screenWidth: 1920,
+        screenHeight: 1080,
+      },
+      getPlayerCount: () => 1,
+      notifyStateChanged: () => {},
+    });
+
+  const feedFrames = (controller: EngineSettingsController, workMs: number): void => {
+    controller.recordAutoProbeFrame(workMs, 0);
+    for (let t = 900; t <= 2600; t += 40) {
+      controller.recordAutoProbeFrame(workMs, t);
+    }
+  };
+
+  it("should re-evaluate auto downgrade after 60 -> 120 -> 60 switches", () => {
+    // Arrange
+    const qualityChanges: ResolvedParallaxQuality[] = [];
+    const controller = createController(qualityChanges);
+    expect(controller.getResolvedParallaxQuality()).toBe("high");
+
+    // Act: 12 ms exceeds the 120 Hz budget (8.3 ms), so the probe downgrades once
+    controller.setTargetFps(120);
+    feedFrames(controller, 12);
+    expect(controller.getResolvedParallaxQuality()).toBe("mid");
+
+    // Act: back to 60 Hz (16.6 ms budget) re-arms the probe, so 20 ms downgrades again
+    controller.setTargetFps(60);
+    feedFrames(controller, 20);
+
+    // Assert
+    expect(controller.getResolvedParallaxQuality()).toBe("low");
+    expect(qualityChanges).toEqual(["high", "mid", "low"]);
+  });
+
+  it("should not re-arm the probe when the target FPS is set to its current value", () => {
+    // Arrange
+    const qualityChanges: ResolvedParallaxQuality[] = [];
+    const controller = createController(qualityChanges);
+    controller.setTargetFps(120);
+    feedFrames(controller, 12);
+    expect(controller.getResolvedParallaxQuality()).toBe("mid");
+
+    // Act
+    controller.setTargetFps(120);
+    feedFrames(controller, 12);
+
+    // Assert
+    expect(controller.getResolvedParallaxQuality()).toBe("mid");
+    expect(qualityChanges).toEqual(["high", "mid"]);
+  });
+
+  it("should apply the initial target FPS to fpsManager on construction", () => {
+    // Arrange
+    fpsManager.setTargetFps(120);
+
+    // Act
+    createController([]);
+
+    // Assert
+    expect(fpsManager.getTargetFps()).toBe(60);
+  });
+
+  it("should sync fpsManager on 60 -> 120 -> 60 switches", () => {
+    // Arrange
+    const controller = createController([]);
+
+    // Act
+    controller.setTargetFps(120);
+
+    // Assert
+    expect(fpsManager.getTargetFps()).toBe(120);
+
+    // Act
+    controller.setTargetFps(60);
+
+    // Assert
+    expect(fpsManager.getTargetFps()).toBe(60);
   });
 });

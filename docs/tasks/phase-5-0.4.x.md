@@ -523,7 +523,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 - **How (AI):** pin all third-party workflow actions to full commit SHAs and pin a default Bun version, remove `continue-on-error: true` on `download-artifact`, wire ESLint cleanly alongside `tsc --noEmit`, and trim redundant sequential re-runs if artifact/SHA checks allow.
 
 ### VC-206 · Reset `ParallaxFrameTimeProbe` and sync `FPSManager` on target FPS changes
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** re-evaluate frame-time auto-downgrade whenever `setTargetFps()` changes the target refresh rate and sync initial FPS in the constructor.
 - **Description:** `EngineSettingsController.setTargetFps` (`src/game/loop/engineSettingsController.ts:127-132`) updates `this.autoDowngradeProbe.setBudgetMs(...)` without resetting a finished probe or `hasProbeDowngraded`, and the constructor (`lines 59-87`) does not apply `initialTargetFps` to `fpsManager`.
 - **How (AI):** reset the probe window and `hasProbeDowngraded` flag when target FPS changes in `setTargetFps`, apply `initialTargetFps` to `fpsManager` in the constructor, and add AAA unit tests covering `60 <-> 120` switches.
