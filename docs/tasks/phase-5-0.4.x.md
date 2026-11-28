@@ -724,7 +724,7 @@ The cards below fix the real issues and record the accepted false positives in o
   6. Add unit tests: same seed gives the same sequence.
 
 ### VC-230 · Contain the dev-server character asset middleware
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** the `characterAssetsPlugin` middleware in `vite.config.ts` can no longer serve files outside `src/assets/characters`. This covers 6 findings: file access, `path.join` with user input, and `createReadStream`.
 - **Description:** `req.url` is joined into a filesystem path with no containment check. On the dev server, a path with `..` segments could read any file the process can read. The production build is not affected. Line 48, which reads `package.json`, is a false positive.
 - **How (AI):**
