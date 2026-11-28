@@ -27,7 +27,7 @@ export interface InventoryContextValue extends IPlayerScopedContext {
   };
   equipItem: (backpackIndex: number, playerIndex?: number) => boolean;
   unequipItem: (slot: keyof EquipmentState, playerIndex?: number) => boolean;
-  usePotion: (slotIndex: number, playerIndex?: number) => boolean;
+  consumePotion: (slotIndex: number, playerIndex?: number) => boolean;
   discardItem: (backpackIndex: number, playerIndex?: number) => boolean;
 }
 
@@ -102,7 +102,7 @@ export const InventoryProvider: React.FC<InventoryProviderProps> = ({ children, 
     [engine, activePlayerIndex]
   );
 
-  const usePotion = useCallback(
+  const consumePotion = useCallback(
     (slotIndex: number, playerIndex?: number): boolean => {
       const pIdx = playerIndex !== undefined ? playerIndex : activePlayerIndex;
       if (!isValidPlayerIndex(engine.players, pIdx)) return false;
@@ -136,7 +136,7 @@ export const InventoryProvider: React.FC<InventoryProviderProps> = ({ children, 
       activeDerivedStats,
       equipItem,
       unequipItem,
-      usePotion,
+      consumePotion,
       discardItem,
     }),
     [
@@ -147,7 +147,7 @@ export const InventoryProvider: React.FC<InventoryProviderProps> = ({ children, 
       activeDerivedStats,
       equipItem,
       unequipItem,
-      usePotion,
+      consumePotion,
       discardItem,
     ]
   );

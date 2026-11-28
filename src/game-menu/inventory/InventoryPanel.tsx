@@ -35,7 +35,7 @@ export const InventoryPanel: React.FC = () => {
     activeDerivedStats,
     equipItem,
     unequipItem,
-    usePotion,
+    consumePotion,
     discardItem,
   } = useInventory();
   const { t } = useI18n();
@@ -106,7 +106,7 @@ export const InventoryPanel: React.FC = () => {
 
   const onEquip = useCallback((idx: number) => handleEquip(idx, equipItem), [handleEquip, equipItem]);
   const onUnequip = useCallback((slot: keyof NonNullable<typeof activeInventory>["equipment"]) => handleUnequip(slot, unequipItem), [handleUnequip, unequipItem]);
-  const onUsePotion = useCallback((idx: number) => handleUsePotion(idx, usePotion), [handleUsePotion, usePotion]);
+  const onUsePotion = useCallback((idx: number) => handleUsePotion(idx, consumePotion), [handleUsePotion, consumePotion]);
 
   const nav = useInventoryNavigation({
     selection,
