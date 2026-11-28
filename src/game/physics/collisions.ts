@@ -2,6 +2,7 @@ import { Player, Entity, CollisionType, SoundType } from "@game/types";
 import { gameAudio } from "@game/engine/audioEngine";
 import { statsManager } from "@game/logic/stats";
 import { beginPlayerDying } from "@game/logic/playerDeath";
+import { grantPlayerInvulnerability, isPlayerInvulnerable } from "@game/logic/playerInvulnerability";
 
 export interface ICollisionContext {
   triggerNarration: (id: string) => void;
@@ -135,10 +136,13 @@ export class HazardCollisionStrategy implements CollisionStrategy {
     player.vy = knockbackForceY;
     player.isGrounded = false;
 
+    if (isPlayerInvulnerable(player)) return;
+
     // Inflict Damage
     player.health = Math.max(0, player.health - 20);
     statsManager.recordDamageTaken(player.id, 20);
     gameAudio.playSFX(SoundType.SFX_HIT);
+    grantPlayerInvulnerability(player);
 
     if (player.health <= 0) {
       // The defeat narration and defeat flow start when the dying phase ends (VC-212).

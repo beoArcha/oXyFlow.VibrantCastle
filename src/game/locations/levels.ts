@@ -150,6 +150,7 @@ export class LevelDesigner {
           isDead: false,
           isDying: false,
           dyingTicksRemaining: 0,
+          invulnTicks: 0,
           animationState: AnimationState.Idle,
         };
       });

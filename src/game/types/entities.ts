@@ -96,6 +96,8 @@ export interface Player
   isDying?: boolean;
   /** Remaining simulation ticks of the dying phase. */
   dyingTicksRemaining?: number;
+  /** Remaining post-hit invulnerability ticks; damage is ignored while above zero (VC-151). */
+  invulnTicks?: number;
 }
 
 export interface Enemy {

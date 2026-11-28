@@ -54,6 +54,18 @@ describe("LevelDesigner Character Selection and Instantiation", () => {
     expect(state.players[1].characterName).toBe("Valen");
     expect(state.players[1].primarySpellId).toBe("solar_flare");
   });
+
+  it("clears the post-hit invulnerability window when the hero changes level", () => {
+    // Arrange
+    const carried = LevelDesigner.createPlayerEntity(PlayerId.Player1, "valen", 100, 200);
+    carried.invulnTicks = 42;
+
+    // Act
+    const state = LevelDesigner.createLocationState("courtyard", false, undefined, [carried]);
+
+    // Assert
+    expect(state.players[0].invulnTicks).toBe(0);
+  });
 });
 
 describe("LevelDesigner fresh spawn vitals (VC-190)", () => {
