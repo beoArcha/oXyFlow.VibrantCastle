@@ -587,8 +587,8 @@ describe("ParallaxLoadQueue", () => {
     expect(started).toEqual(["far.png", "var_a.png", "var_b.png", "var_c.png"]);
   });
 
-  it("starts up to MAX_NON_FAR_STARTS_PER_IDLE non-far tasks in one idle slice and defers the rest", () => {
-    // Arrange
+  it("caps non-far starts per idle slice below the free concurrency slots", () => {
+    // Arrange: concurrency is clamped to 2 by the queue, so a cap of 1 is the only limit that can stop the second start.
     const started: string[] = [];
     const idleCallbacks: Array<(deadline: ParallaxIdleDeadline) => void> = [];
     const decoder: IParallaxTextureDecoder = {
@@ -602,7 +602,7 @@ describe("ParallaxLoadQueue", () => {
       concurrency: 2,
       now: () => 0,
       idleFrameBudgetMs: 2.5,
-      maxStartsPerIdleSlice: MAX_NON_FAR_STARTS_PER_IDLE,
+      maxStartsPerIdleSlice: 1,
       scheduleIdle: (cb) => {
         idleCallbacks.push(cb);
       },
@@ -610,16 +610,17 @@ describe("ParallaxLoadQueue", () => {
     void queue.enqueueBatch([
       { cacheKey: "k:a", url: "var_a.png", priority: PARALLAX_LOAD_PRIORITY.LAYER, subOrder: 0.1 },
       { cacheKey: "k:b", url: "var_b.png", priority: PARALLAX_LOAD_PRIORITY.LAYER, subOrder: 0.2 },
-      { cacheKey: "k:c", url: "var_c.png", priority: PARALLAX_LOAD_PRIORITY.LAYER, subOrder: 0.3 },
     ]);
 
     // Act
     idleCallbacks.shift()!({ timeRemaining: () => 5.0, didTimeout: false });
 
-    // Assert
+    // Assert: one slot is still free, yet only one start happened and the next slice is queued.
+    expect(started).toEqual(["var_a.png"]);
+    expect(idleCallbacks.length).toBe(1);
+  });
+
+  it("pins the default idle burst to two non-far starts", () => {
     expect(MAX_NON_FAR_STARTS_PER_IDLE).toBe(2);
-    // Both in-flight slots are now full, so var_c waits and no further idle slice is queued.
-    expect(started).toEqual(["var_a.png", "var_b.png"]);
-    expect(idleCallbacks.length).toBe(0);
   });
 });
