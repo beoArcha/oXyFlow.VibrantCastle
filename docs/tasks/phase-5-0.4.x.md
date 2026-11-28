@@ -477,7 +477,7 @@ The cards are in sections B2 to I below.
 - **How (AI):** profile `grand_bastion` DPR 2 under WebKit (`bun run perf:parallax -- --browser webkit --location grand_bastion`), isolate whether the spike comes from `<canvas>` fallback surface transfer or first-draw image decode, smooth/defer the work, and re-measure.
 
 ### VC-197 · Fix parallax `off` mode slower than `low` on `clocktower` (`VC-108` follow-up)
-- **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** `parallaxQuality = "off"` renders faster than or equal to `"low"` across every map, eliminating the `clocktower` regression (`10.24 ms` vs `3.92 ms` tablet; `13.22 ms` vs `5.28 ms` laptop).
 - **Description:** observed in `VC-108` round 3 (`docs/perf/round-3.md`): when `off` renders only the placeholder gradient, `GameRenderer` cannot skip the full-canvas clear and per-frame placeholder gradient fill on `clocktower` (`2440×1740`), making `off` ~2.5× slower than `low` (`hi8bit` opaque `far` bitmap).
 - **How (AI):** cache the world's `off` placeholder backdrop onto a pre-rendered `ImageBitmap` / `<canvas>` surface (same opaque fast path as `far`), skip redundant canvas clears when opaque, and re-run `bun run perf:parallax -- --profile tablet --quality off` and `low-power-laptop`.

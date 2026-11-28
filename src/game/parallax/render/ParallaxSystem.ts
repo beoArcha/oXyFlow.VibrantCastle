@@ -297,6 +297,7 @@ export class ParallaxSystem implements IParallaxSystem {
     this.unsubscribeRelease?.();
     this.unsubscribeRelease = null;
     this.backdropRenderer.clearCaches();
+    this.placeholderRenderer.clearCaches?.();
     this.surfaceCache.clear();
     this.pendingVariantUrls.clear();
     this.zoneStateLocation = null;
@@ -350,6 +351,15 @@ export class ParallaxSystem implements IParallaxSystem {
       }
     }
     return false;
+  }
+
+  /**
+   * True when `off` mode paints an opaque gradient over the whole viewport, so the canvas
+   * clear can be skipped (see `renderOffBackdrop`).
+   */
+  public hasOpaqueFullBackdrop(location: LocationDefinition): boolean {
+    if (this.parallaxQuality !== "off" || !this.isSupported(location)) return false;
+    return this.placeholderRenderer.hasOpaqueGradientBackdrop?.(location) === true;
   }
 
   public preload(layers?: readonly ParallaxLayerSchema[]): void {
@@ -412,7 +422,7 @@ export class ParallaxSystem implements IParallaxSystem {
     const backdropLocation = this.resolveMetaPlaceholderLocation(location, worldId);
     const caps = getParallaxQualityCapabilities(this.parallaxQuality);
     if (!caps.renderImages) {
-      this.renderPlaceholderBackdrop(ctx, backdropLocation, viewportWidth, viewportHeight, false);
+      this.renderOffBackdrop(ctx, backdropLocation, viewportWidth, viewportHeight);
       return;
     }
     if (!pb || !pb.layers || pb.layers.length === 0) {
@@ -523,6 +533,22 @@ export class ParallaxSystem implements IParallaxSystem {
         this.backdropRenderer.renderBossBackdropTier(ctx, this.tierBuckets.boss_stage, "boss_stage", stageBossIntensity, viewportWidth, viewportHeight, progressX, progressY, tickCount);
       }
     }
+  }
+
+  /**
+   * `off` mode: blits the cached opaque gradient surface, falling back to a direct fill when
+   * the placeholder renderer has no surface factory.
+   */
+  private renderOffBackdrop(
+    ctx: CanvasRenderingContext2D,
+    backdropLocation: LocationDefinition,
+    viewportWidth: number,
+    viewportHeight: number
+  ): void {
+    if (this.placeholderRenderer.renderCachedGradientBackdrop?.(ctx, backdropLocation, viewportWidth, viewportHeight)) {
+      return;
+    }
+    this.renderPlaceholderBackdrop(ctx, backdropLocation, viewportWidth, viewportHeight, false);
   }
 
   private renderPlaceholderBackdrop(

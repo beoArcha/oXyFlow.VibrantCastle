@@ -29,7 +29,32 @@ import {
   defaultSceneryScaffoldRenderer,
 } from "./placeholder/sceneryScaffoldRenderer";
 
+/** Minimal paint surface used to pre-render the opaque `off` gradient backdrop. */
+export interface PlaceholderSurfaceTarget {
+  readonly source: CanvasImageSource;
+  readonly ctx: {
+    fillStyle: string | CanvasGradient | CanvasPattern;
+    fillRect(x: number, y: number, w: number, h: number): void;
+    createLinearGradient(x0: number, y0: number, x1: number, y1: number): CanvasGradient;
+  } | null;
+  /** Optionally converts the painted surface into a faster-to-draw source (for example an ImageBitmap). */
+  commit?: () => { readonly source: CanvasImageSource; readonly release?: () => void };
+  readonly release?: () => void;
+}
+
+export type PlaceholderSurfaceFactory = (width: number, height: number) => PlaceholderSurfaceTarget | null;
+
+const DEFAULT_GRADIENT_TOP = "#1c0b05";
+const DEFAULT_GRADIENT_BOTTOM = "#0a0301";
+const OPAQUE_HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
+function resolveGradientColor(metaColor: string | undefined, themeColor: string | undefined, fallback: string): string {
+  return metaColor || themeColor || fallback;
+}
+
 export interface PlaceholderRendererDeps {
+  /** Optional offscreen surface factory; enables the cached opaque gradient backdrop. */
+  surfaceFactory?: PlaceholderSurfaceFactory;
   celestialRenderer?: ICelestialRenderer;
   castleSilhouetteRenderer?: ICastleSilhouetteRenderer;
   mountainRidgeRenderer?: IMountainRidgeRenderer;
@@ -51,8 +76,14 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
   private readonly sortedLayersCache = new WeakMap<ParallaxLayerSchema[], ParallaxLayerSchema[]>();
   private readonly gradientCache = new BoundedLinearGradientCache();
   private readonly gradientSpec = createLinearGradientSpec();
+  private readonly surfaceFactory?: PlaceholderSurfaceFactory;
+  private opaqueSurface: PlaceholderSurfaceTarget | null = null;
+  private opaqueSurfaceKey = "";
+  private opaqueSurfaceWidth = -1;
+  private opaqueSurfaceHeight = -1;
 
   constructor(deps: PlaceholderRendererDeps = {}) {
+    this.surfaceFactory = deps.surfaceFactory;
     this.celestialRenderer = deps.celestialRenderer || defaultCelestialRenderer;
     this.castleSilhouetteRenderer = deps.castleSilhouetteRenderer || defaultCastleSilhouetteRenderer;
     this.mountainRidgeRenderer = deps.mountainRidgeRenderer || defaultMountainRidgeRenderer;
@@ -64,6 +95,50 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
     this.celestialRenderer.clearCaches?.();
     this.gradientCache.clear();
     resetLinearGradientSpec(this.gradientSpec);
+    this.releaseOpaqueSurface();
+  }
+
+  /**
+   * Whether the gradient backdrop fully covers the viewport with opaque colours, so the
+   * caller may skip clearing the canvas before drawing it.
+   */
+  public hasOpaqueGradientBackdrop(location: LocationDefinition): boolean {
+    const metaColors = getWorldPlaceholderColors(location.worldId || location.id);
+    const top = resolveGradientColor(metaColors?.top, location.theme?.bgGradientTop, DEFAULT_GRADIENT_TOP);
+    const bottom = resolveGradientColor(
+      metaColors?.bottom,
+      location.theme?.bgGradientBottom,
+      DEFAULT_GRADIENT_BOTTOM
+    );
+    return OPAQUE_HEX_COLOR.test(top) && OPAQUE_HEX_COLOR.test(bottom);
+  }
+
+  /**
+   * Blits the full-viewport gradient from an offscreen surface. The surface is painted once per
+   * (world colours, viewport size) and rebuilt on any change. Returns false when no surface
+   * factory is available or the surface cannot be created, so the caller can fall back to a
+   * direct gradient fill.
+   */
+  public renderCachedGradientBackdrop(
+    ctx: CanvasRenderingContext2D,
+    location: LocationDefinition,
+    viewportWidth: number,
+    viewportHeight: number
+  ): boolean {
+    if (!this.surfaceFactory) return false;
+    this.prepareGradient(location, viewportHeight);
+
+    const cached = this.opaqueSurface;
+    const isCurrent =
+      cached !== null &&
+      this.opaqueSurfaceKey === this.gradientSpec.key &&
+      this.opaqueSurfaceWidth === viewportWidth &&
+      this.opaqueSurfaceHeight === viewportHeight;
+    const surface = isCurrent ? cached : this.buildOpaqueSurface(viewportWidth, viewportHeight);
+    if (!surface) return false;
+
+    ctx.drawImage(surface.source, 0, 0, viewportWidth, viewportHeight);
+    return true;
   }
 
   public renderGradientBackdrop(
@@ -73,18 +148,7 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
     viewportHeight: number,
     showSilhouette = false
   ): void {
-    const worldId = location.worldId || location.id;
-    const metaColors = getWorldPlaceholderColors(worldId);
-    const topColor = metaColors?.top || location.theme?.bgGradientTop || "#1c0b05";
-    const bottomColor = metaColors?.bottom || location.theme?.bgGradientBottom || "#0a0301";
-    prepareLinearGradientSpec(
-      this.gradientSpec,
-      "placeholder_",
-      worldId,
-      topColor,
-      bottomColor,
-      viewportHeight
-    );
+    this.prepareGradient(location, viewportHeight);
 
     ctx.save();
     ctx.fillStyle = this.gradientCache.getOrCreate(
@@ -99,7 +163,8 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
     ctx.fillRect(0, 0, viewportWidth, viewportHeight);
 
     if (showSilhouette) {
-      const silhouetteColor = metaColors?.silhouette || bottomColor;
+      const metaColors = getWorldPlaceholderColors(location.worldId || location.id);
+      const silhouetteColor = metaColors?.silhouette || this.gradientSpec.bottomColor;
       const bandTop = Math.round(viewportHeight * 0.65);
       ctx.fillStyle = silhouetteColor;
       ctx.fillRect(0, bandTop, viewportWidth, viewportHeight - bandTop);
@@ -296,6 +361,70 @@ export class PlaceholderRenderer implements IPlaceholderRenderer {
         );
         break;
     }
+  }
+
+  private prepareGradient(location: LocationDefinition, viewportHeight: number): void {
+    const worldId = location.worldId || location.id;
+    const metaColors = getWorldPlaceholderColors(worldId);
+    prepareLinearGradientSpec(
+      this.gradientSpec,
+      "placeholder_",
+      worldId,
+      resolveGradientColor(metaColors?.top, location.theme?.bgGradientTop, DEFAULT_GRADIENT_TOP),
+      resolveGradientColor(metaColors?.bottom, location.theme?.bgGradientBottom, DEFAULT_GRADIENT_BOTTOM),
+      viewportHeight
+    );
+  }
+
+  private buildOpaqueSurface(width: number, height: number): PlaceholderSurfaceTarget | null {
+    const factory = this.surfaceFactory;
+    if (!factory) return null;
+    // Sized in viewport units and rounded up, so a fractional viewport never leaves a transparent
+    // last row or column. The paint covers the whole surface.
+    const pixelWidth = Math.max(1, Math.ceil(width));
+    const pixelHeight = Math.max(1, Math.ceil(height));
+    const target = factory(pixelWidth, pixelHeight);
+    if (!target) return null;
+    const paint = target.ctx;
+    if (!paint) {
+      target.release?.();
+      return null;
+    }
+
+    const spec = this.gradientSpec;
+    const gradient = paint.createLinearGradient(0, 0, 0, pixelHeight);
+    for (const [offset, color] of spec.stops) {
+      gradient.addColorStop(offset, color);
+    }
+    paint.fillStyle = gradient;
+    paint.fillRect(0, 0, pixelWidth, pixelHeight);
+
+    // The committed source (for example an ImageBitmap) and the paint target both own resources,
+    // so releasing the surface releases both.
+    const committed = target.commit ? target.commit() : null;
+    const ready: PlaceholderSurfaceTarget = {
+      source: committed ? committed.source : target.source,
+      ctx: null,
+      release: () => {
+        committed?.release?.();
+        target.release?.();
+      },
+    };
+
+    this.releaseOpaqueSurface();
+    this.opaqueSurface = ready;
+    this.opaqueSurfaceKey = spec.key;
+    this.opaqueSurfaceWidth = width;
+    this.opaqueSurfaceHeight = height;
+    return ready;
+  }
+
+  private releaseOpaqueSurface(): void {
+    this.opaqueSurface?.release?.();
+    this.opaqueSurface = null;
+    this.opaqueSurfaceKey = "";
+    this.opaqueSurfaceWidth = -1;
+    this.opaqueSurfaceHeight = -1;
   }
 }
 

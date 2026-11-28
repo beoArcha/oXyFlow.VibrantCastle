@@ -4,6 +4,8 @@ import type { AtmosphereSurfaceFactory } from "@game/renderer/background/atmosph
 import { defaultParallaxRegistry as parallaxRegistry } from "./registry";
 import {
   ParallaxSystem,
+  PlaceholderRenderer,
+  type PlaceholderSurfaceFactory,
   type IParallaxFlags,
   type IParallaxLoader,
   type IParallaxRegistry,
@@ -113,6 +115,57 @@ export const createBrowserAtmosphereSurfaceFactory: () => AtmosphereSurfaceFacto
 };
 
 /**
+ * Surface factory for the cached `off` gradient backdrop. Paints on an `OffscreenCanvas` (or an
+ * off-DOM canvas) and commits it to an `ImageBitmap` so each frame blits a bitmap source, the
+ * same kind of source the far layer uses.
+ */
+export const createBrowserBackdropSurfaceFactory: () => PlaceholderSurfaceFactory = () => {
+  return (width, height) => {
+    if (typeof OffscreenCanvas !== "undefined") {
+      const canvas = new OffscreenCanvas(width, height);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      return {
+        source: canvas,
+        ctx,
+        commit:
+          typeof canvas.transferToImageBitmap === "function"
+            ? () => {
+                const bitmap = canvas.transferToImageBitmap();
+                return {
+                  source: bitmap,
+                  release: () => {
+                    bitmap.close();
+                  },
+                };
+              }
+            : undefined,
+        release: () => {
+          canvas.width = 0;
+          canvas.height = 0;
+        },
+      };
+    }
+    if (typeof document !== "undefined") {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      return {
+        source: canvas,
+        ctx,
+        release: () => {
+          canvas.width = 0;
+          canvas.height = 0;
+        },
+      };
+    }
+    return null;
+  };
+};
+
+/**
  * Creates a ParallaxSystem wired to the runtime registry, asset loader, and debug flags.
  */
 export function createDefaultParallaxSystem(): IParallaxSystem {
@@ -122,6 +175,9 @@ export function createDefaultParallaxSystem(): IParallaxSystem {
     flags: defaultParallaxFlags,
     surfaceFactory: createBrowserParallaxSurfaceFactory(),
     atmosphereSurfaceFactory: createBrowserAtmosphereSurfaceFactory(),
+    placeholderRenderer: new PlaceholderRenderer({
+      surfaceFactory: createBrowserBackdropSurfaceFactory(),
+    }),
     maxSurfaceCreationsPerFrame: 1,
   });
 }

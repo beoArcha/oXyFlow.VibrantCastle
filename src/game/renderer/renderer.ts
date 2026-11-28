@@ -169,11 +169,15 @@ export class GameRenderer {
     this.cameraY = camera.y;
 
     const hasCameraShake = camera.shakeOffsetX !== 0 || camera.shakeOffsetY !== 0;
+    // An opaque full-viewport parallax backdrop (far layer, or the `off` gradient) overwrites
+    // every pixel, so the canvas clear is redundant. Camera shake offsets the backdrop, so it
+    // keeps the clear.
     const skipCanvasClear =
       !hasCameraShake &&
       location !== undefined &&
       location.parallaxBackground !== undefined &&
-      this.parallaxSystem.hasOpaqueFarBackdrop?.(location) === true;
+      (this.parallaxSystem.hasOpaqueFarBackdrop?.(location) === true ||
+        this.parallaxSystem.hasOpaqueFullBackdrop?.(location) === true);
 
     if (!skipCanvasClear) {
       if (this.isHardwareAccelerated) {
