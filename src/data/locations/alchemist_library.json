@@ -525,7 +525,7 @@
         "x": 3340,
         "y": 720,
         "width": 120,
-        "height": 140,
+        "height": 500,
         "triggerId": "narrationW5M1Mid"
       },
       {
@@ -533,7 +533,7 @@
         "x": 3520,
         "y": 720,
         "width": 80,
-        "height": 140,
+        "height": 500,
         "triggerId": "checkpoint_mid"
       },
       {
