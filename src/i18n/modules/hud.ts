@@ -2,7 +2,7 @@ import { LanguageCode, HudI18n } from "../types";
 
 export const hudTranslations: Record<LanguageCode, HudI18n> = {
   pl: {
-    title: "Słoneczny Bastion Zamku",
+    title: "Vibrant Castle",
     subtitle: "Fantastyczny XIX-wieczny horror w jesiennych barwach",
     health: "Zdrowie",
     mana: "Mana",
@@ -85,7 +85,7 @@ export const hudTranslations: Record<LanguageCode, HudI18n> = {
     tipsTextCombat: "Walka i Magia: J (Cięcie), L (Zryw/Ślizg), U (Zaklęcie Główne), O (Zaklęcie Pomocnicze). Łącz ataki w śmiercionośne serie.",
     tipsTextShortcuts: "Skróty klawiszowe: [H] lub [?] - Porady, [M] lub [Esc] - Menu, [P] - Pauza, [I] - Ekwipunek (nie pauzuje!), [K] - Drzewko Magii (nie pauzuje!).",
     tipsTextObjectives: "Eksploracja: Niszcz manekiny bojowe, aktywuj zegarowe dźwignie otwierające bramy i osiągaj punkty przejścia do kolejnych lokacji.",
-    helpGuideSubtitle: "Słoneczny Bastion — Przewodnik po Mechanikach i Skrótach",
+    helpGuideSubtitle: "Vibrant Castle — Przewodnik po Mechanikach i Skrótach",
     noPauseLive: "Na żywo (brak pauzy)",
     liveBadge: "Na żywo",
     coopActive: "2P aktywne",
@@ -136,7 +136,7 @@ export const hudTranslations: Record<LanguageCode, HudI18n> = {
     menuLegendKeyboard: "Enter · Esc · Q/E · [ ]",
   },
   en: {
-    title: "Sunny Bastion of the Castle",
+    title: "Vibrant Castle",
     subtitle: "A fantastical 19th-century horror in warm autumn hues",
     health: "Health",
     mana: "Mana",
@@ -219,7 +219,7 @@ export const hudTranslations: Record<LanguageCode, HudI18n> = {
     tipsTextCombat: "Combat & Magic: J (Slash), L (Dash/Slide), U (Primary Spell), O (Secondary Spell). Chain melee attacks with Aether spells.",
     tipsTextShortcuts: "Shortcuts: [H] or [?] - Tips, [M] or [Esc] - Menu, [P] - Pause, [I] - Inventory (no pause!), [K] - Skill Tree (no pause!).",
     tipsTextObjectives: "Exploration: Defeat training dummies, activate clockwork levers to open gates, and reach checkpoint portals to next locations.",
-    helpGuideSubtitle: "Sunny Bastion — Mechanics & Controls Guide",
+    helpGuideSubtitle: "Vibrant Castle — Mechanics & Controls Guide",
     noPauseLive: "Live (No pause)",
     liveBadge: "Live",
     coopActive: "2P active",
