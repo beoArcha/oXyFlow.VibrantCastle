@@ -21,9 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 jobs:
   check-diff:
@@ -72,6 +70,8 @@ jobs:
     if: needs.check-diff.outputs.has_changes == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - name: Checkout exact target commit
         uses: actions/checkout@v4
@@ -81,6 +81,19 @@ jobs:
 
       - name: Setup Bun & dependencies
         uses: ./.github/actions/setup-bun-cached
+
+      - name: Fail early if release tag already exists
+        shell: bash
+        run: |
+          VERSION=$(bun scripts/version.ts)
+          TAG="v${VERSION}"
+          # Non-empty output means the tag is already on origin; a ls-remote error fails the step via -e.
+          EXISTING=$(git ls-remote --tags origin "refs/tags/${TAG}")
+          if [ -n "$EXISTING" ]; then
+            echo "Release tag ${TAG} already exists on origin; bump the version before promoting." >&2
+            exit 1
+          fi
+          echo "Release tag ${TAG} is free."
 
       - name: Typecheck
         run: bun run typecheck
@@ -113,6 +126,8 @@ jobs:
     if: needs.check-diff.outputs.has_changes == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
       - name: Checkout target commit
         uses: actions/checkout@v4
@@ -201,6 +216,7 @@ jobs:
           TAG="v${VERSION}"
           ARCHIVE="vibrant-castle-${VERSION}.zip"
 
+          # Race guard only: the tag was already checked in verify-main, but it may have appeared since.
           if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
             echo "Release tag ${TAG} already exists; refusing to overwrite it." >&2
             exit 1

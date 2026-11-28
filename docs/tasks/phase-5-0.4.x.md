@@ -505,7 +505,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 - **How (AI):** store unsubscribe handles and implement `dispose()` on `ParallaxSystem` and `GameRenderer`, call `this.renderer?.dispose()` in `GameEngine.attachCanvas`, and add a unit test verifying listener cleanup after reattach.
 
 ### VC-203 · Fix `release-promote.yml` duplicate Pages deploy, late tag check, and job permissions
-- **Phase:** 5 · **Type:** ci · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** ci · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** eliminate double `deploy-pages.yml` runs per release, verify tag availability before mutating `release`, and scope workflow permissions per job.
 - **Description:** `.github/workflows/release-promote.yml:23-26` sets workflow-wide write permissions (`contents`, `pages`, `id-token`), `promote` pushes `refs/heads/release` (`line 140`, firing `deploy-pages.yml` `push` trigger at `deploy-pages.yml:3-18`) while `deploy-release` also calls `deploy-pages.yml` via `workflow_call` (`lines 158-170`), and tag collision (`lines 200-207`) is checked only after `promote` and `deploy-release` already ran.
 - **How (AI):** move `permissions` down to each job (`contents: read` at workflow level), validate that `v${VERSION}` tag does not exist in `verify-main` before `promote`, and deduplicate the `deploy-pages.yml` trigger on promotion.
