@@ -94,7 +94,7 @@ export interface IParallaxFadeQueue {
     readonly tier?: ParallaxQualityTier;
     readonly fadeInOnReady?: boolean;
     readonly surfaceSpec?: ParallaxLoadResizeSpec;
-  }): Promise<unknown>;
+  }): Promise<ParallaxDrawableTexture | null>;
 }
 
 export interface ParallaxSystemDeps {
@@ -140,6 +140,16 @@ const DEFAULT_FLAGS: IParallaxFlags = {
 };
 
 const EMPTY_LAYERS: readonly ParallaxLayerSchema[] = [];
+
+/** Frames to wait after a failed render-time miss before its first retry; doubles per failed attempt. */
+const MISS_RETRY_BASE_FRAMES = 120;
+/** Total enqueue attempts per miss key before it stays skipped until a location or quality change. */
+const MISS_RETRY_MAX_ATTEMPTS = 3;
+
+interface MissFailure {
+  failedAtFrame: number;
+  attempts: number;
+}
 
 function defaultNow(): number {
   return typeof performance !== "undefined" ? performance.now() : Date.now();
@@ -193,6 +203,11 @@ export class ParallaxSystem implements IParallaxSystem {
     story: createEmptyVariantSlot(),
   };
   private readonly pendingVariantUrls = new Set<string>();
+  /** Failed render-time miss loads by queue key; cleared on location or quality change. */
+  private readonly missFailures = new Map<string, MissFailure>();
+  private missFailureEpoch = 0;
+  private frameIndex = 0;
+  private failedMissLocation: LocationDefinition | null = null;
   private zoneStateLocation: LocationDefinition | null = null;
   private zoneStateLayers: readonly ParallaxLayerSchema[] | null = null;
   private cachedClosestLayer: ParallaxLayerSchema | null = null;
@@ -268,6 +283,7 @@ export class ParallaxSystem implements IParallaxSystem {
   public setParallaxQuality(quality: ResolvedParallaxQuality): void {
     if (quality === this.parallaxQuality) return;
     this.parallaxQuality = quality;
+    this.clearFailedMisses();
     this.zoneStateLocation = null;
     this.zoneStateLayers = null;
     this.cachedClosestLayer = null;
@@ -402,6 +418,11 @@ export class ParallaxSystem implements IParallaxSystem {
     tickCount: number,
     options?: ParallaxRenderOptions
   ): void {
+    this.frameIndex++;
+    if (location !== this.failedMissLocation) {
+      this.failedMissLocation = location;
+      this.clearFailedMisses();
+    }
     if (!this.isSupported(location)) {
       this.placeholderRenderer.render(
         ctx,
@@ -632,10 +653,55 @@ export class ParallaxSystem implements IParallaxSystem {
     }
   }
 
-  private enqueueLayerProgressive(layer: ParallaxLayerSchema, index: number): void {
+  /**
+   * Enqueues a render-time miss at most once per key: `isManaged` covers cached, pending and in-flight
+   * keys before any descriptor is built. A key whose load failed is retried after an exponential
+   * backoff (120, 240 frames) for at most three attempts; the failure map is cleared on location or
+   * quality change. Steady-state frames allocate nothing.
+   */
+  private enqueueMissedLayer(layer: ParallaxLayerSchema, cacheKey: string): void {
+    const failure = this.missFailures.get(cacheKey);
+    if (failure !== undefined && !this.isMissRetryDue(failure)) return;
+    if (this.loadQueue.isManaged(cacheKey)) return;
+    const epoch = this.missFailureEpoch;
+    this.enqueueLayerProgressive(layer, 0)?.then((texture) => {
+      if (epoch !== this.missFailureEpoch) return;
+      if (texture) {
+        this.missFailures.delete(cacheKey);
+      } else {
+        this.recordMissFailure(cacheKey);
+      }
+    });
+  }
+
+  private isMissRetryDue(failure: MissFailure): boolean {
+    if (failure.attempts >= MISS_RETRY_MAX_ATTEMPTS) return false;
+    const backoffFrames = MISS_RETRY_BASE_FRAMES * 2 ** (failure.attempts - 1);
+    return this.frameIndex - failure.failedAtFrame >= backoffFrames;
+  }
+
+  private recordMissFailure(cacheKey: string): void {
+    const failure = this.missFailures.get(cacheKey);
+    if (failure === undefined) {
+      this.missFailures.set(cacheKey, { failedAtFrame: this.frameIndex, attempts: 1 });
+      return;
+    }
+    failure.failedAtFrame = this.frameIndex;
+    failure.attempts++;
+  }
+
+  private clearFailedMisses(): void {
+    this.missFailures.clear();
+    this.missFailureEpoch++;
+  }
+
+  private enqueueLayerProgressive(
+    layer: ParallaxLayerSchema,
+    index: number
+  ): Promise<ParallaxDrawableTexture | null> | null {
     const entry = this.resolveRegistryEntry(layer);
     const url = entry?.url ?? layer.imageUrl;
-    if (!url) return;
+    if (!url) return null;
     const tier = resolveBackgroundTier(layer);
     const priority: ParallaxQueuePriority =
       tier === "far"
@@ -651,8 +717,13 @@ export class ParallaxSystem implements IParallaxSystem {
         : tier === "boss_stage" || tier === "boss_world"
           ? "boss"
           : "dynamic";
-    this.loadQueue
-      .enqueue!({
+    const queue = this.loadQueue;
+    if (!queue.enqueue) {
+      this.preloadLayerViaLoader(layer);
+      return null;
+    }
+    return queue
+      .enqueue({
         cacheKey: layer.layerKey || url,
         url,
         tier: resolvedTier,
@@ -665,7 +736,7 @@ export class ParallaxSystem implements IParallaxSystem {
           allowUpscale: false,
         },
       })
-      .catch(() => {});
+      .catch(() => null);
   }
 
   private enqueueLayersProgressive(layers: readonly ParallaxLayerSchema[]): void {
@@ -745,7 +816,12 @@ export class ParallaxSystem implements IParallaxSystem {
 
     const managed = (key ? this.loadQueue.isManaged(key) : false) || this.loadQueue.isManaged(url);
     if (!managed) {
-      this.loader.loadTexture(url).catch(() => {});
+      if (this.useExplicitLoadQueue && this.loadQueue.enqueue) {
+        // Queue-backed systems keep every decoded backdrop inside the queue so the lifecycle can evict it.
+        this.enqueueMissedLayer(layer, key || url);
+      } else {
+        this.loader.loadTexture(url).catch(() => {});
+      }
     }
     return null;
   }

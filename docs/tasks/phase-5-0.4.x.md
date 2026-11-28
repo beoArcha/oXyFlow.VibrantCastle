@@ -514,7 +514,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 - **How (AI):** move `permissions` down to each job (`contents: read` at workflow level), validate that `v${VERSION}` tag does not exist in `verify-main` before `promote`, and deduplicate the `deploy-pages.yml` trigger on promotion.
 
 ### VC-204 · Unify runtime parallax caching under `ParallaxLoadQueue`
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28)
 - **Goal:** eliminate split texture residency between `assetLoader.textureCache` and `defaultParallaxLoadQueue` so location unloads release all decoded parallax backdrops.
 - **Description:** `createDefaultParallaxSystem` (`src/game/parallax/parallaxWiring.ts:118-126`) omits `loadQueue`, setting `useExplicitLoadQueue = false` (`src/game/parallax/render/ParallaxSystem.ts:234-235`). As a result `preload()` (`lines 333-359`) and `getImage()` fallback (`lines 695-701`) store textures in `assetLoader.textureCache` (`src/game/engine/assetLoader.ts:44`), which `defaultLocationAssetLifecycle` (`externalLoader = null` at `src/game/locations/locationAssetLifecycle.ts:360, 495`) never evicts.
 - **How (AI):** route `createDefaultParallaxSystem` preload and fallback loads through `defaultParallaxLoadQueue` (or inject managed eviction for any remaining loader entries) and verify zero stale parallax entries remain in `assetLoader` after `unloadLocation`.
