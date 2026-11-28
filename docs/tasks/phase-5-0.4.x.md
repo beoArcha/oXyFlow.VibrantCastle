@@ -947,16 +947,16 @@ The cards below fix the real issues and record the accepted false positives in o
   3. Write a short note on whether to turn on `noUncheckedIndexedAccess` later. It causes a lot of `tsc` churn, so it gets a separate card if adopted.
   4. Typecheck and run the full suite.
 
-### VC-237 · Make ESLint run: pin TypeScript for lint or wait for TS 7 support, then fix the findings
-- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** blocked (upstream)
-- **Owner (2026-11-28):** wait for TypeScript 7 support in typescript-eslint rather than pin TS 6. An alternative Rust-based toolchain is being evaluated.
-- **Goal:** `eslint` runs in `lint` and in CI with no errors.
-- **Description:** `typescript-eslint` 8.74 rejects the TypeScript 7 toolchain in `package.json`, so `eslint .` cannot run (see VC-205, which left `lint` unchanged). Once it runs: 143 errors and 305 warnings (193 `no-explicit-any`, 107 `no-unused-vars`, 88 `react-refresh`).
+### VC-237 · Adopt Oxlint as the lint tool
+- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** done (2026-11-28): Oxlint adopted, non-blocking report
+- **Owner (2026-11-28):** Oxlint adopted; ESLint dropped; Oxlint runs as a non-blocking CI report until the fix plan reaches 0 errors, then it becomes blocking and part of `lint`.
+- **Goal:** Oxlint is the project lint tool: pinned at 1.95.0, run by `bun run lint:oxlint` and in the `oxlint-report` CI job, with ESLint dropped.
+- **Description:** ESLint could not run, because `typescript-eslint` 8.74 rejects the TypeScript 7 toolchain (see VC-205). Oxlint 1.95.0 is now wired: `lint:oxlint`, and the non-blocking `oxlint-report` CI job. Baseline on main: 447 findings (128 errors, 319 warnings) in 151 files, split into fix batches by VC-242 ([`docs/design/oxlint-fix-plan.md`](../design/oxlint-fix-plan.md)).
 - **Oxlint trial (2026-11-28):** docs/design/oxlint-trial.md: 0.4 s vs ESLint not runnable; all enabled rules mapped; type-aware works on TS 7 with oxlint-tsgolint (about 3 s).
 - **How (AI):**
-  1. Apply the owner's choice to the lint toolchain and keep `bun run typecheck` on the chosen compiler.
-  2. Fix the errors: replace `any` with real types, remove unused variables, and split non-component exports out of component files where `react-refresh` flags them. Accept a `react-refresh` item only with a reason in the VC-232 list.
-  3. Wire `eslint` into `lint` and check that CI runs it.
+  1. The remaining work is VC-242: the Oxlint fix batches OX-01 .. OX-19 in `docs/design/oxlint-fix-plan.md`.
+  2. When VC-242 reaches 0 errors, make Oxlint blocking: remove `continue-on-error` from `oxlint-report` in `.github/workflows/ci-pr.yml` and add it to the required checks.
+  3. Make `bun run lint` run Oxlint (keep `bun run typecheck` as the `tsc` check), and confirm the blocking CI job runs it.
 
 ### VC-238 · Respawn at `checkpoint_mid` after a defeat (VC-157 part 2)
 - **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
