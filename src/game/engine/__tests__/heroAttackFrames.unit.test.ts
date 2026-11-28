@@ -88,7 +88,7 @@ describe("Hero attack frames", () => {
       it(`should visit every attack frame in order when ${hero} swings at ${quality} quality`, () => {
         // Arrange
         const map = CHARACTER_MANIFESTS[hero].spriteMaps[quality];
-        const frameCount = map.animations.attack.frameCount;
+        const frameCount = map.animations.attack!.frameCount;
 
         // Act
         const indices = sampleAttack(map, hero, 1).map((s) => s.frameIndex);

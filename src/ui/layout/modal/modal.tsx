@@ -79,7 +79,7 @@ const ModalRoot = React.memo(
 
     useEffect(() => {
       if (!isOpen) return;
-      const originalOverflow = document.body?.style?.overflow;
+      const originalOverflow: string | undefined = document.body?.style?.overflow;
       if (document.body) {
         document.body.style.overflow = "hidden";
       }
@@ -108,7 +108,7 @@ const ModalRoot = React.memo(
       window.addEventListener("keydown", handleKeyDown);
       return () => {
         window.removeEventListener("keydown", handleKeyDown);
-        previousActiveElement?.focus?.();
+        previousActiveElement?.focus();
       };
     }, [isOpen, closeOnEscape, closeKeys, onClose]);
 

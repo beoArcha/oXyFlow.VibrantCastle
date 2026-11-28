@@ -829,7 +829,14 @@ The cards below fix the real issues and record the accepted false positives in o
   4. Split into 2 PRs if needed: engine core, then controllers and debug.
 
 ### VC-236 · Make data and index types honest; drop redundant optional chaining
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Outcome (2026-11-28):**
+  - Optional in the type, `??` kept: raw animation `row` / `frames` (`ISpriteSheetExtractor.ts`), because the meta parser falls back to layout values. Nullable: `SpriteAtlasMap.animations` (`Partial<Record<...>>`), `PixelBoundsScanner.findRowBoundaries(image)`, and the `ASPECT_RATIO_MAP` lookup.
+  - `??` removed: `layer.depth` and `spawnPoint` in `locationAssetLifecycle.ts`. The location schema and the parallax layer schema require them. `??` removed from `modal.tsx` (overflow), `tooltip.tsx` (props), and `select.tsx` / `switch.tsx` kept, since `size` can be `null` through the cva variant type.
+  - `?.` removed where the left side is non-null by type: `location.theme`, `variant`, `document.body` / focus in `modal.tsx`.
+  - Not changed: `trackResolved[0]?.row`, `items[0]?.id` and similar index reads. Without `noUncheckedIndexedAccess` the type says non-null, but the runtime value can be undefined. These belong to VC-235. `navigator.clipboard?.`, `document.body?.` guards and `any`-typed values stay.
+  - Codacy's exact list of 13 source `?.` sites was not in the repo. The sites above were found by stripping `?.` and checking which lines tsc still flags. Some sites may remain for the owner to check.
+  - `noUncheckedIndexedAccess` (note, not enabled): `tsc --noEmit --noUncheckedIndexedAccess` gives 2357 errors, 1228 outside tests. Adopt it later under its own card, after VC-235, and fix the index reads in one pass.
 - **Goal:** defaults (`??`) and optional chains match the real data contract. This covers 67 findings: 20 `??` on a non-nullable left side, 8 "no overlap" and 37 redundant `?.`, plus 2 unsafe auto-fixes.
 - **Description:**
   - Several `??` defaults guard JSON-sourced fields that the types declare required: `animDef.frames` / `row`, `spawnPoint`, `layer.depth`. They appear in the extractors, `locationAssetLifecycle.ts`, `locationParser.ts`, and the UI files `select.tsx`, `switch.tsx`, `tooltip.tsx`, `modal.tsx` and `useResponsiveCanvas.ts`. The fix is to make those fields optional in the types, not to delete the defaults.

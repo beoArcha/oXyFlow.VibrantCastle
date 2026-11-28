@@ -71,7 +71,7 @@ const TooltipRootComponent: React.FC<TooltipProps> = ({
     onMouseLeave: React.MouseEventHandler;
     onFocus: React.FocusEventHandler;
     onBlur: React.FocusEventHandler;
-  }>) ?? {};
+  }>);
 
   const trigger = React.cloneElement(child as React.ReactElement<React.HTMLAttributes<HTMLElement>>, {
     "aria-describedby": isOpen ? generatedId : undefined,

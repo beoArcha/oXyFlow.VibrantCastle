@@ -16,7 +16,7 @@ export interface ResponsiveCanvasResult {
   updateDimensions: () => void;
 }
 
-const ASPECT_RATIO_MAP: Record<string, number> = {
+const ASPECT_RATIO_MAP: Partial<Record<string, number>> = {
   "16:9": 16 / 9,
   "16:10": 16 / 10,
   "4:3": 4 / 3,

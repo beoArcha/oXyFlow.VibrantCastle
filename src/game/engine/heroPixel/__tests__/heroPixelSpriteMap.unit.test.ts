@@ -47,7 +47,7 @@ describe("parseHeroPixelMeta", () => {
   it("should reject a meta whose animation cell list does not match its frame count", () => {
     // Arrange
     const raw = createHeroPixelMetaJson() as unknown as { grid: { animations: { attack: { cells: number[] } } } };
-    raw.grid.animations.attack.cells = [1];
+    raw.grid.animations.attack!.cells = [1];
 
     // Act
     const meta = parseHeroPixelMeta(raw);
@@ -89,7 +89,7 @@ describe("buildHeroPixelSpriteMap", () => {
     const map = buildHeroPixelSpriteMap(meta, "mid", "mid.png");
 
     // Assert
-    const attack = map?.animations.attack.frames ?? [];
+    const attack = map?.animations.attack!.frames ?? [];
     expect(attack.map((f) => [f.x, f.y, f.w, f.h])).toEqual([
       [2, 8, 6, 6],
       [10, 8, 18, 8],
@@ -104,7 +104,7 @@ describe("buildHeroPixelSpriteMap", () => {
     const map = buildHeroPixelSpriteMap(meta, "mid", "mid.png");
 
     // Assert
-    const idle = map?.animations.idle.frames[0];
+    const idle = map?.animations.idle!.frames[0];
     expect(idle?.originY).toBe(8);
     // feet column 0.5 * 10 = 5 in the cell, the rect starts at 2
     expect(idle?.originX).toBe(3);
@@ -118,14 +118,14 @@ describe("buildHeroPixelSpriteMap", () => {
     const map = buildHeroPixelSpriteMap(meta, "mid", "mid.png");
 
     // Assert
-    const wide = map?.animations.attack.frames[1];
+    const wide = map?.animations.attack!.frames[1];
     // the slot starts at column 1 (x 10), the feet at 10 + 5 and the rect at 10
     expect(wide?.originX).toBe(5);
     expect(wide?.w).toBe(18);
     expect(wide?.isWide).toBe(true);
     expect(wide?.widthMultiplier).toBe(2);
-    expect(map?.animations.attack.frames[0].isWide).toBe(false);
-    expect(map?.animations.attack.supportsWide).toBe(true);
+    expect(map?.animations.attack!.frames[0].isWide).toBe(false);
+    expect(map?.animations.attack!.supportsWide).toBe(true);
   });
 
   it("should put the feet at the same relative cell position in the half-size hi-8bit tier", () => {
@@ -137,8 +137,8 @@ describe("buildHeroPixelSpriteMap", () => {
     const mid = buildHeroPixelSpriteMap(meta, "mid", "mid.png");
 
     // Assert
-    const lowIdle = low?.animations.idle.frames[0];
-    const midIdle = mid?.animations.idle.frames[0];
+    const lowIdle = low?.animations.idle!.frames[0];
+    const midIdle = mid?.animations.idle!.frames[0];
     const lowFeet = ((lowIdle?.x ?? 0) + (lowIdle?.originX ?? 0)) / (low?.meta.cellWidth ?? 1);
     const midFeet = ((midIdle?.x ?? 0) + (midIdle?.originX ?? 0)) / (mid?.meta.cellWidth ?? 1);
     expect(lowFeet).toBe(0.5);
@@ -169,9 +169,9 @@ describe("buildHeroPixelSpriteMap", () => {
     const map = buildHeroPixelSpriteMap(meta, "mid", "mid.png");
 
     // Assert
-    expect(map?.animations.attack.frameDuration).toBe(5);
-    expect(map?.animations.attack.loop).toBe(false);
-    expect(map?.animations.idle.loop).toBe(true);
+    expect(map?.animations.attack!.frameDuration).toBe(5);
+    expect(map?.animations.attack!.loop).toBe(false);
+    expect(map?.animations.idle!.loop).toBe(true);
   });
 
   it("should alias run and move so either name resolves", () => {
@@ -185,8 +185,8 @@ describe("buildHeroPixelSpriteMap", () => {
     const map = meta ? buildHeroPixelSpriteMap(meta, "mid", "mid.png") : null;
 
     // Assert
-    expect(map?.animations.move.name).toBe("move");
-    expect(map?.animations.move.frames).toEqual(map?.animations.run.frames);
+    expect(map?.animations.move!.name).toBe("move");
+    expect(map?.animations.move!.frames).toEqual(map?.animations.run!.frames);
   });
 
   it("should return null for a tier the meta does not carry", () => {
@@ -212,7 +212,7 @@ describe("buildHeroPixelSpriteMap", () => {
     const map = meta ? buildHeroPixelSpriteMap(meta, "mid", "mid.png") : null;
 
     // Assert
-    const frame = map?.animations.attack.frames[1];
+    const frame = map?.animations.attack!.frames[1];
     expect([frame?.x, frame?.y, frame?.w, frame?.h]).toEqual([10, 8, 20, 8]);
   });
 });
