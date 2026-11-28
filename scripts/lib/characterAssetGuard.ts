@@ -1,4 +1,8 @@
 import path from "node:path";
+import { realpathSync } from "node:fs";
+
+/** Resolves symlinks in a path. Injected so the guard stays pure and testable. */
+export type RealpathFn = (absolutePath: string) => string;
 
 /** File extensions the dev-server character asset middleware may serve. */
 export const CHARACTER_ASSET_EXTENSIONS: readonly string[] = [".png", ".json"];
@@ -24,13 +28,15 @@ export function isInsideDirectory(base: string, candidate: string): boolean {
 /**
  * Resolves a dev-server request URL under `/assets/characters/` to a file inside `baseDir`.
  *
- * Pure: the filesystem is reached only through `isFile`, so the guard can be tested with a fake.
- * Order of checks: decode, containment (plain path, then the alias), extension allowlist, existence.
+ * Pure: the filesystem is reached only through `isFile` and `realpath`, so the guard can be tested with fakes.
+ * Order of checks: decode, containment (plain path, then the alias), extension allowlist, existence,
+ * and finally containment of the symlink-resolved real paths (so a link inside the base cannot point outside it).
  */
 export function resolveCharacterAssetRequest(
   baseDir: string,
   requestUrl: string,
   isFile: (absolutePath: string) => boolean,
+  realpath: RealpathFn = realpathSync,
 ): CharacterAssetResolution {
   const withoutQuery = requestUrl.slice(CHARACTER_ASSET_URL_PREFIX.length).split("?")[0] ?? "";
 
@@ -52,7 +58,7 @@ export function resolveCharacterAssetRequest(
     return { kind: "forbidden" };
   }
   if (isFile(primary.filePath)) {
-    return { kind: "found", filePath: primary.filePath };
+    return confirmOnDisk(baseDir, primary.filePath, realpath);
   }
 
   // Alias: aurelia_1_low -> aurelia_level_1_low.
@@ -62,10 +68,23 @@ export function resolveCharacterAssetRequest(
     return { kind: "forbidden" };
   }
   if (isFile(alias.filePath)) {
-    return { kind: "found", filePath: alias.filePath };
+    return confirmOnDisk(baseDir, alias.filePath, realpath);
   }
 
   return { kind: "missing" };
+}
+
+/** Re-checks containment on symlink-resolved paths. Any failure to resolve counts as forbidden. */
+function confirmOnDisk(baseDir: string, filePath: string, realpath: RealpathFn): CharacterAssetResolution {
+  try {
+    const realBase = realpath(path.resolve(baseDir));
+    const realFile = realpath(filePath);
+    return isInsideDirectory(realBase, realFile)
+      ? { kind: "found", filePath }
+      : { kind: "forbidden" };
+  } catch {
+    return { kind: "forbidden" };
+  }
 }
 
 type GuardedPath = { readonly kind: "inside"; readonly filePath: string } | { readonly kind: "outside" };

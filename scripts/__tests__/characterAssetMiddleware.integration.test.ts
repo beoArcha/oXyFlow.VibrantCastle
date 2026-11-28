@@ -23,7 +23,11 @@ function recordResponse(): IRecordedResponse {
       callback();
     },
   });
-  const finished = new Promise<void>((resolve) => sink.once("finish", () => resolve()));
+  const finished = new Promise<void>((resolve) => {
+    sink.once("finish", () => {
+      resolve();
+    });
+  });
   const fake = Object.assign(sink, {
     statusCode: 200,
     setHeader(name: string, value: string) {
