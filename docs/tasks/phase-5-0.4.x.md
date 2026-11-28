@@ -1024,6 +1024,14 @@ The cards below fix the real issues and record the accepted false positives in o
   3. `useEngineUiSnapshot(engine)` wraps `useSyncExternalStore`. The four contexts memoize on the snapshot plus local state only; all counters and their disable comments are gone. The narration `subAnim` flag stays explicit UI state.
   4. Tests: unit tests for snapshot identity, freezing and the per-step allocation guard; BDT integration tests for inventory equip, skill unlock, vitals, no re-render without a notify, the selection reset on a character switch, and key / pad rebinding.
 
+### VC-244 · Pause button needs two clicks
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Goal:** clicking the header pause button (`#top-pause-btn`) pauses on the very first click and resumes on the second, without requiring a prior interaction.
+- **Root cause:** `GameLayout.Root` wired `onInteract` (`initializeAudio`) to `onPointerDown`. On the first press on `#top-pause-btn`, `pointerdown` bubbled to `#game-root-container`, initialized audio (`isAudioInitialized = true`), and unmounted `#top-audio-btn` immediately to the right of `#top-pause-btn` in the right-aligned header `Actions` flex row. That shifted `#top-pause-btn` ~85 px to the right between `pointerdown` and `pointerup`, so `mouseup` landed on `<header>` outside the button and the browser never fired `click` on `#top-pause-btn`.
+- **Fix:**
+  1. Bind `onInteract` to `onClick` (alongside `onKeyDown`) in `GameLayout.Root` (`src/game-menu/layout/GameLayout.tsx`) so `#top-audio-btn` unmounts after the target button's `click` handler completes instead of mid-gesture during `pointerdown`.
+  2. Update `gameLayout.unit.test.tsx` to assert `onInteract` runs on `click`/`keydown` and not `pointerdown`, and add `pauseButtonFirstClick.integration.test.tsx` covering the full header pause/audio interaction.
+
 ---
 
 ## Z. Phase gate

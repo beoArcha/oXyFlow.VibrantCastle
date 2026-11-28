@@ -14,9 +14,10 @@ const GameLayoutRoot: React.FC<GameLayoutRootProps> = ({
   onInteract,
   className,
 }) => (
+  // Trigger onInteract on click (not pointerdown) so audio-prompt unmounting cannot shift header buttons mid-gesture.
   <div
     id="game-root-container"
-    onPointerDown={onInteract}
+    onClick={onInteract}
     onKeyDown={onInteract}
     className={cn(
       "h-screen h-dvh w-full flex flex-col bg-surface-darkest text-stone-100 select-none overflow-hidden",
