@@ -3,35 +3,15 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import fs from 'fs';
 import { defineConfig } from 'vite';
+import type { Plugin, ViteDevServer } from 'vite';
+import { createCharacterAssetMiddleware } from './scripts/lib/characterAssetMiddleware';
 
-function characterAssetsPlugin() {
+function characterAssetsPlugin(): Plugin {
   return {
     name: 'character-assets-serve',
-    configureServer(server: any) {
-      server.middlewares.use((req: any, res: any, next: any) => {
-        if (req.url && req.url.startsWith('/assets/characters/')) {
-          const relative = req.url.replace('/assets/characters/', '').split('?')[0];
-          let fullPath = path.join(import.meta.dirname, 'src/assets/characters', relative);
-
-          if (!fs.existsSync(fullPath)) {
-            // Handle aliases such as aurelia_1_low -> aurelia_level_1_low
-            const aliased = relative.replace(/_1_/, '_level_1_');
-            const aliasedPath = path.join(import.meta.dirname, 'src/assets/characters', aliased);
-            if (fs.existsSync(aliasedPath)) {
-              fullPath = aliasedPath;
-            }
-          }
-
-          if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
-            res.setHeader(
-              'Content-Type',
-              fullPath.endsWith('.json') ? 'application/json' : 'image/png'
-            );
-            return fs.createReadStream(fullPath).pipe(res);
-          }
-        }
-        next();
-      });
+    configureServer(server: ViteDevServer) {
+      const baseDir = path.join(import.meta.dirname, 'src/assets/characters');
+      server.middlewares.use(createCharacterAssetMiddleware(baseDir));
     },
   };
 }
