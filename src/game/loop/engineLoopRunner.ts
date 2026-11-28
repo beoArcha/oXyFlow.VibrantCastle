@@ -10,6 +10,8 @@ export interface IEngineLoopContext {
   fixedUpdate(stepMultiplier: number): void;
   snapshotPreviousPositions?(): void;
   renderFrame(alpha: number): void;
+  /** Dispatches UI notifications deferred during the frame's fixed steps. */
+  flushStateNotifications(): void;
   executeProtected(operationName: string, action: () => void): boolean;
   onFrameWorkMeasured?(workMs: number, nowMs: number): void;
   notifyStateChanged(): void;
@@ -64,6 +66,7 @@ export class EngineLoopRunner {
     this.context.logger.info("Starting GameEngine loop");
     this.isRunning = true;
     this.pendingWorkMs = 0;
+    this.context.notifyStateChanged();
 
     fpsManager.setTargetFps(this.context.getTargetFps());
     fpsManager.reset();
@@ -96,6 +99,7 @@ export class EngineLoopRunner {
 
   public stop(): void {
     this.context.logger.info("Stopping GameEngine loop");
+    const wasRunning = this.isRunning;
     this.isRunning = false;
     this.pendingWorkMs = 0;
 
@@ -107,6 +111,9 @@ export class EngineLoopRunner {
     }
 
     this.context.onLoopStop();
+    if (wasRunning) {
+      this.context.notifyStateChanged();
+    }
   }
 
   public tick(dtMultiplier: number = 1.0): void {
@@ -115,6 +122,7 @@ export class EngineLoopRunner {
       return;
     }
     this.context.fixedUpdate(dtMultiplier);
+    this.context.flushStateNotifications();
     this.context.renderFrame(1.0);
   }
 
@@ -152,6 +160,7 @@ export class EngineLoopRunner {
       }
       updateSteps++;
     }
+    this.context.flushStateNotifications();
 
     if (shouldRender) {
       const alpha = fpsManager.getInterpolationAlpha();

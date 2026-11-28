@@ -90,6 +90,8 @@ describe("SkillTreePanel Composite Integration Tests", () => {
     expect(p1).toBeDefined();
     p1.skillPoints = 5;
     p1.unlockedSkills = ["solar_spark"];
+    // Nothing is mounted yet: publish the direct mutation so the first render reads it.
+    gameEngine.notifyReact();
 
     const rendered = await renderIntoDom(
       <IntegrationTestProviders defaultLanguage="en">

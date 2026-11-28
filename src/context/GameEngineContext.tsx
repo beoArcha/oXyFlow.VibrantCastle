@@ -9,16 +9,17 @@ import { Player, Enemy } from "@game/types";
 import { LocationId, LocationDefinition, ALL_LOCATIONS } from "@game/locations";
 import defaultGameEngine, { GameEngine } from "@game/loop/engine";
 import { MissingContextProviderError } from "@lib/errors";
+import type { DeepReadonly } from "@lib/deepReadonly";
 import { BaseProviderProps } from "./IContext";
-import { useEngineSubscription } from "./hooks/useEngineSubscription";
+import { useEngineUiSnapshot } from "./hooks/useEngineUiSnapshot";
 import { useSafeTimeout } from "./hooks/useSafeTimeout";
 
 export interface GameEngineContextValue {
   engine: GameEngine;
   p1: Player | undefined;
   p2: Player | undefined;
-  players: Player[];
-  enemies: Enemy[];
+  players: readonly Player[];
+  enemies: readonly Enemy[];
   isVictory: boolean;
   isDefeat: boolean;
   /** A hero overlaps an interact portal: the HUD shows the prompt badge (VC-157). */
@@ -28,7 +29,7 @@ export interface GameEngineContextValue {
   setPaused: (paused: boolean) => void;
   togglePause: (forceState?: boolean) => boolean;
   currentLocationId: LocationId;
-  currentLocation: LocationDefinition;
+  currentLocation: DeepReadonly<LocationDefinition>;
   availableLocations: LocationDefinition[];
   narration: string;
   subAnim: boolean;
@@ -63,15 +64,10 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
   children,
   engine = defaultGameEngine,
 }) => {
-  const [tick, setTick] = useState(0);
+  const snapshot = useEngineUiSnapshot(engine);
+  // Narration "pop" animation flag: UI-only timing state, not engine state.
   const [subAnim, setSubAnim] = useState(false);
   const { setSafeTimeout } = useSafeTimeout();
-
-  const syncFromEngine = useCallback(() => {
-    setTick((prev) => prev + 1);
-  }, []);
-
-  useEngineSubscription(syncFromEngine, engine);
 
   const setPaused = useCallback(
     (paused: boolean) => {
@@ -134,26 +130,24 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
     [engine, setSafeTimeout]
   );
 
-  const value = useMemo<GameEngineContextValue>(() => {
-    const players = [...engine.players];
-    const enemies = [...engine.enemies];
-    return {
+  const value = useMemo<GameEngineContextValue>(
+    () => ({
       engine,
-      p1: players[0],
-      p2: players[1],
-      players,
-      enemies,
-      isVictory: engine.isVictory,
-      isDefeat: engine.isDefeat,
-      interactPromptVisible: engine.isInteractPromptVisible,
-      isPaused: engine.isPaused,
-      isRunning: engine.isRunning,
+      p1: snapshot.players[0],
+      p2: snapshot.players[1],
+      players: snapshot.players,
+      enemies: snapshot.enemies,
+      isVictory: snapshot.isVictory,
+      isDefeat: snapshot.isDefeat,
+      interactPromptVisible: snapshot.interactPromptVisible,
+      isPaused: snapshot.isPaused,
+      isRunning: snapshot.isRunning,
       setPaused,
       togglePause,
-      currentLocationId: engine.currentLocationId,
-      currentLocation: engine.currentLocation,
+      currentLocationId: snapshot.currentLocationId,
+      currentLocation: snapshot.currentLocation,
       availableLocations: ALL_LOCATIONS,
-      narration: engine.currentNarrationText,
+      narration: snapshot.narration,
       subAnim,
       restart,
       restartFromCheckpoint,
@@ -163,23 +157,23 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
       setPlayerCharacter,
       swapCharacters,
       triggerNarration,
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    tick,
-    subAnim,
-    engine,
-    setPaused,
-    togglePause,
-    restart,
-    restartFromCheckpoint,
-    loadLocation,
-    advanceLocation,
-    consumeQuickPotion,
-    setPlayerCharacter,
-    swapCharacters,
-    triggerNarration,
-  ]);
+    }),
+    [
+      snapshot,
+      subAnim,
+      engine,
+      setPaused,
+      togglePause,
+      restart,
+      restartFromCheckpoint,
+      loadLocation,
+      advanceLocation,
+      consumeQuickPotion,
+      setPlayerCharacter,
+      swapCharacters,
+      triggerNarration,
+    ]
+  );
 
   return (
     <GameEngineContext.Provider value={value}>

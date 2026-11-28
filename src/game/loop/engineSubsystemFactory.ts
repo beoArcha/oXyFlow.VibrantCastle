@@ -51,6 +51,7 @@ export interface IEngineSubsystemHost extends IEngineContextHost {
   fixedUpdate(mult: number): void;
   snapshotPreviousPositions(): void;
   renderFrame(alpha: number): void;
+  flushStateNotifications(): void;
   usePlayerPotion(pIdx: number, sIdx: number): boolean;
 }
 
@@ -176,6 +177,7 @@ export function createEngineControllers(
     fixedUpdate: (mult) => host.fixedUpdate(mult),
     snapshotPreviousPositions: () => { host.snapshotPreviousPositions(); },
     renderFrame: (alpha) => host.renderFrame(alpha),
+    flushStateNotifications: () => host.flushStateNotifications(),
     executeProtected: (op, action) => circuitBreaker.execute(op, action),
     onFrameWorkMeasured: (workMs, nowMs) => host.onFrameWorkMeasured?.(workMs, nowMs),
     notifyStateChanged: () => {

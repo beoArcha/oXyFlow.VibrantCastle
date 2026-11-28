@@ -70,7 +70,7 @@ graph TD
 
 ### 2.2. Outbound State Flow
 The engine communicates with React Context through two decoupled channels:
-1. **Continuous State Stream (60Hz Tick)**: Immutable `StateSnapshot` exposed to Context consumers.
+1. **Continuous State Stream**: the immutable `GameEngine.getUiSnapshot()`, rebuilt lazily after a `notifyReact()` (never per fixed step) and read by contexts through `useSyncExternalStore`.
 2. **Discrete Domain Event Stream**: `eventBus.emit(eventType, payload)` notifying sound, narrative, and UI listeners with error isolation.
 
 ---

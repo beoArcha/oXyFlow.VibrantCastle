@@ -42,8 +42,11 @@ import { defaultLocationAssetLifecycle } from "../locations/locationAssetLifecyc
 import { defaultParallaxLoadQueue, resolveDefaultParallaxConcurrency } from "../parallax/loading";
 import { defaultParallaxRegistry } from "../parallax/registry";
 import type { DeviceParallaxSignals } from "../parallax/parallaxQualityHeuristic";
+import { EngineUiSnapshot, EngineUiSnapshotStore } from "./engineUiSnapshot";
+import { EngineStateNotifier } from "./engineStateNotifier";
 
 export type { IGameDependencies };
+export type { EngineUiSnapshot };
 
 /**
  * Core Game Engine and Orchestrator Facade.
@@ -86,7 +89,11 @@ export class GameEngine implements IEngineSubsystemHost {
   public defaultPrimaryCharacter: "valen" | "aurelia" = "valen";
 
   // React listener callbacks & metrics
-  private readonly stateListeners: Set<() => void> = new Set();
+  private readonly uiSnapshots: EngineUiSnapshotStore = new EngineUiSnapshotStore();
+  private readonly stateNotifier: EngineStateNotifier = new EngineStateNotifier(
+    () => this.uiSnapshots.invalidate(),
+    (err, listenerCount) => this.logger.error("Error in engine state listener:", { listenerCount }, err)
+  );
   private uiSyncTimer: number = 0;
   public simulationTicks: number = 0;
 
@@ -123,9 +130,15 @@ export class GameEngine implements IEngineSubsystemHost {
   public get environmentCollisions(): IEnvironmentCollisionSystem { return this.environmentCollisionSystem; }
 
   public get currentLocationId(): LocationId { return this.c.levelLifecycleManager.currentLocationId; }
-  public set currentLocationId(val: LocationId) { this.c.levelLifecycleManager.currentLocationId = val; }
+  public set currentLocationId(val: LocationId) {
+    this.c.levelLifecycleManager.currentLocationId = val;
+    this.notifyReact();
+  }
   public get currentLocation(): LocationDefinition { return this.c.levelLifecycleManager.currentLocation; }
-  public set currentLocation(val: LocationDefinition) { this.c.levelLifecycleManager.currentLocation = val; }
+  public set currentLocation(val: LocationDefinition) {
+    this.c.levelLifecycleManager.currentLocation = val;
+    this.notifyReact();
+  }
   public get levelWidth(): number { return this.c.levelLifecycleManager.levelWidth; }
   public set levelWidth(val: number) { this.c.levelLifecycleManager.levelWidth = val; }
   public get levelHeight(): number { return this.c.levelLifecycleManager.levelHeight; }
@@ -133,9 +146,15 @@ export class GameEngine implements IEngineSubsystemHost {
   public get spawnPoint(): { x: number; y: number } { return this.c.levelLifecycleManager.spawnPoint; }
   public set spawnPoint(val: { x: number; y: number }) { this.c.levelLifecycleManager.spawnPoint = val; }
   public get isVictory(): boolean { return this.c.levelLifecycleManager.isVictory; }
-  public set isVictory(val: boolean) { this.c.levelLifecycleManager.isVictory = val; }
+  public set isVictory(val: boolean) {
+    this.c.levelLifecycleManager.isVictory = val;
+    this.notifyReact();
+  }
   public get isDefeat(): boolean { return this.c.levelLifecycleManager.isDefeat; }
-  public set isDefeat(val: boolean) { this.c.levelLifecycleManager.isDefeat = val; }
+  public set isDefeat(val: boolean) {
+    this.c.levelLifecycleManager.isDefeat = val;
+    this.notifyReact();
+  }
   public get isLevelTransitionPending(): boolean { return this.c.levelLifecycleManager.isLevelTransitionPending; }
   public set isLevelTransitionPending(val: boolean) { this.c.levelLifecycleManager.isLevelTransitionPending = val; }
   public get portalCooldownTimer(): number { return this.c.levelLifecycleManager.portalCooldownTimer; }
@@ -231,23 +250,30 @@ export class GameEngine implements IEngineSubsystemHost {
   }
 
   public registerStateListener(cb: () => void): () => void {
-    this.stateListeners.add(cb);
-    return () => this.stateListeners.delete(cb);
+    return this.stateNotifier.subscribe(cb);
   }
 
   public clearAllListeners(): void {
-    this.stateListeners.clear();
+    this.stateNotifier.clear();
     this.eventBus.clear();
   }
 
+  /**
+   * Returns the same frozen snapshot until the next `notifyReact()`, then a fresh copy.
+   * Suitable as a `useSyncExternalStore` getSnapshot.
+   */
+  public getUiSnapshot(): EngineUiSnapshot {
+    return this.uiSnapshots.read(this);
+  }
+
+  /** Inside a fixed step this only marks the state stale; see `flushStateNotifications()`. */
   public notifyReact(): void {
-    this.stateListeners.forEach((cb) => {
-      try {
-        cb();
-      } catch (err) {
-        this.logger.error("Error in engine state listener:", { listenerCount: this.stateListeners.size }, err);
-      }
-    });
+    this.stateNotifier.notify();
+  }
+
+  /** Dispatches the notifications deferred by fixed steps; the loop calls it once per frame. */
+  public flushStateNotifications(): void {
+    this.stateNotifier.flush();
   }
 
   public checkAndUpdateVitalsSnapshot(): boolean {
@@ -312,6 +338,7 @@ export class GameEngine implements IEngineSubsystemHost {
 
   public resetNarration(): void {
     this.narrationSystem.reset();
+    this.notifyReact();
   }
 
   public triggerNarration(key: string): void {
@@ -349,6 +376,10 @@ export class GameEngine implements IEngineSubsystemHost {
   }
 
   public fixedUpdate(stepMultiplier: number = 1.0): void {
+    this.stateNotifier.runDeferred(() => this.runFixedStep(stepMultiplier));
+  }
+
+  private runFixedStep(stepMultiplier: number): void {
     this.snapshotPreviousPositions();
     const effectiveDt = stepMultiplier * (debugManager.state.timeScale || 1.0);
     this.simulationTicks += effectiveDt;

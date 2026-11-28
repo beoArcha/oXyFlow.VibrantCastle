@@ -5,11 +5,15 @@ import React, {
   useEffect,
   useCallback,
   useMemo,
+  useSyncExternalStore,
 } from "react";
 import { InputMap, PlayerId, GamepadBindingMap } from "@game/types";
 import {
   gameInputs,
   ConnectedGamepadInfo,
+  type InputBindingsSnapshot,
+  type KeyboardBindingsView,
+  type GamepadBindingsView,
 } from "@game/loop/input";
 import { MissingContextProviderError } from "@lib/errors";
 import { BaseProviderProps } from "./IContext";
@@ -72,6 +76,14 @@ export function resetGamepadBindings(playerId?: PlayerId): void {
   gameInputs.resetToDefaults(playerId);
 }
 
+function subscribeToBindings(onStoreChange: () => void): () => void {
+  return gameInputs.onBindingsChange(onStoreChange);
+}
+
+function readBindingsSnapshot(): InputBindingsSnapshot {
+  return gameInputs.getBindingsSnapshot();
+}
+
 function readConnectedGamepads(): ConnectedGamepadInfo[] {
   return gameInputs.getConnectedGamepads().map((pad) => ({
     index: pad.index,
@@ -82,13 +94,13 @@ function readConnectedGamepads(): ConnectedGamepadInfo[] {
 }
 
 export interface ControlsContextValue {
-  p1Keyboard: Record<keyof InputMap, string[]>;
-  p2Keyboard: Record<keyof InputMap, string[]>;
-  p1Gamepad: GamepadBindingMap;
-  p2Gamepad: GamepadBindingMap;
+  p1Keyboard: KeyboardBindingsView;
+  p2Keyboard: KeyboardBindingsView;
+  p1Gamepad: GamepadBindingsView;
+  p2Gamepad: GamepadBindingsView;
   connectedGamepads: ConnectedGamepadInfo[];
-  getKeyboardBindings: (playerId: PlayerId) => Record<keyof InputMap, string[]>;
-  getGamepadBindings: (playerId: PlayerId) => GamepadBindingMap;
+  getKeyboardBindings: (playerId: PlayerId) => KeyboardBindingsView;
+  getGamepadBindings: (playerId: PlayerId) => GamepadBindingsView;
   setKeyboardBinding: (
     playerId: PlayerId,
     action: keyof InputMap,
@@ -125,15 +137,12 @@ export type ControlsProviderProps = BaseProviderProps;
 export const ControlsProvider: React.FC<ControlsProviderProps> = ({
   children,
 }) => {
-  const [bindingsRevision, setBindingsRevision] = useState(0);
+  const bindings = useSyncExternalStore(subscribeToBindings, readBindingsSnapshot, readBindingsSnapshot);
   const [connectedGamepads, setConnectedGamepads] = useState<
     ConnectedGamepadInfo[]
   >(() => readConnectedGamepads());
 
   useEffect(() => {
-    const unsubBindings = gameInputs.onBindingsChange(() => {
-      setBindingsRevision((prev) => prev + 1);
-    });
     const unsubGamepad = gameInputs.onGamepadChange((connected, pad) => {
       setConnectedGamepads((prev) => {
         const filtered = prev.filter((p) => p.index !== pad.index);
@@ -141,22 +150,17 @@ export const ControlsProvider: React.FC<ControlsProviderProps> = ({
       });
     });
 
-    return () => {
-      unsubBindings();
-      unsubGamepad();
-    };
+    return unsubGamepad;
   }, []);
 
   const getKeyboardBindings = useCallback(
-    (playerId: PlayerId) => ({ ...gameInputs.getKeyboardBindings(playerId) }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [bindingsRevision]
+    (playerId: PlayerId) => bindings.keyboard[playerId],
+    [bindings]
   );
 
   const getGamepadBindings = useCallback(
-    (playerId: PlayerId) => ({ ...gameInputs.getGamepadBindings(playerId) }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [bindingsRevision]
+    (playerId: PlayerId) => bindings.gamepad[playerId],
+    [bindings]
   );
 
   const setKeyboardBinding = useCallback(
@@ -206,17 +210,12 @@ export const ControlsProvider: React.FC<ControlsProviderProps> = ({
     gameInputs.setMenuCapture(captured);
   }, []);
 
-  const value = useMemo<ControlsContextValue>(() => {
-    const p1Keyboard = { ...gameInputs.getKeyboardBindings(PlayerId.Player1) };
-    const p2Keyboard = { ...gameInputs.getKeyboardBindings(PlayerId.Player2) };
-    const p1Gamepad = { ...gameInputs.getGamepadBindings(PlayerId.Player1) };
-    const p2Gamepad = { ...gameInputs.getGamepadBindings(PlayerId.Player2) };
-
-    return {
-      p1Keyboard,
-      p2Keyboard,
-      p1Gamepad,
-      p2Gamepad,
+  const value = useMemo<ControlsContextValue>(
+    () => ({
+      p1Keyboard: bindings.keyboard[PlayerId.Player1],
+      p2Keyboard: bindings.keyboard[PlayerId.Player2],
+      p1Gamepad: bindings.gamepad[PlayerId.Player1],
+      p2Gamepad: bindings.gamepad[PlayerId.Player2],
       connectedGamepads,
       getKeyboardBindings,
       getGamepadBindings,
@@ -227,19 +226,20 @@ export const ControlsProvider: React.FC<ControlsProviderProps> = ({
       resetBindings,
       resetControlsToDefaults: resetBindings,
       setMenuCapture,
-    };
-  }, [
-    bindingsRevision,
-    connectedGamepads,
-    getKeyboardBindings,
-    getGamepadBindings,
-    setKeyboardBinding,
-    setGamepadBinding,
-    rebindKeyboard,
-    rebindGamepad,
-    resetBindings,
-    setMenuCapture,
-  ]);
+    }),
+    [
+      bindings,
+      connectedGamepads,
+      getKeyboardBindings,
+      getGamepadBindings,
+      setKeyboardBinding,
+      setGamepadBinding,
+      rebindKeyboard,
+      rebindGamepad,
+      resetBindings,
+      setMenuCapture,
+    ]
+  );
 
   return (
     <ControlsContext.Provider value={value}>

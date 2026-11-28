@@ -1,6 +1,7 @@
 import { InputMap, PlayerId, GamepadBindingMap } from "../types";
 import { isValidIndex } from "../utils/isValidIndex";
 import defaultControlsJson from "@data/defaults/defaultControls.json";
+import { deepFreeze } from "@/lib/deepFreeze";
 
 export interface ConnectedGamepadInfo {
   index: number;
@@ -8,6 +9,22 @@ export interface ConnectedGamepadInfo {
   buttonsCount: number;
   axesCount: number;
 }
+
+/**
+ * Frozen copy of both players' keyboard and gamepad bindings.
+ * The same object is returned until a binding changes.
+ */
+export interface InputBindingsSnapshot {
+  /** Increases by one for every rebuilt snapshot. */
+  readonly revision: number;
+  readonly keyboard: Readonly<Record<PlayerId, KeyboardBindingsView>>;
+  readonly gamepad: Readonly<Record<PlayerId, GamepadBindingsView>>;
+}
+
+/** Read-only view of one player's keyboard bindings; the arrays are frozen. */
+export type KeyboardBindingsView = Readonly<Record<keyof InputMap, readonly string[]>>;
+/** Read-only view of one player's gamepad bindings. */
+export type GamepadBindingsView = Readonly<GamepadBindingMap>;
 
 /**
  * Handles keyboard and Gamepad (Controller) inputs for players on single-screen multiplayer.
@@ -22,6 +39,8 @@ export class GameInputEngine {
   private activeKeys: Set<string> = new Set();
   private gamepadListeners: ((connected: boolean, pad: ConnectedGamepadInfo) => void)[] = [];
   private bindingsListeners: (() => void)[] = [];
+  private bindingsSnapshot: InputBindingsSnapshot | null = null;
+  private bindingsRevision = 0;
 
   // Ergonomic separated keyboard bindings loaded from JSON
   private defaultKeyboardBindings: Record<PlayerId, Record<keyof InputMap, string[]>> = {
@@ -120,7 +139,22 @@ export class GameInputEngine {
   }
 
   private notifyBindingsListeners() {
+    // Drop the cached snapshot before the listeners run: they read it synchronously.
+    this.bindingsSnapshot = null;
     this.bindingsListeners.forEach(l => l());
+  }
+
+  /** Suitable as a `useSyncExternalStore` getSnapshot together with `onBindingsChange`. */
+  public getBindingsSnapshot(): InputBindingsSnapshot {
+    if (!this.bindingsSnapshot) {
+      this.bindingsRevision += 1;
+      this.bindingsSnapshot = deepFreeze({
+        revision: this.bindingsRevision,
+        keyboard: structuredClone(this.keyboardBindings),
+        gamepad: structuredClone(this.gamepadBindings),
+      });
+    }
+    return this.bindingsSnapshot;
   }
 
   public getConnectedGamepads(): Gamepad[] {
@@ -134,20 +168,22 @@ export class GameInputEngine {
     this.activeKeys.clear();
   }
 
-  public getKeyboardBindings(playerId: PlayerId): Record<keyof InputMap, string[]> {
-    return this.keyboardBindings[playerId];
+  /** Returns the frozen snapshot entry, never the live map, so callers cannot change bindings unnotified. */
+  public getKeyboardBindings(playerId: PlayerId): KeyboardBindingsView {
+    return this.getBindingsSnapshot().keyboard[playerId];
   }
 
   public setKeyboardBinding(playerId: PlayerId, action: keyof InputMap, keys: string[]) {
     this.keyboardBindings[playerId] = {
       ...this.keyboardBindings[playerId],
-      [action]: keys,
+      // Copy: the caller keeps its array, and a later write to it must not bypass the notification.
+      [action]: [...keys],
     };
     this.notifyBindingsListeners();
   }
 
-  public getGamepadBindings(playerId: PlayerId): GamepadBindingMap {
-    return this.gamepadBindings[playerId];
+  public getGamepadBindings(playerId: PlayerId): GamepadBindingsView {
+    return this.getBindingsSnapshot().gamepad[playerId];
   }
 
   public setGamepadBinding(playerId: PlayerId, action: keyof GamepadBindingMap, buttonIndex: number) {

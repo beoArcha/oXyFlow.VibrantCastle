@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { EngineBoundProviderProps } from "./IContext";
-import { useEngineSubscription } from "./hooks/useEngineSubscription";
+import { useEngineUiSnapshot } from "./hooks/useEngineUiSnapshot";
 import { InventoryContext, type InventoryContextValue } from "./hooks/useInventory";
 import { EquipmentState } from "@game/types";
 import { calculatePlayerDerivedStats } from "@game/logic/inventory";
@@ -17,29 +17,12 @@ export type InventoryProviderProps = EngineBoundProviderProps;
 export const InventoryProvider: React.FC<InventoryProviderProps> = ({ children, engine }) => {
   const isLoaded = true;
   const [activePlayerIndex, setActivePlayerIndex] = useState(0);
-  const [stateVersion, setStateVersion] = useState(0);
+  const snapshot = useEngineUiSnapshot(engine);
 
-  // Synchronize stateVersion with engine game loop ticks
-  useEngineSubscription(() => {
-    setStateVersion((v) => v + 1);
-  }, engine);
-
-  const activePlayer = useMemo(() => {
-    const raw = resolveActivePlayer(engine.players, activePlayerIndex, { allowFallback: true });
-    if (!raw) return undefined;
-    return {
-      ...raw,
-      inventory: raw.inventory
-        ? {
-            ...raw.inventory,
-            backpack: [...raw.inventory.backpack],
-            equipment: { ...raw.inventory.equipment },
-            quickPotions: [...raw.inventory.quickPotions],
-          }
-        : raw.inventory,
-    };
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
-  }, [engine.players, activePlayerIndex, stateVersion]);
+  const activePlayer = useMemo(
+    () => resolveActivePlayer(snapshot.players, activePlayerIndex, { allowFallback: true }),
+    [snapshot.players, activePlayerIndex]
+  );
 
   const activeInventory = useMemo(() => {
     return activePlayer?.inventory || null;
