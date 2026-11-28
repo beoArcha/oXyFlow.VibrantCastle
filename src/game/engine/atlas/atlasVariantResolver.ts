@@ -1,4 +1,5 @@
 import type { AssetQuality } from "../../types";
+import { ownGet } from "../../utils/safeKeys";
 
 const CHAINS: Record<AssetQuality, readonly AssetQuality[]> = {
   low: ["low", "mid", "high"],
@@ -18,7 +19,7 @@ export function resolveVariantTier<T>(
   const chain = CHAINS[requested];
   for (let i = 0; i < chain.length; i++) {
     const tier = chain[i];
-    if (variants[tier] && !failed?.has(tier)) return tier;
+    if (ownGet(variants, tier) && !failed?.has(tier)) return tier;
   }
   return null;
 }

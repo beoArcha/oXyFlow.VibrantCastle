@@ -1,4 +1,5 @@
 import { AssetError, ErrorCode } from "@lib/errors";
+import { isSafeKey } from "../../utils/safeKeys";
 
 /**
  * Contract of `<id>_tiles_meta.json`, written by the tileset compiler (`scripts/sprites/tilesets`).
@@ -67,13 +68,13 @@ function buildChoices(tiles: Record<string, TileCell>): Record<string, TileCell[
   const choices: Record<string, TileCell[]> = {};
   for (const name of Object.keys(tiles)) {
     const match = VARIANT_SUFFIX.exec(name);
-    if (match && match[1] in tiles) {
+    if (match && Object.hasOwn(tiles, match[1])) {
       (extras[match[1]] ??= []).push({ n: Number(match[2]), cell: tiles[name] });
     }
   }
   for (const name of Object.keys(tiles)) {
     const match = VARIANT_SUFFIX.exec(name);
-    if (match && match[1] in tiles) continue;
+    if (match && Object.hasOwn(tiles, match[1])) continue;
     const more = (extras[name] ?? []).sort((a, b) => a.n - b.n).map((e) => e.cell);
     choices[name] = [tiles[name], ...more];
   }
@@ -99,6 +100,7 @@ export function parseTilesetMeta(raw: unknown): TilesetMeta {
 
   const tiles: Record<string, TileCell> = {};
   for (const [name, cell] of Object.entries(raw.tiles)) {
+    if (!isSafeKey(name)) continue;
     if (!isRecord(cell) || !isIndex(cell.col) || !isIndex(cell.row)) throw corrupted(id, `tile '${name}' needs col and row`);
     if (cell.col >= raw.columns || cell.row >= raw.rows) throw corrupted(id, `tile '${name}' is outside the grid`);
     tiles[name] = { col: cell.col, row: cell.row };

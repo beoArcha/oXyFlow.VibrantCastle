@@ -1,5 +1,6 @@
 import { ISectionParser } from "./ISectionParser";
 import { IAtlasSlicingConfig, SlicingMethod, IFreeformFrameRect } from "../types";
+import { isSafeKey } from "../../../utils/safeKeys";
 
 export class SlicingParser implements ISectionParser<IAtlasSlicingConfig | undefined> {
   public readonly sectionName = "slicing";
@@ -61,6 +62,7 @@ export class SlicingParser implements ISectionParser<IAtlasSlicingConfig | undef
           if (!itemRaw || typeof itemRaw !== "object") return;
           const item = itemRaw as Record<string, unknown>;
           const id = String(item.id || `frame_${idx}`);
+          if (!isSafeKey(id)) return;
           const pivot = item.pivot && typeof item.pivot === "object" ? (item.pivot as Record<string, unknown>) : undefined;
           parsedFrames[id] = {
             id,
@@ -77,7 +79,7 @@ export class SlicingParser implements ISectionParser<IAtlasSlicingConfig | undef
         });
       } else {
         Object.entries(slicing.frames as Record<string, unknown>).forEach(([key, itemRaw]: [string, unknown], idx: number) => {
-          if (!itemRaw || typeof itemRaw !== "object") return;
+          if (!itemRaw || typeof itemRaw !== "object" || !isSafeKey(key)) return;
           const item = itemRaw as Record<string, unknown>;
           const id = String(item.id || key);
           const pivot = item.pivot && typeof item.pivot === "object" ? (item.pivot as Record<string, unknown>) : undefined;

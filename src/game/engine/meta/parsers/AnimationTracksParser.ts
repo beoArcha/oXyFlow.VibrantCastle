@@ -1,5 +1,6 @@
 import { ISectionParser } from "./ISectionParser";
 import { IAnimationTracks, IAnimationTrackMeta } from "../types";
+import { isSafeKey, ownGet } from "../../../utils/safeKeys";
 
 /** Keys of `layout` that describe sheet geometry, not animation tracks. */
 const NON_TRACK_LAYOUT_KEYS: ReadonlySet<string> = new Set(["ordering", "origin", "bodyBox"]);
@@ -21,7 +22,7 @@ export class AnimationTracksParser implements ISectionParser<IAnimationTracks> {
     const trackKeys = new Set<string>([
       ...Object.keys(rawAnimations),
       ...Object.keys(rawLayout).filter((k) => !NON_TRACK_LAYOUT_KEYS.has(k)),
-    ]);
+    ].filter(isSafeKey));
 
     // Fallback if no animations are defined: default single-frame idle
     if (trackKeys.size === 0) {
@@ -40,8 +41,8 @@ export class AnimationTracksParser implements ISectionParser<IAnimationTracks> {
     const animations: Record<string, IAnimationTrackMeta> = {};
 
     trackKeys.forEach((key) => {
-      const animDef = rawAnimations[key] || {};
-      const layoutDef = rawLayout[key] || {};
+      const animDef = ownGet<Record<string, unknown>>(rawAnimations, key) || {};
+      const layoutDef = ownGet<Record<string, unknown>>(rawLayout, key) || {};
 
       const row = Math.max(0, Number(animDef.row ?? layoutDef.row ?? 0));
       const frames = Math.max(1, Number(animDef.frames ?? layoutDef.frames ?? 1));

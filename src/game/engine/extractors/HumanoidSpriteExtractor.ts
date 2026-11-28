@@ -10,6 +10,7 @@ import {
 } from "./ISpriteSheetExtractor";
 import { PixelBoundsScanner } from "./PixelBoundsScanner";
 import { defaultAtlasSlicingEngine } from "../meta/slicing/AtlasSlicingEngine";
+import { isSafeKey } from "../../utils/safeKeys";
 
 /**
  * Extractor for humanoid characters with multiple animation rows and variable slot spans.
@@ -51,6 +52,7 @@ export class HumanoidSpriteExtractor
       : Array.from({ length: totalRows + 1 }, (_, i) => Math.round(i * baseRowH));
 
     for (const [animKey, animDef] of Object.entries(animDefinitions)) {
+      if (!isSafeKey(animKey)) continue;
       const row = Math.min(animDef.row ?? 0, Math.max(0, rowBoundaries.length - 2));
       const frameCount = animDef.frames ?? 1;
       const fps = animDef.fps ?? (animKey === "idle" ? 5 : animKey === "dash" ? 10 : 7);
@@ -192,6 +194,7 @@ export class HumanoidSpriteExtractor
 
     // 1. Process known animation tracks from meta.animations
     for (const [animKey, animDef] of Object.entries(animDefinitions)) {
+      if (!isSafeKey(animKey)) continue;
       const trackResolved = framesByTrack.get(animKey) || [];
       trackResolved.sort((a, b) => (a.frameIndex ?? 0) - (b.frameIndex ?? 0));
 
@@ -230,6 +233,7 @@ export class HumanoidSpriteExtractor
 
     // 2. Also register any additional tracks found in resolvedFrames not present in meta.animations
     for (const [trackName, trackResolved] of framesByTrack.entries()) {
+      if (!isSafeKey(trackName)) continue;
       if (!tracks[trackName] && trackResolved.length > 0) {
         trackResolved.sort((a, b) => (a.frameIndex ?? 0) - (b.frameIndex ?? 0));
         const fps = 8;

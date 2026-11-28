@@ -1,5 +1,6 @@
 import { ISectionParser } from "./ISectionParser";
 import { IStateMapping } from "../types";
+import { isSafeKey } from "../../../utils/safeKeys";
 
 export class StateMappingParser implements ISectionParser<IStateMapping | undefined> {
   public readonly sectionName = "states";
@@ -18,7 +19,7 @@ export class StateMappingParser implements ISectionParser<IStateMapping | undefi
 
     const states: Record<string, { animation: string }> = {};
 
-    Object.keys(rawStates).forEach((stateKey) => {
+    Object.keys(rawStates).filter(isSafeKey).forEach((stateKey) => {
       const stateItem = rawStates[stateKey];
       if (typeof stateItem === "object" && stateItem !== null && stateItem.animation) {
         states[stateKey] = { animation: String(stateItem.animation) };

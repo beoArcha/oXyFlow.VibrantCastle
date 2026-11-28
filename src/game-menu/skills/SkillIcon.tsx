@@ -1,4 +1,5 @@
 import React from "react";
+import { ownGet } from "@game/utils/safeKeys";
 import {
   Sun,
   Swords,
@@ -54,7 +55,7 @@ export const SkillIcon = ({
   size = 20,
   className = "",
 }: SkillIconProps): React.ReactElement => {
-  const config = SKILL_ICON_MAP[name] ?? DEFAULT_ICON_CONFIG;
+  const config = ownGet(SKILL_ICON_MAP, name) ?? DEFAULT_ICON_CONFIG;
   const Component = config.component;
 
   return <Component size={size} className={`${config.colorClass} ${className}`} />;

@@ -7,6 +7,7 @@ import {
 import { type EquipmentState, type InventoryState, type Item, type Player } from "@game/types";
 import { resolvePlayerTheme, type PlayerTheme } from "@styles/theme";
 import { clampPositiveInt } from "@lib/math";
+import { ownGet } from "@game/utils/safeKeys";
 import { getLogger } from "@lib/logger";
 import type {
   PlayerStatusVM,
@@ -41,7 +42,7 @@ export function resolvePlayerStatusVM(
 
   // The controlled duelist decides name, lore identity, and colour; the HUD settings only cover a snapshot without one.
   const theme = player.characterId
-    ? HERO_THEMES[player.characterId]
+    ? ownGet(HERO_THEMES, player.characterId) ?? resolvePlayerTheme(options.theme)
     : resolvePlayerTheme(options.theme);
   const fallbackCharacterId = theme === "crimson" ? "valen" : "aurelia";
   const characterId = player.characterId || fallbackCharacterId;
@@ -87,7 +88,7 @@ export function resolveSpellVM(
 ): SpellItemVM | null {
   if (!spellId) return null;
 
-  const def = SPELL_REGISTRY[spellId];
+  const def = ownGet(SPELL_REGISTRY, spellId);
   if (!def) {
     logger.warn(`Unknown spellId "${spellId}" in SPELL_REGISTRY`);
     return null;
@@ -153,7 +154,7 @@ export function resolveQuickBeltVM(
   if (!player) return null;
 
   const characterId = player.characterId ?? (options.playerNumber === 1 ? "valen" : "aurelia");
-  const theme = HERO_THEMES[characterId];
+  const theme = ownGet(HERO_THEMES, characterId) ?? resolvePlayerTheme();
 
   const primarySpell = resolveSpellVM(
     options.primarySpellId ?? player.primarySpellId,

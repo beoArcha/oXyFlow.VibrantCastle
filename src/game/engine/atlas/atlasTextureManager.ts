@@ -10,6 +10,7 @@ import type {
 } from "./atlasTypes";
 import type { ISpriteSourceFactory } from "../sprites/spriteSourceTypes";
 import type { ReleasableTexture } from "./svgRaster";
+import { isSafeKey } from "../../utils/safeKeys";
 
 export interface AtlasTextureDeps {
   /** Decoded PNG sheet if it is already cached. */
@@ -41,6 +42,7 @@ function readColumns(variant: AtlasVariant): number {
 function clampTracksToSingleColumn(rawAnims: Record<string, unknown>): Record<string, unknown> {
   const next: Record<string, unknown> = {};
   for (const [key, val] of Object.entries(rawAnims)) {
+    if (!isSafeKey(key)) continue;
     if (typeof val !== "object" || val === null) {
       next[key] = val;
       continue;

@@ -1,7 +1,8 @@
-import { SkillTreeNode, Player, SoundType, PlayerId, MagicCategory, MagicTriggerType } from "../types";
+import { SkillTreeNode, Player, SoundType, PlayerId, MagicCategory, MagicTriggerType, MagicSkill } from "../types";
 import { SPELL_REGISTRY } from "./magic";
 import { gameAudio } from "../engine/audioEngine";
 import { syncPlayerMaxStats } from "./inventory";
+import { ownGet } from "../utils/safeKeys";
 import skillsData from "@data/skills/skills.json";
 
 interface ISkillNodeJson {
@@ -31,7 +32,7 @@ interface ISkillNodeJson {
 
 function parseJsonToNodes(data: readonly ISkillNodeJson[], character: "valen" | "aurelia"): SkillTreeNode[] {
   return data.map(item => {
-    const spell = SPELL_REGISTRY[item.id] || {
+    const spell = ownGet(SPELL_REGISTRY, item.id) ?? {
       id: item.id,
       nameKey: item.nameKey,
       descriptionKey: item.descKey,
@@ -52,7 +53,7 @@ function parseJsonToNodes(data: readonly ISkillNodeJson[], character: "valen" | 
       projectileSpeed: item.projectileSpeed,
       shieldDurationFrames: item.shieldDurationFrames,
       autoIntervalFrames: item.autoIntervalFrames
-    };
+    } as MagicSkill;
 
     return {
       id: item.id,

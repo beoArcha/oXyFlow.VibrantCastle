@@ -10,6 +10,7 @@ import {
   ISpriteSheetExtractor,
 } from "./ISpriteSheetExtractor";
 import { defaultAtlasSlicingEngine } from "../meta/slicing/AtlasSlicingEngine";
+import { isSafeKey } from "../../utils/safeKeys";
 
 /**
  * Extractor for environmental & interactive game objects (lamps, portals, switches, chests).
@@ -47,6 +48,7 @@ export class ObjectSpriteExtractor
     let defaultAnim = "idle";
 
     for (const [animKey, animDef] of Object.entries(animDefinitions)) {
+      if (!isSafeKey(animKey)) continue;
       const row = animDef.row ?? 0;
       const frameCount = animDef.frames ?? totalCols;
       const fps = animDef.fps ?? 8;
@@ -129,6 +131,7 @@ export class ObjectSpriteExtractor
 
     // 1. Process defined tracks
     for (const [animKey, animDef] of Object.entries(animDefinitions)) {
+      if (!isSafeKey(animKey)) continue;
       const trackResolved = framesByTrack.get(animKey) || [];
       trackResolved.sort((a, b) => (a.frameIndex ?? 0) - (b.frameIndex ?? 0));
 
@@ -173,6 +176,7 @@ export class ObjectSpriteExtractor
 
     // 2. Also register any additional tracks found in resolvedFrames
     for (const [trackName, trackResolved] of framesByTrack.entries()) {
+      if (!isSafeKey(trackName)) continue;
       if (!animations[trackName] && trackResolved.length > 0) {
         trackResolved.sort((a, b) => (a.frameIndex ?? 0) - (b.frameIndex ?? 0));
         const fps = 8;
