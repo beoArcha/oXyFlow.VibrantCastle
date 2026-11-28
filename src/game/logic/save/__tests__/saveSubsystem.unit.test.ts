@@ -11,13 +11,34 @@ import { Enemy, Entity, SaveState, PlayerId, CollisionType } from "@game/types";
 import { ErrorCode } from "@lib/errors";
 import { createMockPlayer } from "@test-utils";
 
+function createBlankSaveState(): SaveState {
+  return {
+    timestamp: new Date().toISOString(),
+    p1Health: 0,
+    p1Mana: 0,
+    p1Stamina: 0,
+    p1Score: 0,
+    p1SkillPoints: 0,
+    p1UnlockedSkills: [],
+    p2Health: 0,
+    p2Mana: 0,
+    p2Stamina: 0,
+    p2Score: 0,
+    levelId: "",
+    activatedLevers: [],
+    defeatedEnemies: [],
+    checkpointX: 0,
+    checkpointY: 0,
+  };
+}
+
 describe("Save Subsystem (Decomposed Architecture)", () => {
   describe("SaveValidator (SRP: JSON validation & normalization)", () => {
     const validator = new SaveValidator();
 
     it("rejects non-string or empty input", () => {
       expect(validator.parseSaveJson("").ok).toBe(false);
-      expect(Reflect.apply(validator.parseSaveJson, validator, [null]).ok).toBe(false);
+      expect(Reflect.apply((raw: string) => validator.parseSaveJson(raw), undefined, [null]).ok).toBe(false);
     });
 
     it("rejects non-object or array input", () => {
@@ -311,11 +332,7 @@ describe("Save Subsystem (Decomposed Architecture)", () => {
       };
 
       const storage = new SaveStorage("slot_quota", () => quotaStorage);
-      const saveRes = storage.saveStateToStorage({
-        timestamp: new Date().toISOString(), p1Health: 0, p1Mana: 0, p1Stamina: 0, p1Score: 0,
-        p1SkillPoints: 0, p1UnlockedSkills: [], p2Health: 0, p2Mana: 0, p2Stamina: 0,
-        p2Score: 0, levelId: "", activatedLevers: [], defeatedEnemies: [], checkpointX: 0, checkpointY: 0,
-      });
+      const saveRes = storage.saveStateToStorage(createBlankSaveState());
       expect(saveRes.ok).toBe(false);
       if (!saveRes.ok) {
         expect(saveRes.error.code).toBe(ErrorCode.SAVE_STORAGE_QUOTA_EXCEEDED);
@@ -327,20 +344,21 @@ describe("Save Subsystem (Decomposed Architecture)", () => {
     const exporter = new SaveExporter();
 
     it("returns Err with SAVE_WRITE_FAILED in headless/non-DOM environment without throwing", () => {
-      const origDoc = globalThis.document;
+      const hadDocument = Object.prototype.hasOwnProperty.call(globalThis, "document");
+      const origDoc: unknown = Reflect.get(globalThis, "document");
       try {
         Reflect.deleteProperty(globalThis, "document");
-        const res = exporter.exportToFile({
-          timestamp: new Date().toISOString(), p1Health: 0, p1Mana: 0, p1Stamina: 0, p1Score: 0,
-          p1SkillPoints: 0, p1UnlockedSkills: [], p2Health: 0, p2Mana: 0, p2Stamina: 0,
-          p2Score: 0, levelId: "", activatedLevers: [], defeatedEnemies: [], checkpointX: 0, checkpointY: 0,
-        });
+        const res = exporter.exportToFile(createBlankSaveState());
         expect(res.ok).toBe(false);
         if (!res.ok) {
           expect(res.error.code).toBe(ErrorCode.SAVE_WRITE_FAILED);
         }
       } finally {
-        if (origDoc !== undefined) globalThis.document = origDoc;
+        if (hadDocument) {
+          Reflect.set(globalThis, "document", origDoc);
+        } else {
+          Reflect.deleteProperty(globalThis, "document");
+        }
       }
     });
   });
