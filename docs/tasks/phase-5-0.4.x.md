@@ -429,9 +429,10 @@ The cards are in sections B2 to I below.
 ## K. Playtest polish & UI/devtools fixes (from VC-089)
 
 ### VC-190 · Sync initial player max HP/MP/Stamina with equipped starter gear
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** HUD vitals and Inventory derived stats show identical max HP, Mana, and Stamina right from initial spawn.
 - **Description:** observed in VC-089 playtest: on fresh load in `courtyard`, the HUD shows `115 / 115` HP, `90 / 90` Mana, `115 / 115` Stamina while `InventoryStats` (`calculatePlayerDerivedStats`) displays `115 / 190`, `90 / 125`, `115 / 135`.
+- **Decision:** `LevelDesigner.createPlayerEntity` runs the existing `syncPlayerMaxStats` (gear + skills, no duplicated formula) once on creation. A fresh spawn starts with current HP/MP/Stamina at the gear-aware max (full). The VC-213 respawn rule in `createLocationState` is unchanged; it reads the already synced `maxHealth`/`maxMana`/`maxStamina`, so a dead hero also respawns at the gear-aware max.
 - **How (AI):** call the derived-stats recomputation/sync on initial player creation or level reset in `src/game/` (keeping HP/MP/Stamina clamped to max) and add a unit test asserting HUD snapshot and `calculatePlayerDerivedStats` match on spawn.
 
 ### VC-191 · Keep Inventory item inspector visible above the fold at 1280×800

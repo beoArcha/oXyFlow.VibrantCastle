@@ -1,6 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { LevelDesigner } from "../levels";
 import { PlayerId } from "../../types";
+import { calculatePlayerDerivedStats } from "../../logic/inventory";
 
 describe("LevelDesigner Character Selection and Instantiation", () => {
   it("creates Valen with solar_flare and prismatic_shield spells", () => {
@@ -52,5 +53,26 @@ describe("LevelDesigner Character Selection and Instantiation", () => {
     expect(state.players[1].characterId).toBe("valen");
     expect(state.players[1].characterName).toBe("Valen");
     expect(state.players[1].primarySpellId).toBe("solar_flare");
+  });
+});
+
+describe("LevelDesigner fresh spawn vitals (VC-190)", () => {
+  it("sets max HP/Mana/Stamina from calculatePlayerDerivedStats including starter gear", () => {
+    const state = LevelDesigner.createLocationState("courtyard", false);
+    const player = state.players[0];
+    const derived = calculatePlayerDerivedStats(player);
+
+    expect(player.maxHealth).toBe(derived.maxHp);
+    expect(player.maxMana).toBe(derived.maxMana);
+    expect(player.maxStamina).toBe(derived.maxStamina);
+    expect(player.maxHealth).toBeGreaterThan(115);
+  });
+
+  it("starts current vitals full at the gear-aware max", () => {
+    const player = LevelDesigner.createPlayerEntity(PlayerId.Player1, "valen", 0, 0);
+
+    expect(player.health).toBe(player.maxHealth);
+    expect(player.mana).toBe(player.maxMana);
+    expect(player.stamina).toBe(player.maxStamina);
   });
 });
