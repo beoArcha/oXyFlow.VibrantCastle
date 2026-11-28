@@ -166,7 +166,7 @@ export class AtlasTextureManager {
   public ownsUrl(url: string): boolean {
     for (const slot of this.slots.values()) {
       for (const variant of Object.values(slot.entry.variants)) {
-        if (variant?.src === url) return true;
+        if (variant.src === url) return true;
       }
     }
     return false;

@@ -210,8 +210,8 @@ export class ParallaxBackdropRenderer {
     viewportHeight: number
   ): void {
     const worldId = location.worldId || location.id;
-    const topColor = location.theme?.bgGradientTop || "#1c0b05";
-    const bottomColor = location.theme?.bgGradientBottom || "#0a0301";
+    const topColor = location.theme.bgGradientTop || "#1c0b05";
+    const bottomColor = location.theme.bgGradientBottom || "#0a0301";
     prepareLinearGradientSpec(this.fallbackGradientSpec, "fallback_", worldId, topColor, bottomColor, viewportHeight);
 
     ctx.save();
@@ -260,8 +260,8 @@ export class ParallaxBackdropRenderer {
     viewportHeight: number
   ): void {
     const worldId = location.worldId || location.id;
-    const topColor = location.theme?.bgGradientTop || (worldId === "thorn_chasm" ? "#14041a" : "#2a150b");
-    const bottomColor = location.theme?.bgGradientBottom || (worldId === "thorn_chasm" ? "#08010d" : "#0d0502");
+    const topColor = location.theme.bgGradientTop || (worldId === "thorn_chasm" ? "#14041a" : "#2a150b");
+    const bottomColor = location.theme.bgGradientBottom || (worldId === "thorn_chasm" ? "#08010d" : "#0d0502");
     prepareLinearGradientSpec(this.farGradientSpec, "far_bg_", worldId, topColor, bottomColor, viewportHeight);
 
     ctx.save();

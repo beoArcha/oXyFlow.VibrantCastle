@@ -108,8 +108,8 @@ function isEffectLayer(layer: ParallaxLayerSchema): boolean {
 function resolveZoneDistanceSq(def: LocationDefinition, layer: ParallaxLayerSchema): number {
   const zones = def.bossZones;
   if (!zones || zones.length === 0) return 0;
-  const spawnX = def.spawnPoint?.x ?? 0;
-  const spawnY = def.spawnPoint?.y ?? 0;
+  const spawnX = def.spawnPoint.x;
+  const spawnY = def.spawnPoint.y;
   let best = Number.POSITIVE_INFINITY;
   for (let i = 0; i < zones.length; i++) {
     const z = zones[i];
@@ -272,7 +272,7 @@ function buildLocationLoadTasks(
         url: target.url,
         tier: target.tier,
         priority: PARALLAX_LOAD_PRIORITY.EFFECT,
-        subOrder: layer.depth ?? 0.72,
+        subOrder: layer.depth,
         fadeInOnReady: true,
         surfaceSpec,
       });
@@ -284,7 +284,7 @@ function buildLocationLoadTasks(
       url: target.url,
       tier: target.tier,
       priority: PARALLAX_LOAD_PRIORITY.LAYER,
-      subOrder: layer.depth ?? i * 0.1,
+      subOrder: layer.depth,
       fadeInOnReady: true,
       surfaceSpec,
     });
@@ -316,7 +316,7 @@ function buildNeighbourLoadTasks(
       continue;
     }
     if (quality === "simplified" || isEffectLayer(layer) || isZoneVariantLayer(layer)) continue;
-    const depth = layer.depth ?? i;
+    const depth = layer.depth;
     if (depth >= maxDepth) {
       maxDepth = depth;
       closestLayer = layer;

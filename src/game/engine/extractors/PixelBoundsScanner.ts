@@ -97,7 +97,7 @@ export class PixelBoundsScanner {
    * Identifies vertical row boundaries of a spritesheet by locating alpha valleys between tracks.
    */
   public static findRowBoundaries(
-    image: HTMLImageElement,
+    image: HTMLImageElement | null,
     totalRows: number = 8,
     alphaThreshold: number = 25
   ): number[] {

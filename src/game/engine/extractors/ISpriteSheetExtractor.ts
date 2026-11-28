@@ -43,8 +43,9 @@ export interface BaseExtractionMeta {
     scale?: number;
   }>;
   animations?: Record<string, {
-    row: number;
-    frames: number;
+    /** Optional in raw meta: AnimationTracksParser falls back to the layout row / frames. */
+    row?: number;
+    frames?: number;
     fps?: number;
     loop?: boolean;
     slotSpan?: number[];
