@@ -182,6 +182,23 @@ function buildSurfaceSpec(
   };
 }
 
+/**
+ * The single layer a `simplified` location draws: its first far layer, resolved at `tier`
+ * (the low tier unless a caller passes an explicit override).
+ * Shared by load-task building and layer URL lookup so the two cannot drift apart.
+ */
+function resolveSimplifiedLayerTarget(
+  def: LocationDefinition,
+  registry: IParallaxRegistry,
+  resolveTierUrl: ((layer: ParallaxLayerSchema, tier: ParallaxQualityTier) => string | undefined) | undefined,
+  tier: ParallaxQualityTier = "low"
+): { layer: ParallaxLayerSchema; target: ResolvedLayerTarget } | undefined {
+  const layer = def.parallaxBackground?.layers.find((candidate) => resolveBackgroundTier(candidate) === "far");
+  if (!layer) return undefined;
+  const target = resolveLayerTargetForTier(layer, tier, registry, resolveTierUrl);
+  return target ? { layer, target } : undefined;
+}
+
 function buildLocationLoadTasks(
   def: LocationDefinition,
   quality: ResolvedParallaxQuality,
@@ -194,24 +211,20 @@ function buildLocationLoadTasks(
   const boxHeight = Math.max(def.parallaxBackground?.boxHeight || 0, def.height + 200);
 
   if (quality === "simplified") {
-    for (let i = 0; i < layers.length; i++) {
-      const layer = layers[i];
-      if (resolveBackgroundTier(layer) !== "far") continue;
-      const target = resolveLayerTargetForTier(layer, "low", registry, resolveTierUrl);
-      if (!target) return [];
-      return [
-        {
-          cacheKey: layer.layerKey || target.url,
-          url: target.url,
-          tier: target.tier,
-          priority: PARALLAX_LOAD_PRIORITY.FAR,
-          subOrder: 0,
-          fadeInOnReady: false,
-          surfaceSpec: buildSurfaceSpec(layer, boxHeight),
-        },
-      ];
-    }
-    return [];
+    const simplified = resolveSimplifiedLayerTarget(def, registry, resolveTierUrl);
+    if (!simplified) return [];
+    const { layer, target } = simplified;
+    return [
+      {
+        cacheKey: layer.layerKey || target.url,
+        url: target.url,
+        tier: target.tier,
+        priority: PARALLAX_LOAD_PRIORITY.FAR,
+        subOrder: 0,
+        fadeInOnReady: false,
+        surfaceSpec: buildSurfaceSpec(layer, boxHeight),
+      },
+    ];
   }
 
   const tasks: ParallaxLoadTaskDescriptor[] = [];
@@ -347,6 +360,7 @@ export class LocationAssetLifecycle {
   private readonly resolveLocation: (id: LocationId) => LocationDefinition | undefined;
   private readonly scheduleIdle: (task: () => void) => void;
   private parallaxQuality: ResolvedParallaxQuality;
+  private readonly initialParallaxQuality: ResolvedParallaxQuality;
   private readonly customResolveTierUrl?: (layer: ParallaxLayerSchema, tier: ParallaxQualityTier) => string | undefined;
 
   private currentId: LocationId | null = null;
@@ -373,7 +387,19 @@ export class LocationAssetLifecycle {
       deps.activeTier ??
       (deps.registry ? deps.registry.getParallaxQuality?.() : undefined) ??
       "high";
+    this.initialParallaxQuality = this.parallaxQuality;
     this.customResolveTierUrl = deps.resolveTierUrl;
+  }
+
+  /** Test-only: drops every tracked location, cancels pending loads and restores the construction-time quality. */
+  public resetForTests(): void {
+    this.generation++;
+    this.queue.beginGeneration();
+    this.evictAllTrackedFromExternalLoader();
+    this.queue.clear();
+    this.tracked.clear();
+    this.currentId = null;
+    this.parallaxQuality = this.initialParallaxQuality;
   }
 
   public getParallaxQuality(): ResolvedParallaxQuality {
@@ -429,13 +455,16 @@ export class LocationAssetLifecycle {
   /** Background layer URLs of a location (deduplicated). */
   public getLayerUrls(locationId: LocationId, tierOverride?: ParallaxQualityTier): string[] {
     if (this.parallaxQuality === "off") return [];
-    const layers = this.resolveLocation(locationId)?.parallaxBackground?.layers;
+    const def = this.resolveLocation(locationId);
+    const layers = def?.parallaxBackground?.layers;
     const urls: string[] = [];
-    if (!layers) return urls;
-    const targetTier: ParallaxQualityTier =
-      tierOverride ?? (this.parallaxQuality === "simplified" ? "low" : this.parallaxQuality);
+    if (!def || !layers) return urls;
+    if (this.parallaxQuality === "simplified") {
+      const simplified = resolveSimplifiedLayerTarget(def, this.registry, this.customResolveTierUrl, tierOverride);
+      return simplified ? [simplified.target.url] : urls;
+    }
+    const targetTier: ParallaxQualityTier = tierOverride ?? this.parallaxQuality;
     for (const layer of layers) {
-      if (this.parallaxQuality === "simplified" && resolveBackgroundTier(layer) !== "far") continue;
       const target = resolveLayerTargetForTier(layer, targetTier, this.registry, this.customResolveTierUrl);
       if (target && !urls.includes(target.url)) urls.push(target.url);
     }
@@ -608,3 +637,13 @@ export class LocationAssetLifecycle {
 }
 
 export const defaultLocationAssetLifecycle = new LocationAssetLifecycle();
+
+/**
+ * Test-only: resets the module singletons (registry quality, parallax load queue, default lifecycle)
+ * so each test starts from a clean state. Production code never calls this.
+ */
+export function __resetDefaultsForTests(): void {
+  defaultParallaxRegistry.resetForTests();
+  defaultLocationAssetLifecycle.resetForTests();
+  defaultParallaxLoadQueue.clear();
+}

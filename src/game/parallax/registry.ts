@@ -194,6 +194,8 @@ function toEffectLayerMeta(effect: ParallaxEffectMeta): ResolvedParallaxLayerMet
  * Meta-driven parallax asset registry with canonical keys (`<world>:far`, `<world>:var_x`,
  * `<world>:var_x@<zone>`, `<world>:fx_<id>`, `_shared:fx_<id>`) and zero aliases.
  */
+const DEFAULT_PARALLAX_QUALITY: ResolvedParallaxQuality = "high";
+
 export class ParallaxRegistry implements IParallaxRegistry {
   private readonly slotsByKey = new Map<string, StoredParallaxSlot>();
   private readonly metasByWorld = new Map<string, WorldParallaxMeta>();
@@ -202,7 +204,7 @@ export class ParallaxRegistry implements IParallaxRegistry {
 
   constructor(
     discovery: ParallaxDiscoveryData = discoverParallaxFiles(),
-    initialQuality: ResolvedParallaxQuality = "high"
+    initialQuality: ResolvedParallaxQuality = DEFAULT_PARALLAX_QUALITY
   ) {
     this.parallaxQuality = initialQuality;
     const imagesBySlot = indexImagesBySlot(discovery.images);
@@ -226,6 +228,12 @@ export class ParallaxRegistry implements IParallaxRegistry {
       listener(quality);
     }
     return true;
+  }
+
+  /** Test-only: restores the default quality and drops quality listeners. */
+  public resetForTests(): void {
+    this.parallaxQuality = DEFAULT_PARALLAX_QUALITY;
+    this.qualityListeners.clear();
   }
 
   public subscribeQuality(listener: (quality: ResolvedParallaxQuality) => void): () => void {

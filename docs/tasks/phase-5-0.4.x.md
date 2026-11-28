@@ -553,7 +553,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 - **How (AI):** migrate the hardcoded hex classes to semantic `@ui` tokens/CSS variables, expand `designSystemBoundaries.test.ts` to cover `src/game-menu/` and `src/hud/`, and verify visually in headless browser screenshots.
 
 ### VC-211 · Align `simplified` layer URL lookup, tune idle-pump burst, and isolate default parallax singletons
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28)
 - **Goal:** make `LocationAssetLifecycle.getLayerUrls` match `simplified` load tasks, avoid 1.2s per-layer idle bottlenecks under active gameplay, and add test-reset support on default singletons.
 - **Description:** `LocationAssetLifecycle.getLayerUrls` (`src/game/locations/locationAssetLifecycle.ts:430-443`) returns all layers when `parallaxQuality === "simplified"`, diverging from `buildLocationLoadTasks` (`lines 196-215`). `ParallaxLoadQueue.pump` (`src/game/parallax/loading/ParallaxLoadQueue.ts:349-352`) limits `priority > FAR` starts to 1 per idle slice (`timeout: 1200`), and module singletons (`defaultParallaxLoadQueue`, `defaultLocationAssetLifecycle`, `defaultParallaxRegistry`) have no shared reset hook for test isolation.
 - **How (AI):** return only `far` in `getLayerUrls` for `"simplified"`, support bounded concurrent or batched non-far decodes per idle slice, add test reset helpers for defaults, and cover multi-layer/quality transitions in unit/integration tests.

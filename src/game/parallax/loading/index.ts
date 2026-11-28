@@ -3,6 +3,7 @@ export {
   defaultParallaxLoadQueue,
   DEFAULT_PARALLAX_FADE_DURATION_MS,
   DEFAULT_PARALLAX_IDLE_FRAME_BUDGET_MS,
+  MAX_NON_FAR_STARTS_PER_IDLE,
   resolveDefaultParallaxConcurrency,
 } from "./ParallaxLoadQueue";
 export {

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import {
+  MAX_NON_FAR_STARTS_PER_IDLE,
   ParallaxLoadQueue,
   PARALLAX_LOAD_PRIORITY,
   browserParallaxBitmapDecoder,
@@ -584,5 +585,42 @@ describe("ParallaxLoadQueue", () => {
 
     // Assert
     expect(started).toEqual(["far.png", "var_a.png", "var_b.png", "var_c.png"]);
+  });
+
+  it("caps non-far starts per idle slice below the free concurrency slots", () => {
+    // Arrange: concurrency is clamped to 2 by the queue, so a cap of 1 is the only limit that can stop the second start.
+    const started: string[] = [];
+    const idleCallbacks: Array<(deadline: ParallaxIdleDeadline) => void> = [];
+    const decoder: IParallaxTextureDecoder = {
+      loadAndDecode(url) {
+        started.push(url);
+        return new Promise<ParallaxDecodeResult>(() => {});
+      },
+    };
+    const queue = new ParallaxLoadQueue({
+      decoder,
+      concurrency: 2,
+      now: () => 0,
+      idleFrameBudgetMs: 2.5,
+      maxStartsPerIdleSlice: 1,
+      scheduleIdle: (cb) => {
+        idleCallbacks.push(cb);
+      },
+    });
+    void queue.enqueueBatch([
+      { cacheKey: "k:a", url: "var_a.png", priority: PARALLAX_LOAD_PRIORITY.LAYER, subOrder: 0.1 },
+      { cacheKey: "k:b", url: "var_b.png", priority: PARALLAX_LOAD_PRIORITY.LAYER, subOrder: 0.2 },
+    ]);
+
+    // Act
+    idleCallbacks.shift()!({ timeRemaining: () => 5.0, didTimeout: false });
+
+    // Assert: one slot is still free, yet only one start happened and the next slice is queued.
+    expect(started).toEqual(["var_a.png"]);
+    expect(idleCallbacks.length).toBe(1);
+  });
+
+  it("pins the default idle burst to two non-far starts", () => {
+    expect(MAX_NON_FAR_STARTS_PER_IDLE).toBe(2);
   });
 });
