@@ -35,8 +35,8 @@ function mdInline(raw) {
       var extra = external ? ' target="_blank" rel="noopener noreferrer"' : "";
       return '<a href="' + url + '"' + extra + ">" + label + "</a>";
     });
-    text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    text = text.replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>");
+    text = text.replace(/\*\*([^\n]+?)\*\*(?!\*)/g, "<strong>$1</strong>");
+    text = text.replace(/\*([^*\s][^*]*?)\*/g, "<em>$1</em>");
     text = text.replace(/&lt;(\/?)(kbd|br|strong|em|code|sub|sup|span)\s*(\/?)&gt;/gi, function (_m, close, tag) {
       if (tag.toLowerCase() === "br") return "<br />";
       return "<" + close + tag.toLowerCase() + ">";

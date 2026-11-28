@@ -331,8 +331,13 @@ The cards are in sections B2 to I below.
   2. Document how update PRs go through the normal review and auto-merge rules.
 
 ### VC-183 · github.io site fixes
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** the Pages site (the wiki plus the "Graj" game frame) works and looks right on desktop and mobile.
+- **What was fixed:**
+  - Wrapped `.wiki-header-inner` on mobile (`<= 768px`) with `.wiki-nav` on row 2 (`order: 3; flex-basis: 100%`) so nav links are never squeezed or click-intercepted, and eliminated horizontal overflow (`overflow=0` across all 9 pages in PL and EN at `1280×800` and `390×844`).
+  - Removed the mobile `min-height: 300px` override on `.viewport-frame` and adjusted `.viewport-splash` mobile typography/padding so the game frame stays `16:9` (`362×204`, aspect `1.778`) on mobile.
+  - Fixed nested bold+italic markdown rendering (`**...*...***`) in `scripts/wiki/wikiMarkdown.ts` so `intro.md` list headings render cleanly without stray asterisks.
+  - Added offline link-check script test `scripts/__tests__/wikiLinks.test.ts` to `bun test:scripts`.
 - **How (AI):**
   1. Run a headless pass over every wiki page PL/EN and the game page, using `bun run preview:pages`, then the live site.
   2. Fix broken links, assets, layout, language switching and the game frame sizing.
