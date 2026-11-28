@@ -20,6 +20,17 @@ export interface IDebugCheatsContext {
   notifyReact: () => void;
 }
 
+function burstColorOf(type: ParticleBurstType): string {
+  switch (type) {
+    case "spark":
+      return "#f59e0b";
+    case "magic":
+      return "#a855f7";
+    case "dust":
+      return "#d97706";
+  }
+}
+
 interface DebugEnemyProps {
   maxHp: number;
   width: number;
@@ -204,10 +215,31 @@ export class DebugCheatsController {
     const player = this.context.getPlayers()[playerIndex];
     if (!player) return;
     const clamped = Math.max(1, Math.min(9999, Math.round(value)));
-    player[stat] = clamped;
-    if (stat === "maxHealth" && player.health > clamped) player.health = clamped;
-    if (stat === "maxMana" && player.mana > clamped) player.mana = clamped;
-    if (stat === "maxStamina" && player.stamina > clamped) player.stamina = clamped;
+    switch (stat) {
+      case "health":
+        player.health = clamped;
+        break;
+      case "maxHealth":
+        player.maxHealth = clamped;
+        if (player.health > clamped) player.health = clamped;
+        break;
+      case "mana":
+        player.mana = clamped;
+        break;
+      case "maxMana":
+        player.maxMana = clamped;
+        if (player.mana > clamped) player.mana = clamped;
+        break;
+      case "stamina":
+        player.stamina = clamped;
+        break;
+      case "maxStamina":
+        player.maxStamina = clamped;
+        if (player.stamina > clamped) player.stamina = clamped;
+        break;
+      default:
+        return;
+    }
     this.context.notifyReact();
   }
 
@@ -272,8 +304,7 @@ export class DebugCheatsController {
     const { width: levelWidth, height: levelHeight } = this.context.getLevelDimensions();
     const x = p1 ? p1.x + p1.width / 2 : levelWidth / 2;
     const y = p1 ? p1.y + p1.height / 2 : levelHeight / 2;
-    const burstColors: Record<ParticleBurstType, string> = { spark: "#f59e0b", magic: "#a855f7", dust: "#d97706" };
-    this.context.spawnBurst(x, y, burstColors[type], type, count);
+    this.context.spawnBurst(x, y, burstColorOf(type), type, count);
   }
 
   public forceVictory(): void {

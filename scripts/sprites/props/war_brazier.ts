@@ -1,4 +1,5 @@
 import { defineProp, type PixelCanvas } from "../defineProp";
+import { spriteError } from "../errors";
 
 // palette definitions matching spec
 // hi-8bit uses 4 colors: iron outline, bowl midtone, fire outer, fire core
@@ -593,12 +594,27 @@ function drawFlameFrame4(c: PixelCanvas, pal: BrazierPalette, s: number, detaile
   c.ellipse(12 * s, 11 * s, 2 * s + (s > 1 ? 1 : 0), 2 * s, pal.flameCore);
 }
 
-const FLAME_DRAWERS = [drawFlameFrame0, drawFlameFrame1, drawFlameFrame2, drawFlameFrame3, drawFlameFrame4];
+function drawFlameFrame(c: PixelCanvas, pal: BrazierPalette, s: number, detailed: boolean, frame: number): void {
+  switch (frame) {
+    case 0:
+      return drawFlameFrame0(c, pal, s, detailed);
+    case 1:
+      return drawFlameFrame1(c, pal, s, detailed);
+    case 2:
+      return drawFlameFrame2(c, pal, s, detailed);
+    case 3:
+      return drawFlameFrame3(c, pal, s, detailed);
+    case 4:
+      return drawFlameFrame4(c, pal, s, detailed);
+    default:
+      throw spriteError(`war_brazier has no flame frame ${frame}`, { frame });
+  }
+}
 
 function drawWarBrazier(c: PixelCanvas, frame: number, s: number, detailed: boolean): void {
   const pal = detailed ? HI16BIT_PALETTE : HI8BIT_PALETTE;
   drawCauldron(c, pal, s, detailed);
-  FLAME_DRAWERS[frame](c, pal, s, detailed);
+  drawFlameFrame(c, pal, s, detailed, frame);
 }
 
 export default defineProp({

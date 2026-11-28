@@ -2,7 +2,7 @@ import { spriteError } from "./errors";
 import { PixelCanvas, TRANSPARENT } from "./pixelCanvas";
 import { blit, type SheetImage } from "./render";
 import { propFrameSize, type PropSpriteDefinition } from "./propTypes";
-import { TIER_LABEL, type Tier } from "./types";
+import { TIER_LABEL, tierDrawer, type Tier } from "./types";
 
 export interface RenderedProp {
   sheet: SheetImage;
@@ -13,7 +13,7 @@ export interface RenderedProp {
 function drawFrame(def: PropSpriteDefinition, tier: Tier, frame: number, width: number, height: number): PixelCanvas {
   const canvas = new PixelCanvas(width, height);
   try {
-    def.draw[tier](canvas, frame);
+    tierDrawer(def.draw, tier)(canvas, frame);
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause);
     throw spriteError(

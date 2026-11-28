@@ -6,6 +6,7 @@ import {
   cellSize,
   definedAnimations,
   specOf,
+  tierDrawer,
   type AnimationName,
   type EnemySpriteDefinition,
   type Tier,
@@ -36,7 +37,7 @@ export function sheetColumns(def: EnemySpriteDefinition): number {
 function drawFrame(def: EnemySpriteDefinition, tier: Tier, cell: number, anim: AnimationName, frame: number) {
   const canvas = new PixelCanvas(cell, cell);
   try {
-    def.draw[tier](canvas, anim, frame);
+    tierDrawer(def.draw, tier)(canvas, anim, frame);
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause);
     throw spriteError(

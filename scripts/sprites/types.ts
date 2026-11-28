@@ -6,6 +6,17 @@ export type Tier = "hi8bit" | "hi16bit";
 
 /** Human-readable tier names used in compiler messages and docs. */
 export const TIER_LABEL: Readonly<Record<Tier, string>> = { hi8bit: "hi-8bit", hi16bit: "hi-16bit" };
+
+/** Selects one tier's draw function; the switch keeps the lookup closed over `Tier`. */
+export function tierDrawer<F>(drawers: Record<Tier, F>, tier: Tier): F {
+  switch (tier) {
+    case "hi8bit":
+      return drawers.hi8bit;
+    case "hi16bit":
+      return drawers.hi16bit;
+  }
+}
+
 export type AnimationName = "idle" | "move" | "hit" | "attack" | "death" | "fly" | "bestiary";
 
 export const ANIMATION_ORDER: readonly AnimationName[] = ["idle", "move", "hit", "attack", "death"];

@@ -239,7 +239,9 @@ export const GameMenuDialog: React.FC<GameMenuDialogProps> = ({
       case ModalId.SkillTree:
         return <SkillTreeView />;
       case ModalId.Settings:
-        return settingsTabRenderers[activeSettingsTab]();
+        return settingsTabRenderers[
+          Object.hasOwn(settingsTabRenderers, activeSettingsTab) ? activeSettingsTab : SettingsTabId.Display
+        ]();
       case ModalId.Help:
         return (
           <HelpModalView

@@ -1,5 +1,5 @@
 import { spriteError } from "./errors";
-import { frameColumn, heroCell, heroRows, type HeroCell, type HeroGrid, type HeroSpriteDefinition } from "./heroTypes";
+import { frameColumn, heroCell, heroRows, type HeroCell, type HeroDrawFn, type HeroGrid, type HeroSpriteDefinition } from "./heroTypes";
 import { PixelCanvas, TRANSPARENT } from "./pixelCanvas";
 import { blit, type SheetImage } from "./render";
 import { TIER_LABEL, type Tier } from "./types";
@@ -10,6 +10,15 @@ export interface RenderedHeroTier {
   frames: Record<string, PixelCanvas[]>;
 }
 
+function heroTierDrawer(draw: HeroSpriteDefinition["draw"], tier: Tier): HeroDrawFn | undefined {
+  switch (tier) {
+    case "hi8bit":
+      return draw?.hi8bit;
+    case "hi16bit":
+      return draw?.hi16bit;
+  }
+}
+
 function drawFrame(def: HeroSpriteDefinition, tier: Tier, cell: HeroCell, anim: string, frame: number, span: number) {
   const canvas = new PixelCanvas(cell.width * span, cell.height);
   runHeroDraw(def, tier, canvas, anim, frame, span);
@@ -18,7 +27,7 @@ function drawFrame(def: HeroSpriteDefinition, tier: Tier, cell: HeroCell, anim: 
 
 /** Runs the draw function of one tier on a canvas, naming tier, animation and frame in any error. */
 export function runHeroDraw(def: HeroSpriteDefinition, tier: Tier, canvas: PixelCanvas, anim: string, frame: number, span: number): void {
-  const draw = def.draw?.[tier];
+  const draw = heroTierDrawer(def.draw, tier);
   if (!draw) return;
   try {
     draw(canvas, anim, frame, span);
