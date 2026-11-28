@@ -28,15 +28,9 @@ import {
 import type { ActiveModalState } from "@game-menu/menu/hooks/useModalManager";
 import type { SubTabMap } from "@game-menu/menu/hooks/useModalCoordinator";
 import { SETTINGS_TAB_REGISTRY, SettingsTabId } from "@game-menu/menu/menuTabRegistry";
-import {
-  GameplayTab,
-  LocationsTab,
-  DisplayTab,
-  AudioTab,
-  InterfaceTab,
-} from "@game-menu/menu/tabs";
+import { GameplayTab, LocationsTab } from "@game-menu/menu/tabs";
 import { SkillTreeView } from "@game-menu/skills/SkillTreeView";
-import { ControlsMenuTab } from "@game-menu/modal/views/ControlsMenuTab";
+import { renderSettingsTab } from "./renderSettingsTab";
 import { StatsMenuTab } from "@game-menu/modal/views/StatsMenuTab";
 import { HelpModalView } from "@game-menu/modal/views/HelpModalView";
 import { InventoryModalView } from "@game-menu/modal/views/InventoryModalView";
@@ -179,16 +173,6 @@ export const GameMenuDialog: React.FC<GameMenuDialogProps> = ({
     [t]
   );
 
-  const settingsTabRenderers = useMemo<Record<SettingsTabId, () => React.ReactNode>>(
-    () => ({
-      [SettingsTabId.Display]: () => <DisplayTab />,
-      [SettingsTabId.Audio]: () => <AudioTab />,
-      [SettingsTabId.Controls]: () => <ControlsMenuTab onStartRebind={onStartRebind} />,
-      [SettingsTabId.Interface]: () => <InterfaceTab />,
-    }),
-    [onStartRebind]
-  );
-
   const gameModalOpen = (isOpen ?? true) && isGameModal(activeModal);
   const currentGameModal = (
     isGameModal(activeModal) ? activeModal : ModalId.Menu
@@ -239,9 +223,7 @@ export const GameMenuDialog: React.FC<GameMenuDialogProps> = ({
       case ModalId.SkillTree:
         return <SkillTreeView />;
       case ModalId.Settings:
-        return settingsTabRenderers[
-          Object.hasOwn(settingsTabRenderers, activeSettingsTab) ? activeSettingsTab : SettingsTabId.Display
-        ]();
+        return renderSettingsTab(activeSettingsTab, onStartRebind);
       case ModalId.Help:
         return (
           <HelpModalView
