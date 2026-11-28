@@ -5,6 +5,7 @@ import { SoundType, PlayerId } from "@/game/types";
 import { createMockCanvas } from "@test-utils/mockCanvas";
 
 import { debugManager } from "../../debug/debugManager";
+import { PLAYER_DYING_TICKS } from "../../logic/playerDeath";
 
 describe("GameEngine Lifecycle, Transitions & State Management", () => {
   let engine: GameEngine;
@@ -297,14 +298,39 @@ describe("GameEngine Lifecycle, Transitions & State Management", () => {
       expect(p1.x).toBe(engine.levelWidth - p1.width);
     });
 
-    it("triggers defeat when player falls into bottomless pit", () => {
+    it("starts the dying phase when player falls into bottomless pit", () => {
+      // Arrange
       const p1 = engine.players[0];
       p1.y = engine.levelHeight + 150; // below pit threshold
 
+      // Act
       engine.fixedUpdate(1.0);
 
+      // Assert
       expect(p1.health).toBe(0);
       expect(p1.isDead).toBe(true);
+      expect(p1.isDying).toBe(true);
+      expect(engine.isDefeat).toBe(false);
+    });
+
+    it("triggers defeat only after the dying phase ends when player falls into bottomless pit", () => {
+      // Arrange
+      const p1 = engine.players[0];
+      p1.y = engine.levelHeight + 150;
+      engine.fixedUpdate(1.0);
+
+      // Act
+      for (let tick = 1; tick < PLAYER_DYING_TICKS; tick++) {
+        engine.fixedUpdate(1.0);
+      }
+
+      // Assert
+      expect(engine.isDefeat).toBe(false);
+
+      // Act
+      engine.fixedUpdate(1.0);
+
+      // Assert
       expect(engine.isDefeat).toBe(true);
     });
   });

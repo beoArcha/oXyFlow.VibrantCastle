@@ -9,6 +9,7 @@ import { attemptCastSpell } from "../logic/magic";
 import { getCharacterProfile } from "../characters";
 import { statsManager } from "../logic/stats";
 import { debugManager } from "../debug/debugManager";
+import { advancePlayerDying, beginPlayerDying } from "../logic/playerDeath";
 
 export interface IEnginePlayerUpdateContext {
   getInputs(playerId: string): InputMap;
@@ -50,6 +51,11 @@ export class EnginePlayerUpdateStep {
       const player = players[pIndex];
       this.syncPlayerProgressionTier(player);
 
+      if (advancePlayerDying(player, effectiveDt)) {
+        this.context.setDefeat(true);
+        this.context.triggerNarration("defeat");
+      }
+
       const inputs = this.context.getInputs(player.id);
       this.applyPlayerDebugCheats(player);
 
@@ -66,8 +72,11 @@ export class EnginePlayerUpdateStep {
         anyPlayerAttacking = true;
       }
 
-      this.processPotionInputs(player, inputs, pIndex);
-      this.processMagicInputs(player, inputs);
+      // A dying hero ignores potion and magic input (VC-212).
+      if (!player.isDying) {
+        this.processPotionInputs(player, inputs, pIndex);
+        this.processMagicInputs(player, inputs);
+      }
       this.clampPlayerBounds(player, levelWidth);
       this.handlePitFall(player, levelHeight, spawnPoint);
     }
@@ -112,6 +121,8 @@ export class EnginePlayerUpdateStep {
     if (debugManager.state.godMode) {
       player.health = player.maxHealth;
       player.isDead = false;
+      player.isDying = false;
+      player.dyingTicksRemaining = 0;
     }
   }
 
@@ -199,10 +210,9 @@ export class EnginePlayerUpdateStep {
       player.vy = 0;
       this.context.particleSystem.spawnBurst(player.x, player.y, "#22c55e", "spark", 15);
     } else {
-      player.health = 0;
-      player.isDead = true;
-      this.context.setDefeat(true);
-      this.context.triggerNarration("defeat");
+      // A hero below the pit keeps falling each tick: start dying only once (VC-212).
+      if (player.isDead) return;
+      beginPlayerDying(player);
     }
   }
 }

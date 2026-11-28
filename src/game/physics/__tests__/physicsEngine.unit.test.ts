@@ -56,6 +56,39 @@ describe("GamePhysicsEngine & Kinematics", () => {
     });
   });
 
+  describe("Dying player physics", () => {
+    it("ignores directional input and stays in place while dying", () => {
+      // Arrange
+      player.isDead = true;
+      player.isDying = true;
+      player.vx = 0;
+      player.isGrounded = true;
+      const startX = player.x;
+      const rightInputs = { ...defaultInputs, right: true, jump: true };
+
+      // Act
+      physics.updatePlayer(player, rightInputs, 1.0);
+
+      // Assert
+      expect(player.x).toBe(startX);
+      expect(player.vx).toBe(0);
+    });
+
+    it("keeps applying gravity while dying", () => {
+      // Arrange
+      player.isDead = true;
+      player.isDying = true;
+      player.vy = 0;
+      player.isGrounded = false;
+
+      // Act
+      physics.updatePlayer(player, defaultInputs, 1.0);
+
+      // Assert
+      expect(player.vy).toBeGreaterThan(0);
+    });
+  });
+
   describe("Squash and stretch restoration", () => {
     it("springs squash and stretch scales smoothly back towards 1.0", () => {
       player.squashStretchScaleX = 0.8;
