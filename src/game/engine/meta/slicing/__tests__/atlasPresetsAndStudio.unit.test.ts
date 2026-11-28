@@ -60,7 +60,7 @@ describe("Atlas Presets & Studio Slicing Integration", () => {
       // Packed sheets lay frames out by island, so grid slot spans may exceed the column count.
       const isPacked = "sheetWidth" in (doc.variants?.high ?? {});
 
-      const frames = defaultAtlasSlicingEngine.resolveFrames(doc as any, textureW, textureH);
+      const frames = defaultAtlasSlicingEngine.resolveFrames(doc, textureW, textureH);
       expect(frames.length).toBeGreaterThan(0);
 
       // Verify no NaN coordinates or zero dimensions
@@ -81,7 +81,7 @@ describe("Atlas Presets & Studio Slicing Integration", () => {
     expect(valenPortraits.category).toBe("portrait");
 
     const frames = defaultAtlasSlicingEngine.resolveFrames(
-      valenPortraits.defaultMeta as any,
+      valenPortraits.defaultMeta,
       5 * 232,
       5 * 270
     );

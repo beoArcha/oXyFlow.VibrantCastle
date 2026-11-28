@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import { ParallaxSystem } from "@game/parallax/render";
 import { createDefaultParallaxSystem } from "@game/parallax/parallaxWiring";
 import { AtmosphericSectorRenderer } from "../background/atmospheric/atmosphericSectorRenderer";
-import { DebugProfilerOverlay } from "../debugProfilerOverlay";
+import { DebugProfilerOverlay, type IDebugProfilerOverlay } from "../debugProfilerOverlay";
 import { HitboxRenderer } from "../hitboxRenderer";
 import { getLocation } from "@game/locations";
 import { Player, PlayerId } from "@game/types";
@@ -175,7 +175,7 @@ describe("ParallaxSystem & DebugProfilerOverlay", () => {
       };
 
       const hitboxRenderer = new HitboxRenderer({
-        profilerOverlay: mockOverlay as any,
+        profilerOverlay: mockOverlay satisfies IDebugProfilerOverlay,
       });
 
       const ctx = createMockContext();

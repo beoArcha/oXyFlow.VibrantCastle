@@ -2,25 +2,30 @@ import { describe, it, expect } from "bun:test";
 import { EnemyRenderer } from "../enemyRenderer";
 import { ActorRenderer } from "../actorRenderer";
 import { Enemy, Player, PlayerId } from "@game/types";
+import type { IAtlasSpriteRenderer, RenderAtlasFrameOptions } from "../atlasSpriteRenderer";
 import { createMockContext2D as createMockContext } from "@test-utils";
 
 describe("EnemyRenderer & ActorRenderer", () => {
   describe("EnemyRenderer Logic & Branching", () => {
     it("delegates to AtlasSpriteRenderer when atlas is registered", () => {
       let renderCalled = false;
-      let passedOptions: any = null;
+      const capturedOptions: { value: RenderAtlasFrameOptions | null } = { value: null };
 
       const mockAtlasRenderer = {
         hasAtlas: (id: string) => id === "training_dummy",
         hasAnimation: () => true,
-        render: (_ctx: any, opts: any) => {
+        render: (_ctx: CanvasRenderingContext2D, opts: RenderAtlasFrameOptions) => {
           renderCalled = true;
-          passedOptions = opts;
+          capturedOptions.value = opts;
           return true;
         },
       };
 
-      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer as any);
+      const enemyRenderer = new EnemyRenderer({
+        ...mockAtlasRenderer,
+        renderRegion: () => false,
+        getBodyAspect: () => 0,
+      } satisfies IAtlasSpriteRenderer);
       const ctx = createMockContext();
 
       const dummyEnemy: Enemy = {
@@ -39,18 +44,21 @@ describe("EnemyRenderer & ActorRenderer", () => {
       enemyRenderer.render(ctx, [dummyEnemy], 60);
 
       expect(renderCalled).toBe(true);
-      expect(passedOptions.atlasId).toBe("training_dummy");
-      expect(passedOptions.animationName).toBe("idle");
+      expect(capturedOptions.value?.atlasId).toBe("training_dummy");
+      expect(capturedOptions.value?.animationName).toBe("idle");
       expect(ctx.getSaveBalance()).toBe(0);
     });
 
     it("renders procedural fallback for training dummy when atlas is unavailable", () => {
       const mockAtlasRenderer = {
         hasAtlas: () => false,
+        hasAnimation: () => false,
         render: () => false,
+        renderRegion: () => false,
+        getBodyAspect: () => 0,
       };
 
-      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer as any);
+      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer satisfies IAtlasSpriteRenderer);
       const ctx = createMockContext();
 
       const dummyEnemy: Enemy = {
@@ -75,10 +83,13 @@ describe("EnemyRenderer & ActorRenderer", () => {
     it("renders procedural aerial gargoyle with flapping wings", () => {
       const mockAtlasRenderer = {
         hasAtlas: () => false,
+        hasAnimation: () => false,
         render: () => false,
+        renderRegion: () => false,
+        getBodyAspect: () => 0,
       };
 
-      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer as any);
+      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer satisfies IAtlasSpriteRenderer);
       const ctx = createMockContext();
 
       const aerialEnemy: Enemy = {
@@ -102,10 +113,13 @@ describe("EnemyRenderer & ActorRenderer", () => {
     it("renders procedural ground crawler and overhead health bar when damaged", () => {
       const mockAtlasRenderer = {
         hasAtlas: () => false,
+        hasAnimation: () => false,
         render: () => false,
+        renderRegion: () => false,
+        getBodyAspect: () => 0,
       };
 
-      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer as any);
+      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer satisfies IAtlasSpriteRenderer);
       const ctx = createMockContext();
 
       const crawlerEnemy: Enemy = {
@@ -131,12 +145,15 @@ describe("EnemyRenderer & ActorRenderer", () => {
     it("skips dead enemies completely", () => {
       const mockAtlasRenderer = {
         hasAtlas: () => true,
+        hasAnimation: () => false,
         render: () => {
           throw new Error("Should not be called for dead enemy");
         },
+        renderRegion: () => false,
+        getBodyAspect: () => 0,
       };
 
-      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer as any);
+      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer satisfies IAtlasSpriteRenderer);
       const ctx = createMockContext();
 
       const deadEnemy: Enemy = {

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "bun:test";
 import { GamePhysicsEngine, IPhysicsAudio } from "../physics";
-import { Player, Enemy, Entity, InputMap, AnimationState, SoundType, PlayerId } from "@/game/types";
+import { Player, Enemy, Entity, InputMap, AnimationState, SoundType, PlayerId, CollisionType } from "@/game/types";
 import { createMockPlayer, createMockEnemy } from "@test-utils/mockEntities";
 
 describe("GamePhysicsEngine & Kinematics", () => {
@@ -101,8 +101,9 @@ describe("GamePhysicsEngine & Kinematics", () => {
     });
 
     it("initializes squash and stretch to 1.0 if undefined", () => {
-      (player as any).squashStretchScaleX = undefined;
-      (player as any).squashStretchScaleY = undefined;
+      const playerWithoutSquashScale = player as Partial<Player>;
+      delete playerWithoutSquashScale.squashStretchScaleX;
+      delete playerWithoutSquashScale.squashStretchScaleY;
 
       physics.updatePlayer(player, defaultInputs, 1.0);
 
@@ -552,6 +553,7 @@ describe("GamePhysicsEngine & Kinematics", () => {
     it("moves entity and bounces between min and max bounds", () => {
       const platform: Entity = {
         id: "plat_1",
+        type: CollisionType.Solid,
         x: 198,
         y: 100,
         width: 100,
@@ -560,7 +562,7 @@ describe("GamePhysicsEngine & Kinematics", () => {
         vy: 0,
         minX: 100,
         maxX: 200,
-      } as any;
+      } satisfies Entity;
 
       physics.updateEntities([platform], 1.0);
 
@@ -571,13 +573,14 @@ describe("GamePhysicsEngine & Kinematics", () => {
     it("carries player standing on a moving platform", () => {
       const platform: Entity = {
         id: "plat_1",
+        type: CollisionType.Solid,
         x: 100,
         y: 200,
         width: 100,
         height: 20,
         vx: 3,
         vy: 0,
-      } as any;
+      } satisfies Entity;
 
       player.standingPlatformId = "plat_1";
       player.x = 120;
