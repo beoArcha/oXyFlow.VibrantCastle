@@ -388,7 +388,7 @@ The cards are in sections B2 to I below.
 - **How (AI):** resolve player-enemy contact damage in the simulation step (respecting `invulnTimer` and `shieldActiveTime`), add simple wind-up -> active -> recovery attack states in `EnemyAISystem` (melee lunge, aerial dive, or single orb shot), and add unit + integration tests.
 
 ### VC-153 · Fix coyote/buffer 1-tick pre-decrement and tune windows to 117–133 ms
-- **Phase:** 5 · **Type:** tune · **Class:** tiny · **Status:** todo
+- **Phase:** 5 · **Type:** tune · **Class:** tiny · **Status:** done (2026-11-28)
 - **Goal:** increase effective coyote time and jump buffer from `5 ticks` (`83.3 ms`) to `7–8 ticks` (`117–133 ms`), matching classic 2D platformer forgiveness.
 - **Description:** `PlayerKinematics.update` decrements `coyoteTimer` and `jumpBufferTimer` before `processJumpTrigger` checks them, losing 1 tick of the configured `6`-tick window.
 - **How (AI):** check `processJumpTrigger` before decrementing timers (or bump `maxCoyoteFrames` to `7` and `maxJumpBufferFrames` to `8`) in `src/game/physics/playerKinematics.ts`, update `playerKinematics.unit.test.ts`, and verify across 30/60/90/120 Hz.
