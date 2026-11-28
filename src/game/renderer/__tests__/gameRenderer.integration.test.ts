@@ -3,11 +3,33 @@ import { GameRenderer, IRendererDependencies } from "../renderer";
 import { ProceduralBackdropCache } from "../proceduralBackdropCache";
 import { createDefaultParallaxSystem } from "@game/parallax/parallaxWiring";
 import { debugManager } from "@game/debug/debugManager";
-import { Player, Enemy, Entity, Projectile, Particle, PlayerId } from "@game/types";
 import { CameraState } from "@game/engine/cameraManager";
 import { LocationDefinition } from "@game/locations/types";
-import { assetLoader } from "@game/engine/assetLoader";
 import { createMockCanvas, createMockContext2D } from "@test-utils";
+
+function createTestLocation(
+  overrides: Partial<LocationDefinition> & { id: string }
+): LocationDefinition {
+  return {
+    nameKey: overrides.id,
+    descriptionKey: `${overrides.id}_desc`,
+    width: 3000,
+    height: 1500,
+    spawnPoint: { x: 0, y: 0 },
+    p2SpawnOffset: { x: 40, y: 0 },
+    theme: {
+      bgGradientTop: "#2a150b",
+      bgGradientBottom: "#0d0502",
+      ambientParticle: "dust",
+      fogColor: "#000000",
+      musicIntensity: 0,
+    },
+    openingNarrationKey: `${overrides.id}_intro`,
+    createEntities: () => [],
+    createEnemies: () => [],
+    ...overrides,
+  };
+}
 
 describe("GameRenderer Integration & Verification", () => {
   beforeEach(() => {
@@ -23,7 +45,7 @@ describe("GameRenderer Integration & Verification", () => {
   describe("Viewport, Resolution & Hardware Acceleration Configuration", () => {
     it("computes accurate scale factor and viewport bounds based on 1000 baseline units", () => {
       const { canvas, ctx } = createMockCanvas(1920, 1080);
-      const renderer = new GameRenderer(canvas as any);
+      const renderer = new GameRenderer(canvas);
 
       renderer.setDimensions(1920, 1080, 1, "pixel");
 
@@ -40,7 +62,7 @@ describe("GameRenderer Integration & Verification", () => {
 
     it("clamps minimum canvas dimensions to 320x200 and scale factor to 0.2", () => {
       const { canvas } = createMockCanvas(100, 100);
-      const renderer = new GameRenderer(canvas as any);
+      const renderer = new GameRenderer(canvas);
 
       renderer.setDimensions(100, 100, 1);
 
@@ -52,18 +74,13 @@ describe("GameRenderer Integration & Verification", () => {
     it("supports toggling hardware acceleration mode dynamically", () => {
       const { canvas } = createMockCanvas(1000, 600);
       let resizeCalled = false;
-      const mockBackdropCache = {
-        resize: () => {
-          resizeCalled = true;
-        },
-        renderSky: () => { },
-        renderCastles: () => { },
-        renderTree: () => { },
+      const mockBackdropCache = new ProceduralBackdropCache();
+      const resize = mockBackdropCache.resize.bind(mockBackdropCache);
+      mockBackdropCache.resize = (width, height) => {
+        resizeCalled = true;
+        resize(width, height);
       };
-
-      const renderer = new GameRenderer(canvas as any, {
-        proceduralBackdropCache: mockBackdropCache as any,
-      });
+      const renderer = new GameRenderer(canvas, { proceduralBackdropCache: mockBackdropCache });
 
       expect(renderer.isHardwareAccelerated).toBe(true);
 
@@ -76,11 +93,12 @@ describe("GameRenderer Integration & Verification", () => {
     });
 
     it("throws EngineError if canvas 2D context cannot be acquired", () => {
-      const brokenCanvas: any = {
-        width: 800,
-        height: 600,
-        getContext: () => null,
-      };
+      const canvas = createMockCanvas(800, 600).canvas;
+      const brokenCanvas = new Proxy(canvas, {
+        get(target, property, receiver) {
+          return property === "getContext" ? () => null : Reflect.get(target, property, receiver);
+        },
+      });
 
       expect(() => new GameRenderer(brokenCanvas)).toThrow();
     });
@@ -108,22 +126,22 @@ describe("GameRenderer Integration & Verification", () => {
           render: () => {
             structureRenderCalled = true;
           },
-        } as any,
+        },
         actorRenderer: {
           renderPlayers: () => {
             actorRenderCalled = true;
           },
           renderEnemies: () => { },
-        } as any,
+        },
         fxRenderer: {
           renderParticles: () => {
             fxRenderCalled = true;
           },
           renderProjectiles: () => { },
-        } as any,
+        },
       };
 
-      const renderer = new GameRenderer(canvas as any, deps);
+      const renderer = new GameRenderer(canvas, deps);
 
       const camera: CameraState = {
         x: 200,
@@ -132,13 +150,14 @@ describe("GameRenderer Integration & Verification", () => {
         shakeOffsetY: -2,
       };
 
-      const mockLocation: LocationDefinition = {
+      const mockLocation = createTestLocation({
         id: "grand_bastion",
-        name: "Grand Bastion",
         parallaxBackground: {
+          boxWidth: 3000,
+          boxHeight: 1500,
           layers: [],
         },
-      } as any;
+      });
 
       renderer.render(
         [],
@@ -173,22 +192,11 @@ describe("GameRenderer Integration & Verification", () => {
       let renderCastlesCalled = false;
       let renderTreeCalled = false;
 
-      const mockBackdropCache = {
-        renderSky: () => {
-          renderSkyCalled = true;
-        },
-        renderCastles: () => {
-          renderCastlesCalled = true;
-        },
-        renderTree: () => {
-          renderTreeCalled = true;
-        },
-        resize: () => { },
-      };
-
-      const renderer = new GameRenderer(canvas as any, {
-        proceduralBackdropCache: mockBackdropCache as any,
-      });
+      const backdrop = new ProceduralBackdropCache();
+      backdrop.renderSky = () => { renderSkyCalled = true; };
+      backdrop.renderCastles = () => { renderCastlesCalled = true; };
+      backdrop.renderTree = () => { renderTreeCalled = true; };
+      const renderer = new GameRenderer(canvas, { proceduralBackdropCache: backdrop });
 
       const camera: CameraState = {
         x: 0,
@@ -207,7 +215,7 @@ describe("GameRenderer Integration & Verification", () => {
 
     it("uses clearRect when hardware acceleration is disabled", () => {
       const { canvas, ctx } = createMockCanvas(800, 600);
-      const renderer = new GameRenderer(canvas as any, {}, { hardwareAcceleration: false });
+      const renderer = new GameRenderer(canvas, {}, { hardwareAcceleration: false });
 
       const camera: CameraState = {
         x: 0,
@@ -226,7 +234,7 @@ describe("GameRenderer Integration & Verification", () => {
   describe("Debug & Profiler Overlays Integration", () => {
     it("renders FPS counter overlay when showFps is true and profiler is inactive", () => {
       const { canvas, ctx } = createMockCanvas(1000, 600);
-      const renderer = new GameRenderer(canvas as any);
+      const renderer = new GameRenderer(canvas);
 
       const camera: CameraState = {
         x: 0,
@@ -268,9 +276,7 @@ describe("GameRenderer Integration & Verification", () => {
         renderProfiler: () => { },
       };
 
-      const renderer = new GameRenderer(canvas as any, {
-        hitboxRenderer: mockHitboxRenderer as any,
-      });
+      const renderer = new GameRenderer(canvas, { hitboxRenderer: mockHitboxRenderer });
 
       debugManager.state.showHitboxes = true;
 
@@ -297,9 +303,7 @@ describe("GameRenderer Integration & Verification", () => {
         },
       };
 
-      const renderer = new GameRenderer(canvas as any, {
-        debugProfilerOverlay: mockProfilerOverlay as any,
-      });
+      const renderer = new GameRenderer(canvas, { debugProfilerOverlay: mockProfilerOverlay });
 
       debugManager.state.showProfiler = true;
 
@@ -336,17 +340,24 @@ describe("GameRenderer Integration & Verification", () => {
   describe("ProceduralBackdropCache & MultiLayer System Extended Coverage", () => {
     it("bakes textures and performs GPU quad blits in ProceduralBackdropCache", () => {
       // Mock global document with canvas support for offscreen bake buffers
-      const origDoc = (globalThis as any).document;
+      const hadDocument = Object.prototype.hasOwnProperty.call(globalThis, "document");
+      const origDoc: unknown = Reflect.get(globalThis, "document");
+      const baseDoc = document;
       try {
-        (globalThis as any).document = {
-          createElement: (tag: string) => {
-            if (tag === "canvas") {
-              const { canvas } = createMockCanvas(500, 500);
-              return canvas;
+        const mockDoc = new Proxy(baseDoc, {
+          get(target, property, receiver) {
+            if (property === "createElement") {
+              return (tag: string) => {
+                if (tag === "canvas") {
+                  return createMockCanvas(500, 500).canvas;
+                }
+                return baseDoc.createElement(tag);
+              };
             }
-            return {};
+            return Reflect.get(target, property, receiver);
           },
-        };
+        });
+        Reflect.set(globalThis, "document", mockDoc);
 
         const cache = new ProceduralBackdropCache();
         const mainCtx = createMockContext2D();
@@ -361,7 +372,11 @@ describe("GameRenderer Integration & Verification", () => {
 
         expect(mainCtx.getDrawImageCalls().length).toBeGreaterThan(0);
       } finally {
-        (globalThis as any).document = origDoc;
+        if (hadDocument) {
+          Reflect.set(globalThis, "document", origDoc);
+        } else {
+          Reflect.deleteProperty(globalThis, "document");
+        }
       }
     });
 
@@ -369,25 +384,24 @@ describe("GameRenderer Integration & Verification", () => {
       const parallax = createDefaultParallaxSystem();
       const ctx = createMockContext2D();
 
-      const dummyImage: any = {
-        complete: true,
-        naturalWidth: 800,
-        naturalHeight: 600,
-      };
+      const dummyImage = Object.defineProperties(document.createElement("img"), {
+        complete: { configurable: true, value: true },
+        naturalWidth: { configurable: true, value: 800 },
+        naturalHeight: { configurable: true, value: 600 },
+      });
 
-      const locationWithLayers: LocationDefinition = {
+      const locationWithLayers = createTestLocation({
         id: "grand_bastion",
-        name: "Grand Bastion",
-        theme: {
-          bgGradientTop: "#2a150b",
-          bgGradientBottom: "#0d0502",
-        },
         parallaxBackground: {
-          oversizedBox: { width: 3000, height: 1500 },
+          boxWidth: 3000,
+          boxHeight: 1500,
           layers: [
             {
               id: "far_sky",
+              name: "Far Sky",
+              type: "image",
               tier: "far",
+              depth: 0.1,
               scrollSpeedX: 0.1,
               scrollSpeedY: 0.05,
               opacity: 0.8,
@@ -396,7 +410,10 @@ describe("GameRenderer Integration & Verification", () => {
             },
             {
               id: "mid_clouds",
+              name: "Mid Clouds",
+              type: "image",
               tier: "mid",
+              depth: 0.5,
               scrollSpeedX: 0.5,
               scrollSpeedY: 0.2,
               autoDriftX: 0.2,
@@ -407,7 +424,7 @@ describe("GameRenderer Integration & Verification", () => {
             },
           ],
         },
-      } as any;
+      });
 
       debugManager.state.showHitboxes = true;
 
@@ -427,13 +444,16 @@ describe("GameRenderer Integration & Verification", () => {
       expect(ctx.getSaveBalance()).toBe(0);
 
       // Also verify empty layers fallback
-      const emptyLocation: LocationDefinition = {
+      const emptyLocation = createTestLocation({
         id: "empty_room",
-        name: "Empty Room",
+        width: 1000,
+        height: 1000,
         parallaxBackground: {
+          boxWidth: 1000,
+          boxHeight: 1000,
           layers: [],
         },
-      } as any;
+      });
 
       parallax.render(
         ctx,
