@@ -19,19 +19,26 @@ export interface IEnvironmentCollisionContext {
   ): void;
   isNoClip(): boolean;
   isLevelTransitionPending(): boolean;
+  /** True while the player's interact input (Up) is held. Gates `activation: "interact"` portals. */
+  isInteractPressed(playerId: string): boolean;
 }
 
 /**
  * Interface contract for EnvironmentCollisionSystem.
  */
 export interface IEnvironmentCollisionSystem {
+  /**
+   * Resolves terrain and trigger collisions for every player.
+   * @returns true when a player overlaps an `activation: "interact"` portal that did not fire
+   *          (the HUD shows the prompt badge).
+   */
   resolveEnvironmentCollisions(
     players: Player[],
     entities: Entity[],
     levelWidth: number,
     portalCooldownTimer: number,
     context: IEnvironmentCollisionContext
-  ): void;
+  ): boolean;
 }
 
 /**
@@ -50,8 +57,9 @@ export class EnvironmentCollisionSystem implements IEnvironmentCollisionSystem {
     levelWidth: number,
     portalCooldownTimer: number,
     context: IEnvironmentCollisionContext
-  ): void {
+  ): boolean {
     const isNoClip = context.isNoClip();
+    let interactPortalInReach = false;
 
     for (let pIdx = 0; pIdx < players.length; pIdx++) {
       if (context.isLevelTransitionPending()) break;
@@ -76,6 +84,12 @@ export class EnvironmentCollisionSystem implements IEnvironmentCollisionSystem {
 
         const collides = context.collisionEngine.checkIntersection(player, entity);
         if (collides) {
+          // Interact portals fire only on an explicit interact press while overlapping (VC-157).
+          if (entity.type === CollisionType.Goal && entity.portalActivation === "interact") {
+            interactPortalInReach = true;
+            if (!context.isInteractPressed(player.id)) continue;
+          }
+
           // If hazard and player has active shield, shield absorbs damage!
           if (entity.type === CollisionType.Hazard && player.shieldActiveTime > 0) {
             context.spawnBurst(
@@ -171,5 +185,7 @@ export class EnvironmentCollisionSystem implements IEnvironmentCollisionSystem {
         player.x = levelWidth - player.width;
       }
     }
+
+    return interactPortalInReach;
   }
 }

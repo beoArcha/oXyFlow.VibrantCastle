@@ -21,6 +21,8 @@ export interface GameEngineContextValue {
   enemies: Enemy[];
   isVictory: boolean;
   isDefeat: boolean;
+  /** A hero overlaps an interact portal: the HUD shows the prompt badge (VC-157). */
+  interactPromptVisible: boolean;
   isPaused: boolean;
   isRunning: boolean;
   setPaused: (paused: boolean) => void;
@@ -137,6 +139,7 @@ export const GameEngineProvider: React.FC<GameEngineProviderProps> = ({
       enemies,
       isVictory: engine.isVictory,
       isDefeat: engine.isDefeat,
+      interactPromptVisible: engine.isInteractPromptVisible,
       isPaused: engine.isPaused,
       isRunning: engine.isRunning,
       setPaused,

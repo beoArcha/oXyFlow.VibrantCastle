@@ -5,6 +5,8 @@ import {
   resolveQuickBeltVM,
 } from "./hud.mapper";
 import { useGameSession, useSettings } from "@context/GameContext";
+import { useI18n } from "@context/I18nContext";
+import { Badge } from "@ui";
 import { HUDOverlayLayout } from "./HUDOverlayLayout";
 import { HUDViewportCanvas } from "./HUDViewportCanvas";
 import { HUDStatusOverlay } from "./HUDStatusOverlay";
@@ -26,6 +28,7 @@ export const HUDOverlay: React.FC<HUDOverlayProps> = ({
     p2,
     isVictory,
     isDefeat,
+    interactPromptVisible,
     isPaused,
     setPaused,
     narration,
@@ -36,6 +39,7 @@ export const HUDOverlay: React.FC<HUDOverlayProps> = ({
   } = useGameSession();
 
   const { isTwoPlayer, displaySettings, hudSettings } = useSettings();
+  const { t } = useI18n();
 
   const p1Stats = useMemo(() => resolvePlayerDerivedStats(p1), [p1]);
   const p2Stats = useMemo(() => resolvePlayerDerivedStats(p2), [p2]);
@@ -103,6 +107,9 @@ export const HUDOverlay: React.FC<HUDOverlayProps> = ({
   return (
     <HUDOverlayLayout
       viewportSlot={<HUDViewportCanvas displaySettings={displaySettings} />}
+      topCenterSlot={
+        interactPromptVisible ? <Badge variant="amber">{t("interactPortalPrompt")}</Badge> : null
+      }
       statusOverlaySlot={
         !isModalOpen && (isPaused || isVictory || isDefeat) && (
           <HUDStatusOverlay

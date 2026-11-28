@@ -1,4 +1,4 @@
-import { Player, Enemy, Entity, Projectile } from "@game/types";
+import { Player, Enemy, Entity, Projectile, InputMap } from "@game/types";
 import { ICombatSystem } from "../engine/combatSystem";
 import { GamePhysicsEngine } from "../physics/physics";
 import { CameraManager } from "../engine/cameraManager";
@@ -14,6 +14,7 @@ import { LocationDefinition } from "../locations";
 
 export interface IEngineSimulationContext {
   getPlayers(): Player[];
+  getInputs(playerId: string): InputMap;
   getEnemies(): Enemy[];
   getEntities(): Entity[];
   getProjectiles(): Projectile[];
@@ -102,11 +103,13 @@ export class EngineSimulationStep {
 
     this.context.physics.updateEntities(entities, effectiveDt, players);
 
-    this.resolveCollisions(players, entities, levelWidth);
+    const interactPortalInReach = this.resolveCollisions(players, entities, levelWidth);
 
     if (this.context.levelLifecycleManager.consumeLevelTransitionPending()) {
       return;
     }
+
+    this.context.levelLifecycleManager.setInteractPromptVisible(interactPortalInReach);
 
     this.modulateMusic(anyEnemyAggro, anyPlayerAttacking, projectiles.length > 0);
 
@@ -117,14 +120,15 @@ export class EngineSimulationStep {
     }
   }
 
-  private resolveCollisions(players: Player[], entities: Entity[], levelWidth: number): void {
-    this.context.environmentCollisionSystem.resolveEnvironmentCollisions(
+  private resolveCollisions(players: Player[], entities: Entity[], levelWidth: number): boolean {
+    return this.context.environmentCollisionSystem.resolveEnvironmentCollisions(
       players,
       entities,
       levelWidth,
       this.context.getPortalCooldownTimer(),
       {
         collisionEngine: this.context.collisions,
+        isInteractPressed: (playerId: string) => this.context.getInputs(playerId).up,
         triggerNarration: (id: string) => this.context.triggerNarration(id),
         onGoalReached: (goalEntity?: Entity) =>
           this.context.levelLifecycleManager.handleGoalCompletion(goalEntity),

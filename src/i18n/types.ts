@@ -42,6 +42,7 @@ export interface HudI18n {
   restart: string;
   narratorTitle: string;
   narratorIdlePrompt: string;
+  interactPortalPrompt: string;
   saveNotification: string;
   loadSuccess: string;
   saveSuccess: string;

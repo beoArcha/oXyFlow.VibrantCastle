@@ -55,6 +55,10 @@ export interface ILevelLifecycleManager {
   isDefeat: boolean;
   isLevelTransitionPending: boolean;
   portalCooldownTimer: number;
+  /** True while a hero overlaps an `activation: "interact"` portal (HUD prompt badge, VC-157). */
+  isInteractPromptVisible: boolean;
+
+  setInteractPromptVisible(visible: boolean): void;
 
   loadLocation(
     locationId: LocationId,
@@ -98,8 +102,16 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
   public isDefeat: boolean = false;
   public isLevelTransitionPending: boolean = false;
   public portalCooldownTimer: number = 0;
+  public isInteractPromptVisible: boolean = false;
 
   constructor(private readonly context: ILevelLifecycleContext) {}
+
+  /** Updates the interact prompt flag and notifies React only when it actually changes. */
+  public setInteractPromptVisible(visible: boolean): void {
+    if (this.isInteractPromptVisible === visible) return;
+    this.isInteractPromptVisible = visible;
+    this.context.notifyReact();
+  }
 
   public loadLocation(
     locationId: LocationId,
@@ -156,6 +168,7 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
     this.isDefeat = false;
     this.isLevelTransitionPending = false;
     this.portalCooldownTimer = 45;
+    this.isInteractPromptVisible = false;
     this.context.resetNarration();
 
     this.context.snapCamera(data.players, this.levelWidth, this.levelHeight);

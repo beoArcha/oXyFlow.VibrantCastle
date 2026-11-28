@@ -1,0 +1,141 @@
+/**
+ * Portal activation modes (VC-157).
+ *
+ * Behaviour: a portal with `activation: "interact"` fires only while a hero overlaps it AND
+ * the interact input (Up) is held. Overlap alone shows the prompt badge flag but does not
+ * change the level. Portals with `activation: "touch"` keep firing on overlap alone.
+ */
+import { describe, it, expect, beforeEach } from "bun:test";
+import { GameEngine } from "@game/loop/engine";
+import { GameInputEngine } from "@game/loop/input";
+import { CollisionType, Entity, InputMap, PlayerId } from "@game/types";
+
+class ScriptedInputEngine extends GameInputEngine {
+  private pressed: Partial<InputMap> = {};
+
+  public setAction(action: keyof InputMap, down: boolean): void {
+    this.pressed[action] = down;
+  }
+
+  public override getInputs(_id: PlayerId): InputMap {
+    return {
+      left: false,
+      right: false,
+      up: !!this.pressed.up,
+      down: false,
+      jump: false,
+      action1: false,
+      action2: false,
+      magic1: false,
+      magic2: false,
+      potion1: false,
+      potion2: false,
+      potion3: false,
+    };
+  }
+}
+
+const PORTAL_X = 400;
+const PORTAL_Y = 500;
+
+function createPortal(activation: "touch" | "interact"): Entity {
+  return {
+    id: "portal_test",
+    type: CollisionType.Goal,
+    x: PORTAL_X,
+    y: PORTAL_Y,
+    width: 120,
+    height: 140,
+    isActivated: false,
+    targetLocationId: "thorn_chasm",
+    portalActivation: activation,
+  };
+}
+
+describe("Integration: portal activation modes", () => {
+  let inputs: ScriptedInputEngine;
+  let engine: GameEngine;
+  let portal: Entity;
+
+  /** Puts the hero inside the portal box and leaves only that portal in the level. */
+  function standHeroInPortal(): void {
+    const hero = engine.players[0];
+    hero.x = PORTAL_X + 40;
+    hero.y = PORTAL_Y + 40;
+    hero.vx = 0;
+    hero.vy = 0;
+  }
+
+  beforeEach(() => {
+    inputs = new ScriptedInputEngine();
+    engine = new GameEngine({ inputs });
+    engine.resetLevel("courtyard");
+    // Given no grace period after a level load and no other terrain or portals in the way
+    engine.portalCooldownTimer = 0;
+    engine.entities = [];
+  });
+
+  describe("when the portal uses activation \"interact\"", () => {
+    beforeEach(() => {
+      portal = createPortal("interact");
+      engine.entities = [portal];
+    });
+
+    it("does not trigger on overlap alone and shows the prompt flag", () => {
+      // Given a hero overlapping the portal and no input held
+      standHeroInPortal();
+
+      // When several ticks pass
+      for (let i = 0; i < 5; i++) engine.fixedUpdate(1.0);
+
+      // Then the level does not change and the portal is not activated
+      expect(engine.currentLocationId).toBe("courtyard");
+      expect(portal.isActivated).toBe(false);
+      // And the HUD prompt flag is raised
+      expect(engine.isInteractPromptVisible).toBe(true);
+    });
+
+    it("triggers when the hero overlaps the portal and presses Up", () => {
+      // Given a hero overlapping the portal
+      standHeroInPortal();
+
+      // When Up is held for one tick
+      inputs.setAction("up", true);
+      engine.fixedUpdate(1.0);
+
+      // Then the portal fires and the hero moves to its target location
+      expect(engine.currentLocationId).toBe("thorn_chasm");
+    });
+
+    it("clears the prompt flag once the hero leaves the portal", () => {
+      // Given a hero overlapping the portal with the prompt raised
+      standHeroInPortal();
+      engine.fixedUpdate(1.0);
+      expect(engine.isInteractPromptVisible).toBe(true);
+
+      // When the hero walks well away from the portal
+      engine.players[0].x = 0;
+      engine.players[0].y = 0;
+      engine.fixedUpdate(1.0);
+
+      // Then the prompt flag is lowered
+      expect(engine.isInteractPromptVisible).toBe(false);
+    });
+  });
+
+  describe("when the portal uses activation \"touch\"", () => {
+    it("keeps triggering on overlap alone without the prompt flag", () => {
+      // Given a touch portal and a hero overlapping it with no input held
+      portal = createPortal("touch");
+      engine.entities = [portal];
+      standHeroInPortal();
+
+      // When one tick passes
+      engine.fixedUpdate(1.0);
+
+      // Then the hero is taken to the target location
+      expect(engine.currentLocationId).toBe("thorn_chasm");
+      expect(engine.isInteractPromptVisible).toBe(false);
+    });
+  });
+});

@@ -69,6 +69,7 @@ describe("EnvironmentCollisionSystem", () => {
       spawnBurst: (x, y, color, type, count) => bursts.push({ x, y, color, type, count }),
       isNoClip: () => noClipMode,
       isLevelTransitionPending: () => levelTransitionPending,
+      isInteractPressed: () => false,
     };
 
     system = new EnvironmentCollisionSystem();

@@ -140,6 +140,7 @@ export class GameEngine implements IEngineSubsystemHost {
   public set isLevelTransitionPending(val: boolean) { this.c.levelLifecycleManager.isLevelTransitionPending = val; }
   public get portalCooldownTimer(): number { return this.c.levelLifecycleManager.portalCooldownTimer; }
   public set portalCooldownTimer(val: number) { this.c.levelLifecycleManager.portalCooldownTimer = val; }
+  public get isInteractPromptVisible(): boolean { return this.c.levelLifecycleManager.isInteractPromptVisible; }
   public get currentNarrationText(): string { return this.narrationSystem.getCurrentText(); }
 
   public get settings(): GameSettings { return this.c.settingsController.settings; }
