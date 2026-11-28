@@ -36,4 +36,4 @@ Tła używają pięciu pasm głębi (`far`, `mid_far`, `mid`, `mid_close`, `clos
 
 ## Fazy i bramki jakości
 
-Praca przebiega w fazach, a każda faza jest powiązana z wersją (faza 4 to 0.3.x). Faza kończy się bramką jakości: sprawdzeniem dokumentacji, jej aktualizacją, przeglądem, wydaniem i podbiciem wersji. Plan i karty zadań każdej fazy są w katalogu `docs/tasks/` w repozytorium.
+Praca przebiega w fazach, a każda faza jest powiązana z wersją (faza 5 to 0.4.x). Faza kończy się bramką jakości: sprawdzeniem dokumentacji, jej aktualizacją, przeglądem, wydaniem i podbiciem wersji. Plan i karty zadań każdej fazy są w katalogu `docs/tasks/` w repozytorium.

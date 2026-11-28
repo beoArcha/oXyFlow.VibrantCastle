@@ -1,8 +1,8 @@
-# Phase 4: stabilise and set direction (0.3.x, current)
+# Phase 4: stabilise and set direction (0.3.x, history)
 
 Updated: 2026-11-28. Part of the [task folder](./README.md). Phases, gates and the card format are described in the [README](./README.md) and the [roadmap](./ROADMAP.md).
 
-**Remaining:** 1 card (`VC-090` quality gate, steps 1–2 in progress). All other Phase 4 cards are done; `VC-109b` moved to [phase 5](./phase-5-0.4.x.md).
+**Remaining:** none. `VC-090` (quality gate) closed by the bump to `0.4.0` on 2026-11-28. All Phase 4 cards are done; `VC-109b` moved to [phase 5](./phase-5-0.4.x.md).
 
 ## About this phase
 
@@ -48,7 +48,7 @@ The result: red tests and CI, levers that no longer opened gates, broken hero an
 | Status | Cards |
 | :--- | :--- |
 | done | VC-001 (#62), VC-002 (#65), VC-003 (#71), VC-004 (#76), VC-005 (#69), VC-006 (#70), VC-007 (#85), VC-010 (#92), VC-012 (#101), VC-020 (#77), VC-030 (#78), VC-035 (#117), VC-040 (#63), VC-041 (#68), VC-042 (#74), VC-043 (#81), VC-044 (#84), VC-045 (#94), VC-046 (#80), VC-047 (#99), VC-050 (#88), VC-051 (#90), VC-052 (#66), VC-053 (#67), VC-054 (#73), VC-055 (#75), VC-056 (#93), VC-057 (#72), VC-058 (#120), VC-060 (#83), VC-061 (#129), VC-062 (#86, #97, #100, #137), VC-063 (#79), VC-070 (#132), VC-071 (#87), VC-072 (#82), VC-073 (#95), VC-074 (#96), VC-075 (#126), VC-076 (#121), VC-081 (#131), VC-082 (#102, #128), VC-083 (#106), VC-084 (#144), VC-085 (#143), VC-089 (#147), VC-100 (#108), VC-101 (101a #109, 101b #114, 101c #123), VC-102 (102a #110, 102b #116), VC-103 (#130), VC-104 (#125), VC-105 (105a #113, 105b #134), VC-106 (#111), VC-107 (#112), VC-108 (r1 #142, r2 #145, r3 #146), VC-109a (#138), VC-120 (#133), VC-121 (#124), VC-122 (#135), VC-123 (#136), VC-124 (#127) |
-| in-progress | VC-090 (the gate, steps 1–2) |
+| done | VC-090 (the gate, closed by the bump to `0.4.0` on 2026-11-28) |
 | moved (phase 5) | VC-109b |
 
 ---
@@ -464,7 +464,7 @@ Owner request (2026-11-27), screenshot evidence: in clocktower `clockwork_owl_ga
   4. Record bugs as cards, fix blockers, and attach a screenshot gallery. Must be the LAST card before VC-090.
 
 ### VC-090 · Phase 4 quality gate and 0.4.0
-- **Phase:** 4 · **Type:** review / workflow · **Class:** large · **Status:** in-progress (steps 1–2: docs conformance and docs update)
+- **Phase:** 4 · **Type:** review / workflow · **Class:** large · **Status:** done (closed by the bump to `0.4.0` on 2026-11-28)
 - **Goal:** close phase 4 and open phase 5 with version `0.4.0`.
 - **How (AI):** run the gate from `ROADMAP.md` in order:
   1. Docs quality and conformance check (docs against code).

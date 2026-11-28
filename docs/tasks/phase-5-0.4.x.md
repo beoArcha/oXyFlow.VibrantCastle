@@ -1,4 +1,4 @@
-# Phase 5: worlds and characters (0.4.x, next)
+# Phase 5: worlds and characters (0.4.x, current)
 
 Updated: 2026-11-28. Part of the [task folder](./README.md). Phases, gates and the card format are described in the [README](./README.md) and the [roadmap](./ROADMAP.md).
 
