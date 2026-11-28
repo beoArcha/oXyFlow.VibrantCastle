@@ -25,8 +25,8 @@ function createForm(overrides?: Partial<TriggerDraftForm>): TriggerDraftForm {
 
 function courtyardBlueprint() {
   const blueprint = getLocation("courtyard").jsonBlueprint;
-  expect(blueprint).toBeDefined();
-  return blueprint!;
+  if (!blueprint) throw new TypeError("fixture missing: courtyard jsonBlueprint");
+  return blueprint;
 }
 
 describe("mapTextPatch - Created trigger identity across Apply Draft", () => {
@@ -61,11 +61,11 @@ describe("mapTextPatch - Created trigger identity across Apply Draft", () => {
     const drafts = upsertTriggerDraft([], createForm());
     const extracted = extractMapEntities(location, drafts);
     const createdEntity = extracted.entities.find((entity) => entity.uid === `trigger:${CREATED_ID}`);
-    expect(createdEntity).toBeDefined();
+    if (!createdEntity) throw new TypeError(`fixture missing: entity trigger:${CREATED_ID}`);
 
     // Act: re-selecting the created trigger on the canvas prefills the form from its entity.
     const reselectedForm = createForm({
-      triggerIndex: createdEntity!.sourceIndex,
+      triggerIndex: createdEntity.sourceIndex,
       plText: "Brama już szepcze.",
       enText: "The gate already whispers.",
       oneShot: false,
@@ -74,7 +74,7 @@ describe("mapTextPatch - Created trigger identity across Apply Draft", () => {
     const patch = buildLocationTextPatch(blueprint, { triggers: reapplied, portals: [] });
 
     // Assert
-    expect(createdEntity!.sourceIndex).toBeUndefined();
+    expect(createdEntity.sourceIndex).toBeUndefined();
     expect(reapplied).toHaveLength(1);
     expect(reapplied[0].kind).toBe("create");
     expect(patch.layoutDiff.addedTriggers).toHaveLength(1);
