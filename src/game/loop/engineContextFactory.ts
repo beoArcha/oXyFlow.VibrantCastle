@@ -23,6 +23,7 @@ export interface IEngineContextHost {
   cameraManager: CameraManager;
   audio: GameAudioEngine;
   resetSimulationRandomness(): void;
+  resetInteractEdgeState(): void;
   getRenderer(): GameRenderer | null;
   isRunning: boolean;
   triggerNarration(key: string): void;
@@ -75,7 +76,10 @@ export function createLevelLifecycleContext(host: IEngineContextHost): ILevelLif
       ),
     triggerNarration: (key: string) => host.triggerNarration(key),
     resetNarration: () => host.resetNarration(),
-    onLevelReset: () => host.resetSimulationRandomness(),
+    onLevelReset: () => {
+      host.resetSimulationRandomness();
+      host.resetInteractEdgeState();
+    },
     playSFX: (type: SoundType) => host.audio.playSFX(type),
     setMusicIntensity: (intensity: number) => host.audio.setMusicIntensity(intensity),
     spawnBurst: (x: number, y: number, color: string, type: ParticleBurstType, count: number) =>

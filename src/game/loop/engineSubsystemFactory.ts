@@ -134,6 +134,7 @@ export function createEngineControllers(
 
   const simulationStep = new EngineSimulationStep({
     getPlayers: () => host.players,
+    getInputs: (id) => host.inputs.getInputs(id as PlayerId),
     getEnemies: () => host.enemies,
     getEntities: () => host.entities,
     getProjectiles: () => host.projectiles,

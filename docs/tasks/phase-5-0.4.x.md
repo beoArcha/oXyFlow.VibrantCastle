@@ -410,8 +410,9 @@ The cards are in sections B2 to I below.
 - **How (AI):** move `HUDNarratorBanner` to an unobtrusive upper band below the header, add Jump (`Space`) and Magic (`U`/`O`) to `HUDControlsHint`, update the app brand i18n key to `"Vibrant Castle"`, and verify with headless screenshots.
 
 ### VC-157 · Honor portal `activation: "interact"` and implement `checkpoint_mid` respawn
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** partial (2026-11-28): portal interact part done, `checkpoint_mid` respawn open
 - **Goal:** portals require explicit interact input (preventing accidental back-portal exits) and players respawn at `checkpoint_mid` instead of restarting the whole map on a single pit fall.
+- **Progress (2026-11-28):** `activation: "interact"` portals fire only on overlap plus an Up press edge (Up pressed this tick, not held from before), with a HUD prompt badge. Interact portals ignore the post-load cooldown (the edge prevents a bounce); touch portals keep it. Not done: `handlePitFall` has only the lethal branch (VC-212 dying), and the defeat restart shares `restart()` with the explicit "Restart location" button, so there is no non-lethal hook yet. Also no location data contains a `checkpoint_mid` entry yet.
 - **How (AI):** require `up` / interact input when `portal.activation === "interact"` (with a clear on-screen prompt badge), add runtime activation + respawn for `checkpoint_mid` entries (`VC-020`), and add integration tests.
 
 ### VC-158 · Harmonize `aether_sanctuary` / `sanctuary_crystal` autumn palette and upgrade boss placeholders

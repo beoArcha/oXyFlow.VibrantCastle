@@ -140,6 +140,7 @@ export class GameEngine implements IEngineSubsystemHost {
   public set isLevelTransitionPending(val: boolean) { this.c.levelLifecycleManager.isLevelTransitionPending = val; }
   public get portalCooldownTimer(): number { return this.c.levelLifecycleManager.portalCooldownTimer; }
   public set portalCooldownTimer(val: number) { this.c.levelLifecycleManager.portalCooldownTimer = val; }
+  public get isInteractPromptVisible(): boolean { return this.c.levelLifecycleManager.isInteractPromptVisible; }
   public get currentNarrationText(): string { return this.narrationSystem.getCurrentText(); }
 
   public get settings(): GameSettings { return this.c.settingsController.settings; }
@@ -280,6 +281,10 @@ export class GameEngine implements IEngineSubsystemHost {
    * Restarts simulation randomness: reseeds the RNG and restarts projectile ids at proj_1.
    * Called by the level lifecycle on every level reset, so every load path gets the same state.
    */
+  public resetInteractEdgeState(): void {
+    this.c.simulationStep.resetInteractEdges();
+  }
+
   public resetSimulationRandomness(): void {
     this.rng.reseed(DEFAULT_SIMULATION_SEED);
     this.projectileIds.reset();
