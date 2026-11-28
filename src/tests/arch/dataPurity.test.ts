@@ -16,7 +16,6 @@ import { LayerBoundaryViolationError } from "@lib/errors";
  * 6. src/data/index.ts must only act as a re-export layer for JSON data files.
  */
 describe("Architectural Rule: Data Purity & Declarative JSON Invariants", () => {
-  const rootDir = process.cwd();
   const dataDir = repoPath("src", "data");
 
   function getFilesRecursively(dir: string): string[] {

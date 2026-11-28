@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "bun:test";
 import { DebugCheatsController, IDebugCheatsContext } from "../debugCheatsController";
-import { Player, Enemy, PlayerId, PlayerStatKey, SoundType } from "../../types";
+import { Player, Enemy, PlayerId, PlayerStatKey, SoundType, ItemType } from "../../types";
 import { GameEngine } from "../../loop/engine";
 
 describe("DebugCheatsController (SRP & Clean Code)", () => {
@@ -299,7 +299,14 @@ describe("DebugCheatsController (SRP & Clean Code)", () => {
     });
 
     it("clears inventory backpack", () => {
-      mockPlayer.inventory.backpack[0] = { id: "item1" } as any;
+      mockPlayer.inventory.backpack[0] = {
+        id: "item1",
+        nameKey: "item.item1",
+        descriptionKey: "item.item1.desc",
+        type: ItemType.Weapon,
+        icon: "item1.png",
+        rarity: "common",
+      };
       controller.clearInventory(0);
 
       expect(mockPlayer.inventory.backpack.every((slot) => slot === null)).toBe(true);
@@ -383,8 +390,6 @@ describe("DebugCheatsController (SRP & Clean Code)", () => {
       expect(engine.debugController).toBeDefined();
 
       const p1 = engine.players[0];
-      const initialX = p1.x;
-
       engine.teleportPlayer(PlayerId.Player1, 400, 300);
       expect(p1.x).toBe(400);
       expect(p1.y).toBe(300);

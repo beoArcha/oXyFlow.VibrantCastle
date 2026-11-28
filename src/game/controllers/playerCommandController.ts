@@ -1,7 +1,7 @@
 import { Player, EquipmentState } from "../types";
 import { isValidIndex } from "../utils/isValidIndex";
 import {
-  useQuickPotion,
+  consumeQuickPotion,
   equipItemFromBackpack,
   unequipSlotToBackpack,
   discardItemFromBackpack,
@@ -79,7 +79,7 @@ export class PlayerCommandController implements IPlayerCommandController {
     const players = this.context.getPlayers();
     if (!isValidIndex(playerIndex, players.length)) return false;
     const player = players[playerIndex];
-    const success = useQuickPotion(player, slotIndex);
+    const success = consumeQuickPotion(player, slotIndex);
     if (success) {
       this.context.eventBus?.emit("ITEM_CONSUMED", {
         playerIndex,

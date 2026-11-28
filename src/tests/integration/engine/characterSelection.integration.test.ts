@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import defaultGameEngine, { GameEngine } from "@game/loop/engine";
-import { PlayerId, InputMap } from "@game/types";
+import { PlayerId, InputMap, ItemType } from "@game/types";
 import { GameInputEngine } from "@game/loop/input";
-import { createDefaultInventory } from "@game/logic/inventory";
 import { SettingsStorage } from "@context/settings/settingsStorage";
 
 class TestInputEngine extends GameInputEngine {
@@ -111,7 +110,7 @@ describe("Given a fresh GameEngine instance", () => {
         id: "mystic_blade",
         nameKey: "item.mystic_blade",
         descriptionKey: "desc",
-        type: 0 as any,
+        type: ItemType.Weapon,
         icon: "blade.png",
         rarity: "rare",
       };
@@ -129,7 +128,7 @@ describe("Given a fresh GameEngine instance", () => {
         id: "sorcerer_ring",
         nameKey: "item.sorcerer_ring",
         descriptionKey: "desc",
-        type: 1 as any,
+        type: ItemType.Ring,
         icon: "ring.png",
         rarity: "legendary",
       };

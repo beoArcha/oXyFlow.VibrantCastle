@@ -1,5 +1,4 @@
 import { fpsManager, TargetFps } from "../engine/fpsManager";
-import { debugManager } from "../debug/debugManager";
 import { ILogger } from "@/lib/logger";
 
 const MAX_STEPS_PER_FRAME = 8; // Guard against spiral of death

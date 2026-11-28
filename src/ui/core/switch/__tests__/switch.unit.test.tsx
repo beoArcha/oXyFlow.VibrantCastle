@@ -28,7 +28,7 @@ describe("Switch Primitive Unit Tests (AAA)", () => {
 
   it("should invoke onCheckedChange with toggled value when clicked", async () => {
     // Arrange
-    const handleCheckedChange = mock((checked: boolean) => {});
+    const handleCheckedChange = mock((_checked: boolean) => {});
     const { container } = await renderIntoDom(
       <Switch checked={false} onCheckedChange={handleCheckedChange} />,
       { mode: "none" }

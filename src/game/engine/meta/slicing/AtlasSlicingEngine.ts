@@ -1,23 +1,37 @@
 import { ISlicingStrategy, SlicingContext } from "./ISlicingStrategy";
-import { GridCountSlicingStrategy, defaultGridCountSlicingStrategy } from "./GridCountSlicingStrategy";
-import { CellSizeSlicingStrategy, defaultCellSizeSlicingStrategy } from "./CellSizeSlicingStrategy";
-import { FreeformRectSlicingStrategy, defaultFreeformRectSlicingStrategy } from "./FreeformRectSlicingStrategy";
-import { AutoIslandSlicingStrategy, defaultAutoIslandSlicingStrategy } from "./AutoIslandSlicingStrategy";
+import { defaultGridCountSlicingStrategy } from "./GridCountSlicingStrategy";
+import { defaultCellSizeSlicingStrategy } from "./CellSizeSlicingStrategy";
+import { defaultFreeformRectSlicingStrategy } from "./FreeformRectSlicingStrategy";
+import { defaultAutoIslandSlicingStrategy } from "./AutoIslandSlicingStrategy";
 import { IPixelBuffer } from "./BackgroundProcessor";
 import { LoggerManager, ILogger } from "@lib/logger";
 import {
   SlicingMethod,
   ResolvedFrameRect,
-  IUniversalMetaDocument,
-  ICharacterMetaDocument,
-  ICreatureMetaDocument,
-  IStructureMetaDocument,
-  IPortraitMetaDocument,
+  IAtlasBackgroundConfig,
 } from "../types";
 
 export interface AtlasSlicingEngineDependencies {
   strategies?: Map<SlicingMethod, ISlicingStrategy>;
   logger?: ILogger;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isSlicingMethod(value: unknown): value is SlicingMethod {
+  return (
+    value === "by_count" ||
+    value === "by_cell_size" ||
+    value === "freeform_rects" ||
+    value === "auto_islands"
+  );
+}
+
+function isBackgroundConfig(value: unknown): value is IAtlasBackgroundConfig {
+  if (!isRecord(value)) return false;
+  return value.mode === "transparent" || value.mode === "color" || value.mode === "solid";
 }
 
 /**
@@ -62,73 +76,55 @@ export class AtlasSlicingEngine {
    * Resolves all frame bounding rectangles for any metadata document and actual texture size.
    */
   public resolveFrames(
-    metaDoc:
-      | IUniversalMetaDocument
-      | ICharacterMetaDocument
-      | ICreatureMetaDocument
-      | IStructureMetaDocument
-      | IPortraitMetaDocument
-      | any,
+    metaDoc: unknown,
     textureWidth: number,
     textureHeight: number,
     pixelBuffer?: IPixelBuffer
   ): ResolvedFrameRect[] {
     const safeW = Math.max(1, textureWidth || 1);
     const safeH = Math.max(1, textureHeight || 1);
+    const doc = isRecord(metaDoc) ? metaDoc : undefined;
 
     // Extract animations dictionary (supports both unified & nested structures)
-    let animations = metaDoc?.animations;
-    if (animations && "animations" in animations) {
+    let animations = doc && isRecord(doc.animations) ? doc.animations : undefined;
+    if (animations && isRecord(animations.animations)) {
       animations = animations.animations;
     }
+
+    const layout = doc && isRecord(doc.layout) ? doc.layout : undefined;
+    const backgroundConfig = doc && isBackgroundConfig(doc.backgroundConfig) ? doc.backgroundConfig : undefined;
 
     const context: SlicingContext = {
       textureWidth: safeW,
       textureHeight: safeH,
       animations,
-      layout: metaDoc?.layout,
+      layout,
       pixelBuffer,
-      backgroundConfig: metaDoc?.backgroundConfig,
+      backgroundConfig,
     };
 
     const startTime = performance.now();
+    const slicing = doc && isRecord(doc.slicing) ? doc.slicing : undefined;
+    const rawMethod = slicing?.method;
     let result: ResolvedFrameRect[];
 
     // 1. Explicit slicing config
-    if (metaDoc?.slicing && metaDoc.slicing.method) {
-      const method: SlicingMethod = metaDoc.slicing.method;
-      const strategy = this.getStrategy(method);
-
-      if (method === "by_cell_size") {
-        result = strategy.slice(context, metaDoc.slicing.cellSize);
-      } else if (method === "freeform_rects") {
-        result = strategy.slice(context, metaDoc.slicing.frames ?? metaDoc.slicing);
-      } else if (method === "by_count") {
-        result = strategy.slice(context, metaDoc.slicing.grid || metaDoc.atlas);
-      } else if (method === "auto_islands") {
-        // If pre-computed bounding boxes exist in slicing.frames, use them directly (zero runtime CPU flood-fill!)
-        if (metaDoc.slicing.frames && Object.keys(metaDoc.slicing.frames).length > 0) {
-          const freeformStrategy = this.getStrategy("freeform_rects");
-          result = freeformStrategy.slice(context, metaDoc.slicing.frames);
-        } else {
-          result = strategy.slice(context, metaDoc.slicing.autoIslands || metaDoc.slicing);
-        }
-      } else {
-        result = strategy.slice(context, metaDoc.slicing);
-      }
-    } else if (metaDoc?.frameRects && typeof metaDoc.frameRects === "object") {
-      result = this.resolvePackedFrameRects(metaDoc, context, safeW, safeH);
+    if (slicing && rawMethod) {
+      result = this.resolveWithSlicing(slicing, rawMethod, doc?.atlas, context);
+    } else if (doc && isRecord(doc.frameRects)) {
+      result = this.resolvePackedFrameRects(doc, doc.frameRects, context, safeW, safeH);
     } else {
       // 2. Default backward-compatible fallback: by_count using atlas grid
       const defaultStrategy = this.getStrategy("by_count");
-      result = defaultStrategy.slice(context, metaDoc?.atlas);
+      result = defaultStrategy.slice(context, doc?.atlas);
     }
 
+    const resolvedMethod = typeof rawMethod === "string" && rawMethod ? rawMethod : "by_count";
     const elapsedMs = Number((performance.now() - startTime).toFixed(2));
     this.logger.debug(
-      `Resolved ${result.length} frames via strategy '${metaDoc?.slicing?.method || "by_count"}' in ${elapsedMs}ms`,
+      `Resolved ${result.length} frames via strategy '${resolvedMethod}' in ${elapsedMs}ms`,
       {
-        method: metaDoc?.slicing?.method || "by_count",
+        method: resolvedMethod,
         framesCount: result.length,
         elapsedMs,
         textureWidth: safeW,
@@ -139,52 +135,88 @@ export class AtlasSlicingEngine {
     return result;
   }
 
+  private resolveWithSlicing(
+    slicing: Record<string, unknown>,
+    rawMethod: unknown,
+    atlas: unknown,
+    context: SlicingContext
+  ): ResolvedFrameRect[] {
+    const method: SlicingMethod = isSlicingMethod(rawMethod) ? rawMethod : "by_count";
+    const strategy = this.getStrategy(method);
+
+    if (method === "by_cell_size") {
+      return strategy.slice(context, slicing.cellSize);
+    }
+    if (method === "freeform_rects") {
+      return strategy.slice(context, slicing.frames ?? slicing);
+    }
+    if (method === "by_count") {
+      return strategy.slice(context, slicing.grid || atlas);
+    }
+    if (method === "auto_islands") {
+      // If pre-computed bounding boxes exist in slicing.frames, use them directly (zero runtime CPU flood-fill!)
+      if (isRecord(slicing.frames) && Object.keys(slicing.frames).length > 0) {
+        return this.getStrategy("freeform_rects").slice(context, slicing.frames);
+      }
+      return strategy.slice(context, slicing.autoIslands || slicing);
+    }
+    return strategy.slice(context, slicing);
+  }
+
   private resolvePackedFrameRects(
-    metaDoc: any,
+    doc: Record<string, unknown>,
+    frameRects: Record<string, unknown>,
     context: SlicingContext,
     sheetW: number,
     sheetH: number
   ): ResolvedFrameRect[] {
-    const rects = metaDoc.frameRects as Record<
-      string,
-      { x: number; y: number; width?: number; height?: number; w?: number; h?: number; pivot?: { x: number; y: number } }
-    >;
-    const highVariant = metaDoc.variants?.high;
-    const refW = highVariant?.sheetWidth ?? sheetW;
-    const refH = highVariant?.sheetHeight ?? sheetH;
+    const variants = isRecord(doc.variants) ? doc.variants : undefined;
+    const highVariant = variants && isRecord(variants.high) ? variants.high : undefined;
+    const refW = typeof highVariant?.sheetWidth === "number" ? highVariant.sheetWidth : sheetW;
+    const refH = typeof highVariant?.sheetHeight === "number" ? highVariant.sheetHeight : sheetH;
     const scaleX = refW > 0 ? sheetW / refW : 1;
     const scaleY = refH > 0 ? sheetH / refH : 1;
 
     const defaultStrategy = this.getStrategy("by_count");
-    const gridFallback = defaultStrategy.slice(context, metaDoc?.atlas);
+    const gridFallback = defaultStrategy.slice(context, doc.atlas);
     const anims = context.animations ?? {};
     const resolved: ResolvedFrameRect[] = [];
 
     for (const [trackName, trackData] of Object.entries(anims)) {
-      if (!trackData || typeof trackData !== "object") continue;
+      if (!isRecord(trackData)) continue;
       const frameCount = Math.max(1, Number(trackData.frames) || 1);
       const row = Number(trackData.row) || 0;
       const trackFrames: ResolvedFrameRect[] = [];
       let allPresent = true;
 
       for (let f = 0; f < frameCount; f++) {
-        const r = rects[`${trackName}_${f}`];
-        const rawW = r ? r.width ?? r.w ?? 0 : 0;
-        const rawH = r ? r.height ?? r.h ?? 0 : 0;
-        if (!r || rawW <= 0 || rawH <= 0) {
+        const entry = frameRects[`${trackName}_${f}`];
+        if (!isRecord(entry)) {
           allPresent = false;
           break;
         }
+        const rawW = typeof entry.width === "number" ? entry.width : typeof entry.w === "number" ? entry.w : 0;
+        const rawH = typeof entry.height === "number" ? entry.height : typeof entry.h === "number" ? entry.h : 0;
+        const rawX = typeof entry.x === "number" ? entry.x : 0;
+        const rawY = typeof entry.y === "number" ? entry.y : 0;
+        if (rawW <= 0 || rawH <= 0) {
+          allPresent = false;
+          break;
+        }
+        const pivot =
+          isRecord(entry.pivot) && typeof entry.pivot.x === "number" && typeof entry.pivot.y === "number"
+            ? { x: entry.pivot.x, y: entry.pivot.y }
+            : undefined;
         trackFrames.push({
           id: `${trackName}_${f}`,
           trackName,
           frameIndex: f,
           row,
-          x: Math.round(r.x * scaleX),
-          y: Math.round(r.y * scaleY),
+          x: Math.round(rawX * scaleX),
+          y: Math.round(rawY * scaleY),
           width: Math.max(1, Math.round(rawW * scaleX)),
           height: Math.max(1, Math.round(rawH * scaleY)),
-          pivot: r.pivot,
+          pivot,
         });
       }
 

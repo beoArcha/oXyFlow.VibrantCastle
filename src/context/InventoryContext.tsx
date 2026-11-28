@@ -1,40 +1,14 @@
-import React, { createContext, useContext, useState, useMemo, useCallback } from "react";
-import { IPlayerScopedContext, EngineBoundProviderProps } from "./IContext";
+import React, { useState, useMemo, useCallback } from "react";
+import { EngineBoundProviderProps } from "./IContext";
 import { useEngineSubscription } from "./hooks/useEngineSubscription";
-import { GameEngine } from "@game/loop/engine";
-import {
-  InventoryState,
-  EquipmentState,
-} from "@game/types";
-import {
-  calculatePlayerDerivedStats,
-} from "@game/logic/inventory";
-import { MissingContextProviderError } from "@lib/errors";
+import { InventoryContext, type InventoryContextValue } from "./hooks/useInventory";
+import { EquipmentState } from "@game/types";
+import { calculatePlayerDerivedStats } from "@game/logic/inventory";
 import { resolveActivePlayer, isValidPlayerIndex } from "./utils/playerResolver";
 
-/**
- * Public contract for inventory domain UI state and actions.
- */
-export interface InventoryContextValue extends IPlayerScopedContext {
-  activeInventory: InventoryState | null;
-  activeDerivedStats: {
-    totalAttack: number;
-    totalDefense: number;
-    maxHp: number;
-    maxMana: number;
-    maxStamina: number;
-    manaRegen: number;
-    staminaRegen: number;
-  };
-  equipItem: (backpackIndex: number, playerIndex?: number) => boolean;
-  unequipItem: (slot: keyof EquipmentState, playerIndex?: number) => boolean;
-  usePotion: (slotIndex: number, playerIndex?: number) => boolean;
-  discardItem: (backpackIndex: number, playerIndex?: number) => boolean;
-}
+export type { InventoryContextValue } from "./hooks/useInventory";
 
-const InventoryContext = createContext<InventoryContextValue | null>(null);
-
-export interface InventoryProviderProps extends EngineBoundProviderProps {}
+export type InventoryProviderProps = EngineBoundProviderProps;
 
 /**
  * Context provider managing player inventory, equipment slots, potion usage,
@@ -64,11 +38,12 @@ export const InventoryProvider: React.FC<InventoryProviderProps> = ({ children, 
           }
         : raw.inventory,
     };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- stateVersion forces recompute after in-place engine mutation
   }, [engine.players, activePlayerIndex, stateVersion]);
 
   const activeInventory = useMemo(() => {
     return activePlayer?.inventory || null;
-  }, [activePlayer, stateVersion]);
+  }, [activePlayer]);
 
   const activeDerivedStats = useMemo(() => {
     if (!activePlayer) {
@@ -83,7 +58,7 @@ export const InventoryProvider: React.FC<InventoryProviderProps> = ({ children, 
       };
     }
     return calculatePlayerDerivedStats(activePlayer);
-  }, [activePlayer, stateVersion]);
+  }, [activePlayer]);
 
   const equipItem = useCallback(
     (backpackIndex: number, playerIndex?: number): boolean => {
@@ -103,7 +78,7 @@ export const InventoryProvider: React.FC<InventoryProviderProps> = ({ children, 
     [engine, activePlayerIndex]
   );
 
-  const usePotion = useCallback(
+  const consumePotion = useCallback(
     (slotIndex: number, playerIndex?: number): boolean => {
       const pIdx = playerIndex !== undefined ? playerIndex : activePlayerIndex;
       if (!isValidPlayerIndex(engine.players, pIdx)) return false;
@@ -137,7 +112,7 @@ export const InventoryProvider: React.FC<InventoryProviderProps> = ({ children, 
       activeDerivedStats,
       equipItem,
       unequipItem,
-      usePotion,
+      consumePotion,
       discardItem,
     }),
     [
@@ -148,23 +123,10 @@ export const InventoryProvider: React.FC<InventoryProviderProps> = ({ children, 
       activeDerivedStats,
       equipItem,
       unequipItem,
-      usePotion,
+      consumePotion,
       discardItem,
     ]
   );
 
   return <InventoryContext.Provider value={value}>{children}</InventoryContext.Provider>;
 };
-
-/**
- * Hook providing access to player inventory, equipment, and potion actions.
- *
- * @throws {MissingContextProviderError} when used outside an InventoryProvider.
- */
-export function useInventory(): InventoryContextValue {
-  const context = useContext(InventoryContext);
-  if (!context) {
-    throw new MissingContextProviderError("useInventory", "InventoryProvider");
-  }
-  return context;
-}

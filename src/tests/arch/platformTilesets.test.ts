@@ -11,7 +11,6 @@ import path from "path";
  * must carry a `tileset` whose compiled meta (`src/assets/tiles/<id>/<id>_tiles_meta.json`) is on disk.
  */
 describe("Platform Tilesets", () => {
-  const rootDir = path.resolve(__dirname, "../../..");
   const dataDir = repoPath("src/data/locations");
   const tilesDir = repoPath("src/assets/tiles");
 

@@ -22,25 +22,27 @@ export enum AnimationState {
   Dead = "dead",
 }
 
-export enum SoundType {
-  BGM_EXPLORE = "bgm_explore",
-  BGM_COMBAT = "bgm_combat",
-  SFX_JUMP = "sfx_jump",
-  SFX_SLASH = "sfx_slash",
-  SFX_DASH = "sfx_dash",
-  SFX_HIT = "sfx_hit",
-  SFX_SAVE = "sfx_save",
-  SFX_UNLOCK = "sfx_unlock",
-  SFX_MAGIC_BOLT = "sfx_magic_bolt",
-  SFX_MAGIC_SHIELD = "sfx_magic_shield",
-  SFX_POTION = "sfx_potion",
-  SFX_SKILL_UNLOCK = "sfx_skill_unlock",
-  SFX_SPELL_CAST = "sfx_magic_bolt",
-  SFX_LEVEL_CLEAR = "sfx_save",
-  SFX_LEVER = "sfx_unlock",
-  SFX_DEFEAT = "sfx_hit",
-  SFX_BUTTON_CLICK = "sfx_potion",
-}
+export const SoundType = {
+  BGM_EXPLORE: "bgm_explore",
+  BGM_COMBAT: "bgm_combat",
+  SFX_JUMP: "sfx_jump",
+  SFX_SLASH: "sfx_slash",
+  SFX_DASH: "sfx_dash",
+  SFX_HIT: "sfx_hit",
+  SFX_SAVE: "sfx_save",
+  SFX_UNLOCK: "sfx_unlock",
+  SFX_MAGIC_BOLT: "sfx_magic_bolt",
+  SFX_MAGIC_SHIELD: "sfx_magic_shield",
+  SFX_POTION: "sfx_potion",
+  SFX_SKILL_UNLOCK: "sfx_skill_unlock",
+  SFX_SPELL_CAST: "sfx_magic_bolt",
+  SFX_LEVEL_CLEAR: "sfx_save",
+  SFX_LEVER: "sfx_unlock",
+  SFX_DEFEAT: "sfx_hit",
+  SFX_BUTTON_CLICK: "sfx_potion",
+} as const;
+
+export type SoundType = (typeof SoundType)[keyof typeof SoundType];
 
 export enum CollisionType {
   Solid = "solid",

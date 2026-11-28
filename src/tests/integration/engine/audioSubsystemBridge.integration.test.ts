@@ -9,20 +9,20 @@ describe("Audio Subsystem & Settings Bridge Integration Tests", () => {
   let mockBgmSynth: IBgmSynthesizer;
   let audioEngine: GameAudioEngine;
   let playedSfx: SoundType[];
-  let playedBgmTracks: string[];
+  let _playedBgmTracks: string[];
 
   beforeEach(() => {
     playedSfx = [];
-    playedBgmTracks = [];
+    _playedBgmTracks = [];
 
     mockSfxSynth = {
-      playSFX: mock((ctx, dest, type) => {
+      playSFX: mock((_ctx, _dest, type) => {
         playedSfx.push(type);
       }),
     };
 
     mockBgmSynth = {
-      start: mock((ctx, dest) => {}),
+      start: mock((_ctx, _dest) => {}),
       setIntensity: mock(() => {}),
       setTempo: mock(() => {}),
       isPlaying: mock(() => false),

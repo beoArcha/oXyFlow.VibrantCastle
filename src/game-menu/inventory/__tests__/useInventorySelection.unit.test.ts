@@ -70,7 +70,7 @@ describe("useInventorySelection", () => {
     await unmount();
   });
 
-  it("should clear selection on successful equip, unequip, usePotion, and discard", async () => {
+  it("should clear selection on successful equip, unequip, consumePotion, and discard", async () => {
     // Arrange
     const { result, unmount } = await renderCustomHook(() => useInventorySelection());
     const okFn = mock(() => true);

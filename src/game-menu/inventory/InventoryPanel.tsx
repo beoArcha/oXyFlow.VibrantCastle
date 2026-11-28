@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Backpack as BackpackIcon, Shield, Sparkles } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent, EmptyState, ConfirmDialog, Code, IconText, Text } from "@ui";
-import { useGameSession, useSettings, useInventory } from "@context/GameContext";
+import { useGameSession, useSettings } from "@context/GameContext";
+import { useInventory } from "@context/hooks/useInventory";
 import { useI18n } from "@context/I18nContext";
 import {
   resolvePaperdollVM,
@@ -35,7 +36,7 @@ export const InventoryPanel: React.FC = () => {
     activeDerivedStats,
     equipItem,
     unequipItem,
-    usePotion,
+    consumePotion,
     discardItem,
   } = useInventory();
   const { t } = useI18n();
@@ -106,7 +107,7 @@ export const InventoryPanel: React.FC = () => {
 
   const onEquip = useCallback((idx: number) => handleEquip(idx, equipItem), [handleEquip, equipItem]);
   const onUnequip = useCallback((slot: keyof NonNullable<typeof activeInventory>["equipment"]) => handleUnequip(slot, unequipItem), [handleUnequip, unequipItem]);
-  const onUsePotion = useCallback((idx: number) => handleUsePotion(idx, usePotion), [handleUsePotion, usePotion]);
+  const onUsePotion = useCallback((idx: number) => handleUsePotion(idx, consumePotion), [handleUsePotion, consumePotion]);
 
   const nav = useInventoryNavigation({
     selection,

@@ -130,7 +130,7 @@ describe("skills.ts - Unified skills.json Loader and Skill Tree Logic", () => {
       score: 0,
       unlockedSkills: ["solar_flare"],
       autoSkillTimer: 0,
-      inventory: { equipment: {} as any, quickPotions: [], backpack: [] },
+      inventory: { equipment: { mainHand: null, offHand: null, helmet: null, armor: null, amulet: null, ring: null }, quickPotions: [], backpack: [] },
       animationState: AnimationState.Idle,
       ...overrides
     });

@@ -6,7 +6,7 @@ import { SkillIcon } from "./SkillIcon";
 import { SkillPropertyMatrix } from "./SkillPropertyMatrix";
 import { SkillRestrictionsBox } from "./SkillRestrictionsBox";
 import { useI18n } from "@context/I18nContext";
-import { useSkills } from "@context/GameContext";
+import { useSkills } from "@context/hooks/useSkills";
 
 export interface SkillDetailsCardProps {
   readonly className?: string;
