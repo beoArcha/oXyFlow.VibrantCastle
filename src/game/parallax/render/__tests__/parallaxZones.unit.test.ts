@@ -266,7 +266,7 @@ describe("Zone-Aware Parallax Rendering (VC-103)", () => {
 
   it("should enqueue zone variants on the isolated ParallaxLoadQueue only when near", async () => {
     // Arrange
-    let fakeNow = 0;
+    const fakeNow = 0;
     const decodeCalls: string[] = [];
     const farImg = makeFakeImage("far");
     const closeImg = makeFakeImage("var_d");

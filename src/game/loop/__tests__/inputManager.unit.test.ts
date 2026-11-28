@@ -1,62 +1,74 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { GameInputEngine, ConnectedGamepadInfo } from "../input";
+import { GameInputEngine } from "../input";
 import { PlayerId } from "@/game/types";
 
 describe("GameInputEngine & Controller Mapping", () => {
   let inputEngine: GameInputEngine;
-  let originalWindow: any;
-  let originalNavigator: any;
-  let eventListeners: Record<string, ((e: any) => void)[]>;
+  let originalWindow: unknown;
+  let originalNavigator: unknown;
+  let hadWindow: boolean;
+  let hadNavigator: boolean;
+  let eventListeners: Record<string, ((e: Event) => void)[]>;
+  type MockButton = { pressed: boolean; value: number };
+  type MockGamepad = { connected: boolean; axes: number[]; buttons: MockButton[] };
 
   beforeEach(() => {
     eventListeners = {};
 
     // Mock window event system if not present or stub for tests
-    originalWindow = globalThis.window;
-    originalNavigator = globalThis.navigator;
+    hadWindow = Object.prototype.hasOwnProperty.call(globalThis, "window");
+    hadNavigator = Object.prototype.hasOwnProperty.call(globalThis, "navigator");
+    originalWindow = Reflect.get(globalThis, "window");
+    originalNavigator = Reflect.get(globalThis, "navigator");
 
     const mockWindow = {
-      addEventListener: (type: string, listener: (e: any) => void) => {
+      addEventListener: (type: string, listener: (e: Event) => void) => {
         if (!eventListeners[type]) eventListeners[type] = [];
         eventListeners[type].push(listener);
       },
-      removeEventListener: (type: string, listener: (e: any) => void) => {
+      removeEventListener: (type: string, listener: (e: Event) => void) => {
         if (eventListeners[type]) {
           eventListeners[type] = eventListeners[type].filter((l) => l !== listener);
         }
       },
     };
 
-    (globalThis as any).window = mockWindow;
+    Reflect.set(globalThis, "window", mockWindow);
 
     inputEngine = new GameInputEngine();
   });
 
   afterEach(() => {
-    (globalThis as any).window = originalWindow;
-    (globalThis as any).navigator = originalNavigator;
+    try {
+      if (hadWindow) Reflect.set(globalThis, "window", originalWindow);
+      else Reflect.deleteProperty(globalThis, "window");
+      if (hadNavigator) Reflect.set(globalThis, "navigator", originalNavigator);
+      else Reflect.deleteProperty(globalThis, "navigator");
+    } finally {
+      eventListeners = {};
+    }
   });
 
   const emitKeyDown = (code: string, key: string): boolean => {
     let prevented = false;
-    const event = {
+    const event = Object.assign(new Event("keydown"), {
       code,
       key,
       preventDefault: () => {
         prevented = true;
       },
-    };
+    });
     eventListeners["keydown"]?.forEach((l) => l(event));
     return prevented;
   };
 
   const emitKeyUp = (code: string, key: string) => {
-    const event = { code, key };
+    const event = Object.assign(new Event("keyup"), { code, key });
     eventListeners["keyup"]?.forEach((l) => l(event));
   };
 
   const emitBlur = () => {
-    eventListeners["blur"]?.forEach((l) => l({}));
+    eventListeners["blur"]?.forEach((l) => l(new Event("blur")));
   };
 
   describe("Keyboard Event Handling & Prevention", () => {
@@ -149,40 +161,45 @@ describe("GameInputEngine & Controller Mapping", () => {
 
   describe("Gamepad Connection & Event Listeners", () => {
     it("notifies listeners when gamepad connects and disconnects", () => {
-      let connectionState: boolean | null = null;
-      let padInfo: any = null;
+      const listenerState: {
+        connectionState: boolean | null;
+        padInfo: { id: string; buttonsCount: number } | null;
+      } = {
+        connectionState: null,
+        padInfo: null,
+      };
 
       const unsubscribe = inputEngine.onGamepadChange((connected, pad) => {
-        connectionState = connected;
-        padInfo = pad;
+        listenerState.connectionState = connected;
+        listenerState.padInfo = pad;
       });
 
-      const mockGamepadEvent = {
+      const mockGamepadEvent = Object.assign(new Event("gamepadconnected"), {
         gamepad: {
           index: 0,
           id: "Xbox 360 Controller (XInput STANDARD GAMEPAD)",
           buttons: new Array(16).fill({ pressed: false, value: 0 }),
           axes: [0, 0, 0, 0],
         },
-      };
+      });
 
       eventListeners["gamepadconnected"]?.forEach((l) => l(mockGamepadEvent));
-      expect(connectionState).toBe(true);
-      expect(padInfo?.id).toContain("Xbox 360");
-      expect(padInfo?.buttonsCount).toBe(16);
+      expect(listenerState.connectionState).toBe(true);
+      expect(listenerState.padInfo?.id).toContain("Xbox 360");
+      expect(listenerState.padInfo?.buttonsCount).toBe(16);
 
       eventListeners["gamepaddisconnected"]?.forEach((l) => l(mockGamepadEvent));
-      expect(connectionState).toBe(false);
+      expect(listenerState.connectionState).toBe(false);
 
       unsubscribe();
     });
   });
 
   describe("Gamepad Input Processing & Deadzones", () => {
-    const setupMockGamepads = (gamepads: any[]) => {
-      (globalThis as any).navigator = {
+    const setupMockGamepads = (gamepads: Array<MockGamepad | null>) => {
+      Reflect.set(globalThis, "navigator", {
         getGamepads: () => gamepads,
-      };
+      });
     };
 
     it("returns empty input map when no gamepad is connected", () => {
@@ -314,9 +331,9 @@ describe("GameInputEngine & Controller Mapping", () => {
       // Gamepad input: jump
       const buttons = new Array(16).fill({ pressed: false, value: 0 });
       buttons[0] = { pressed: true, value: 1.0 };
-      (globalThis as any).navigator = {
+      Reflect.set(globalThis, "navigator", {
         getGamepads: () => [{ connected: true, axes: [0, 0], buttons }],
-      };
+      });
 
       const combined = inputEngine.getInputs(PlayerId.Player1);
       expect(combined.right).toBe(true);
@@ -336,9 +353,9 @@ describe("GameInputEngine & Controller Mapping", () => {
       buttons[0] = { pressed: true, value: 1.0 };
       buttons[2] = { pressed: true, value: 1.0 };
       buttons[4] = { pressed: true, value: 1.0 };
-      (globalThis as any).navigator = {
+      Reflect.set(globalThis, "navigator", {
         getGamepads: () => [{ connected: true, axes: [0, 0], buttons }],
-      };
+      });
 
       // Act
       inputEngine.setMenuCapture(true);
