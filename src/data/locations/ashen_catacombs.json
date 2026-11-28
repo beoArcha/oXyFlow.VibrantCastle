@@ -692,7 +692,7 @@
       {
         "id": "catacombs_warden_elite",
         "monsterKey": "shadow_knight",
-        "x": 5520,
+        "x": 5450,
         "y": 1320,
         "patrolMinX": 5420,
         "patrolMaxX": 5470,
