@@ -1,3 +1,4 @@
+import { isValidIndex } from "../../utils/isValidIndex";
 import {
   CharacterAnimationFrame,
   CharacterAnimationTrack,
@@ -57,7 +58,7 @@ export class MonsterSpriteExtractor
       const frames: CharacterAnimationFrame[] = [];
 
       for (let f = 0; f < frameCount; f++) {
-        const span = slotSpans[f] ?? 1;
+        const span = isValidIndex(f, slotSpans.length) ? slotSpans[f] : 1;
         if (currentCol >= totalCols) break;
 
         const effectiveSpan = Math.min(span, totalCols - currentCol);
@@ -192,7 +193,7 @@ export class MonsterSpriteExtractor
           frameCount: frames.length,
           frameDuration,
           loop,
-          row: trackResolved[0]?.row ?? 0,
+          row: trackResolved[0].row ?? 0,
           fps,
           supportsWide: frames.some((f) => f.isWide),
           frames,

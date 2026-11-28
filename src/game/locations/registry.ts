@@ -41,8 +41,6 @@ export function getLocation(id: LocationId): LocationDefinition {
 
 export function getNextLocation(currentId: LocationId): LocationDefinition {
   const current = getLocation(currentId);
-  if (current.nextLocationId && LOCATION_REGISTRY[current.nextLocationId]) {
-    return LOCATION_REGISTRY[current.nextLocationId];
-  }
-  return courtyardLocation;
+  const next = current.nextLocationId ? ownGet(LOCATION_REGISTRY, current.nextLocationId) : undefined;
+  return next ?? courtyardLocation;
 }

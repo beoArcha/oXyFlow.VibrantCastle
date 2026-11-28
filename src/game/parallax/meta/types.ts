@@ -74,7 +74,8 @@ export interface ParallaxGeneratedEntry {
 export interface WorldParallaxMeta {
   readonly worldId: WorldId;
   readonly placeholder: ParallaxPlaceholderColors;
-  readonly layers: Readonly<Record<string, ParallaxLayerMeta>>;
+  /** Partial: a world may omit a layer (the far layer falls back to band defaults), so lookups can miss. */
+  readonly layers: Readonly<Partial<Record<string, ParallaxLayerMeta>>>;
   readonly effects?: Readonly<Record<string, ParallaxEffectMeta>>;
   readonly generated: Readonly<Record<string, ParallaxGeneratedEntry>>;
 }

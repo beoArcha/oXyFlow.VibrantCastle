@@ -79,6 +79,7 @@ interface SheetRow {
 function collectSheetRows(worldId: WorldId, meta: WorldParallaxMeta): SheetRow[] {
   const rows: SheetRow[] = [];
   for (const [slot, layer] of Object.entries(meta.layers)) {
+    if (!layer) continue;
     const [srcWorld, srcSlot] = layer.source ? layer.source.split(":") : [worldId, slot];
     rows.push({
       label: slot.replace(/_/g, " "),
