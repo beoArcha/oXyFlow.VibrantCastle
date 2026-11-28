@@ -9,8 +9,10 @@ export class SpatialLayoutParser implements ISectionParser<ISpatialLayout> {
   }
 
   public parse(raw: unknown): ISpatialLayout {
-    const doc = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, any>;
-    const layout = doc.layout || {};
+    const doc = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+    const layout = typeof doc.layout === "object" && doc.layout !== null
+      ? doc.layout as Record<string, unknown>
+      : {};
 
     const ordering: string[] = Array.isArray(layout.ordering)
       ? layout.ordering
@@ -19,14 +21,22 @@ export class SpatialLayoutParser implements ISectionParser<ISpatialLayout> {
       : ["idle"];
 
     // Origin resolution
-    const originRaw = layout.origin || {};
+    const originRaw = typeof layout.origin === "object" && layout.origin !== null
+      ? layout.origin as Record<string, unknown>
+      : {};
+    const normalizedOrigin = typeof originRaw.normalized === "object" && originRaw.normalized !== null
+      ? originRaw.normalized as Record<string, unknown>
+      : {};
+    const anchorData = typeof doc.anchor === "object" && doc.anchor !== null
+      ? doc.anchor as Record<string, unknown>
+      : {};
     const originType = String(
       originRaw.type || (doc.entityType === "creature" ? "center" : "feet")
     );
 
-    const normX = Number(originRaw.normalized?.x ?? doc.anchor?.x ?? 0.5);
+    const normX = Number(normalizedOrigin.x ?? anchorData.x ?? 0.5);
     const defaultY = originType === "center" ? 0.55 : 1.0;
-    const normY = Number(originRaw.normalized?.y ?? doc.anchor?.y ?? defaultY);
+    const normY = Number(normalizedOrigin.y ?? anchorData.y ?? defaultY);
 
     // Natural facing resolution
     const naturalFacing: FacingDirection =
@@ -35,7 +45,7 @@ export class SpatialLayoutParser implements ISectionParser<ISpatialLayout> {
       doc.defaultFacing === "left" || doc.defaultFacing === "right" ? doc.defaultFacing : naturalFacing;
 
     const anchor = doc.anchor
-      ? { x: Number(doc.anchor.x) || normX, y: Number(doc.anchor.y) || normY }
+      ? { x: Number(anchorData.x) || normX, y: Number(anchorData.y) || normY }
       : { x: normX, y: normY };
 
     return {

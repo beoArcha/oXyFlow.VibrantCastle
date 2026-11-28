@@ -76,10 +76,9 @@ export const SaveGameProvider: React.FC<SaveGameProviderProps> = ({ children, on
       if (onStateApplied) onStateApplied();
       showNotification(t("loadSuccess"));
       return true;
-    } else {
-      showNotification(t("invalidSaveFormat"));
-      return false;
     }
+    showNotification(t("invalidSaveFormat"));
+    return false;
   }, [onStateApplied, showNotification, t]);
 
   const resetToDefaults = useCallback(() => {
@@ -117,10 +116,9 @@ export const SaveGameProvider: React.FC<SaveGameProviderProps> = ({ children, on
         if (onStateApplied) onStateApplied();
         showNotification(t("loadSuccess"));
         return true;
-      } else {
-        showNotification(t("invalidSaveFormat"));
-        return false;
       }
+      showNotification(t("invalidSaveFormat"));
+      return false;
     },
     [onStateApplied, showNotification, t]
   );

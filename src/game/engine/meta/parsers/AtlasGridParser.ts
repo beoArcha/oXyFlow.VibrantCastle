@@ -6,26 +6,35 @@ export class AtlasGridParser implements ISectionParser<IAtlasGrid> {
 
   public canParse(raw: unknown): boolean {
     if (typeof raw !== "object" || raw === null) return false;
-    const doc = raw as Record<string, any>;
+    const doc = raw as Record<string, unknown>;
     return !!doc.atlas || !!doc.columns;
   }
 
   public parse(raw: unknown): IAtlasGrid {
-    const doc = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, any>;
-    const atlas = (typeof doc.atlas === "object" && doc.atlas !== null ? doc.atlas : doc) as Record<string, any>;
+    const doc = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+    const atlas = (typeof doc.atlas === "object" && doc.atlas !== null ? doc.atlas : doc) as Record<string, unknown>;
 
     const columns = Math.max(1, Number(atlas.columns) || 6);
     const rows = Math.max(1, Number(atlas.rows) || 4);
 
     // Fallbacks for cellWidth / cellHeight from variants if not specified at atlas level
-    const midVariant = doc.variants?.mid;
-    const highVariant = doc.variants?.high;
-    const lowVariant = doc.variants?.low;
+    const variants = typeof doc.variants === "object" && doc.variants !== null
+      ? doc.variants as Record<string, unknown>
+      : {};
+    const midVariant = typeof variants.mid === "object" && variants.mid !== null
+      ? variants.mid as Record<string, unknown>
+      : undefined;
+    const highVariant = typeof variants.high === "object" && variants.high !== null
+      ? variants.high as Record<string, unknown>
+      : undefined;
+    const lowVariant = typeof variants.low === "object" && variants.low !== null
+      ? variants.low as Record<string, unknown>
+      : undefined;
 
     const fallbackWidth =
-      highVariant?.cellWidth || midVariant?.cellWidth || lowVariant?.cellWidth || 64;
+      Number(highVariant?.cellWidth) || Number(midVariant?.cellWidth) || Number(lowVariant?.cellWidth) || 64;
     const fallbackHeight =
-      highVariant?.cellHeight || midVariant?.cellHeight || lowVariant?.cellHeight || 64;
+      Number(highVariant?.cellHeight) || Number(midVariant?.cellHeight) || Number(lowVariant?.cellHeight) || 64;
 
     const cellWidth = Math.max(1, Number(atlas.cellWidth) || fallbackWidth);
     const cellHeight = Math.max(1, Number(atlas.cellHeight) || fallbackHeight);

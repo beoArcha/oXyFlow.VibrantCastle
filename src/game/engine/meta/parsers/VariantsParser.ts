@@ -7,25 +7,30 @@ export class VariantsParser implements ISectionParser<IVariantsConfig> {
 
   public canParse(raw: unknown): boolean {
     if (typeof raw !== "object" || raw === null) return false;
-    const doc = raw as Record<string, any>;
+    const doc = raw as Record<string, unknown>;
     return !!doc.variants || !!doc.atlas;
   }
 
   public parse(raw: unknown): IVariantsConfig {
-    const doc = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, any>;
-    const rawVariants = doc.variants || {};
+    const doc = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+    const rawVariants = typeof doc.variants === "object" && doc.variants !== null
+      ? doc.variants as Record<string, unknown>
+      : {};
 
-    const atlas = doc.atlas || {};
+    const atlas = typeof doc.atlas === "object" && doc.atlas !== null
+      ? doc.atlas as Record<string, unknown>
+      : {};
     const baseWidth = Number(atlas.cellWidth) || 64;
     const baseHeight = Number(atlas.cellHeight) || 64;
 
     const parseTier = (quality: AssetQuality, defaultScale: number): IVariantTier => {
       const tier = rawVariants[quality];
-      if (tier && typeof tier === "object") {
+      if (typeof tier === "object" && tier !== null) {
+        const tierValues = tier as Record<string, unknown>;
         return {
-          cellWidth: Math.max(1, Number(tier.cellWidth) || Math.round(baseWidth * defaultScale)),
-          cellHeight: Math.max(1, Number(tier.cellHeight) || Math.round(baseHeight * defaultScale)),
-          scale: Number(tier.scale) > 0 ? Number(tier.scale) : defaultScale,
+          cellWidth: Math.max(1, Number(tierValues.cellWidth) || Math.round(baseWidth * defaultScale)),
+          cellHeight: Math.max(1, Number(tierValues.cellHeight) || Math.round(baseHeight * defaultScale)),
+          scale: Number(tierValues.scale) > 0 ? Number(tierValues.scale) : defaultScale,
         };
       }
 
