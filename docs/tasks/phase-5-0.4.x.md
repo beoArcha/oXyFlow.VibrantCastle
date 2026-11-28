@@ -316,7 +316,7 @@ The cards are in sections B2 to I below.
 ## I. Repo, CI and site
 
 ### VC-181 · GitHub workflow analysis and optimisation
-- **Phase:** 5 · **Type:** ci · **Class:** medium · **Status:** todo
+- **Phase:** 5 · **Type:** ci · **Class:** medium · **Status:** analysed (2026-11-28): docs/design/ci-review.md
 - **Goal:** faster and cheaper CI with the same safety: find the changes the workflows need and apply them.
 - **How (AI):**
   1. Write `docs/design/ci-review.md`: the job graph, the duration per job from recent runs (`gh run list` / `gh run view --json`), duplicate work across ci-pr, ci-main, deploy-pages and release-promote, cache hit rates, concurrency groups, path filters, and the required checks against branch protection.
@@ -829,7 +829,8 @@ The cards below fix the real issues and record the accepted false positives in o
   3. Keep the behaviour the same. Existing tests must pass, and add one test for an unknown key.
 
 ### VC-232 · Record accepted static-analysis findings, with shared safe helpers
-- **Phase:** 5 · **Type:** chore / fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** chore / fix · **Class:** small · **Status:** done (2026-11-28)
+- **Outcome (2026-11-28):** `repoPath` (arch tests, about 37 root joins in 14 files) and `escapeRegExp` (8 token-built RegExp sites) are in place. The accepted list is [`docs/design/static-analysis-accepted.md`](../design/static-analysis-accepted.md). No `.codacy.yml` was added: no whole path is noise for every rule. The before / after Codacy counts are visible on this PR's Codacy check.
 - **Goal:** about 430 Codacy findings are false positives. Each is either removed with a shared helper or listed as accepted, with a one-line reason.
 - **Description:** the findings in this card:
 
@@ -973,7 +974,8 @@ The cards below fix the real issues and record the accepted false positives in o
   4. One PR per stage. Turn the flag on for the whole project in the last stage.
 
 ### VC-241 · Record the remaining Codacy findings in the VC-232 accepted list
-- **Phase:** 5 · **Type:** chore · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** chore · **Class:** small · **Status:** partial (2026-11-28): open: unnamed high findings on #167/#180 need the Codacy UI to identify
+- **Outcome (2026-11-28):** the first three groups are recorded in [`static-analysis-accepted.md`](../design/static-analysis-accepted.md) (section 2). The "high" findings on #167 and #180 are still open there: the review did not name the rule, and the Codacy lookup was not done in this change.
 - **Goal:** the findings below are triaged, each with a one-line reason, in the accepted list that VC-232 creates (`docs/design/static-analysis-accepted.md`), so they stop showing as open.
 - **Description:** left over from the Codacy review of PRs #160, #164, #167, #179 and #180:
   - the `obj[key]` write pattern on null-prototype dictionaries (#160): accepted, the target objects have no prototype to pollute;
@@ -983,6 +985,15 @@ The cards below fix the real issues and record the accepted false positives in o
 - **How (AI):**
   1. Add the entries to the accepted list with the reason for each.
   2. Re-run the Codacy analysis and note the count in the PR.
+
+### VC-242 · Oxlint fix batches OX-01..OX-19
+- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** todo
+- **Goal:** every Oxlint finding on `main` is fixed, batch by batch, so Oxlint can become a blocking lint gate (VC-237).
+- **Description:** the plan [`docs/design/oxlint-fix-plan.md`](../design/oxlint-fix-plan.md) splits the 447 findings (128 errors, 319 warnings, 151 files) into 19 batches (OX-01 .. OX-19). Batches with errors come first, and each file is in one batch only. The CI report job `oxlint-report` shows the remaining count until the last batch lands.
+- **How (AI):**
+  1. Luna implements one batch per PR, branched from `origin/main`, following that batch's section of the plan (files, rule notes, constraints, verify commands).
+  2. Hydrogen reviews each PR against the batch's review checklist. The orchestrator merges after review and CI pass.
+  3. When all 19 batches are merged and `bun run lint:oxlint` reports 0 errors, make Oxlint blocking and part of `lint` (VC-237).
 
 ---
 

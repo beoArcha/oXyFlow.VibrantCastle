@@ -1,3 +1,4 @@
+import { escapeRegExp } from "@lib/utils";
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
 import { buildAtlasCatalog, discoverAtlasFiles, REGISTERED_STRUCTURE_IDS } from "../atlas";
@@ -185,7 +186,7 @@ describe("discoverAtlasFiles (filesystem fallback)", () => {
 
     for (const id of ["training_dummy", "clockwork_owl_gargoyle", "aether_gate", "chrono_lever", "grand_portcullis", "hazard_thorns"]) {
       expect(byId.get(id)?.variants.high?.format).toBe("png");
-      expect(byId.get(id)?.variants.high?.src).toMatch(new RegExp(`${id}(_packed)?_high\\.png$`));
+      expect(byId.get(id)?.variants.high?.src).toMatch(new RegExp(`${escapeRegExp(id)}(_packed)?_high\\.png$`));
     }
 
     for (const id of [
