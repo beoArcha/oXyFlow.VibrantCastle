@@ -223,7 +223,77 @@ describe("GamePhysicsEngine & Kinematics", () => {
 
       physics.updatePlayer(player, defaultInputs, 1.0);
 
-      expect(player.jumpBufferTimer).toBe(6);
+      expect(player.jumpBufferTimer).toBe(7);
+    });
+
+    it("should allow a coyote jump on the seventh airborne tick", () => {
+      // Arrange
+      player.isGrounded = false;
+      player.coyoteTimer = 7;
+
+      // Act
+      for (let tick = 0; tick < 6; tick += 1) {
+        physics.updatePlayer(player, defaultInputs, 1.0);
+      }
+      physics.updatePlayer(player, { ...defaultInputs, jump: true }, 1.0);
+
+      // Assert
+      expect(player.isJumping).toBe(true);
+      expect(player.coyoteTimer).toBe(0);
+    });
+
+    it("should reject a coyote jump one tick after the seven-tick window expires", () => {
+      // Arrange
+      player.isGrounded = false;
+      player.coyoteTimer = 7;
+
+      // Act
+      for (let tick = 0; tick < 7; tick += 1) {
+        physics.updatePlayer(player, defaultInputs, 1.0);
+      }
+      physics.updatePlayer(player, { ...defaultInputs, jump: true }, 1.0);
+
+      // Assert
+      expect(player.coyoteTimer).toBe(0);
+      expect(player.isJumping).toBe(false);
+    });
+
+    it("should execute a buffered jump on the eighth tick after input", () => {
+      // Arrange
+      player.isGrounded = false;
+      defaultInputs.jump = true;
+
+      // Act
+      physics.updatePlayer(player, defaultInputs, 1.0);
+      defaultInputs.jump = false;
+      for (let tick = 0; tick < 6; tick += 1) {
+        physics.updatePlayer(player, defaultInputs, 1.0);
+      }
+      player.isGrounded = true;
+      physics.updatePlayer(player, defaultInputs, 1.0);
+
+      // Assert
+      expect(player.isJumping).toBe(true);
+      expect(player.jumpBufferTimer).toBe(0);
+    });
+
+    it("should expire buffered jump input one tick after the eight-tick window", () => {
+      // Arrange
+      player.isGrounded = false;
+      defaultInputs.jump = true;
+
+      // Act
+      physics.updatePlayer(player, defaultInputs, 1.0);
+      defaultInputs.jump = false;
+      for (let tick = 0; tick < 7; tick += 1) {
+        physics.updatePlayer(player, defaultInputs, 1.0);
+      }
+      player.isGrounded = true;
+      physics.updatePlayer(player, defaultInputs, 1.0);
+
+      // Assert
+      expect(player.jumpBufferTimer).toBe(0);
+      expect(player.isJumping).toBe(false);
     });
 
     it("executes buffered jump immediately upon landing", () => {

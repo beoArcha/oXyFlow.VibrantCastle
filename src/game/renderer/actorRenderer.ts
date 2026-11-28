@@ -5,6 +5,7 @@ import type { ISpriteSourceFactory } from "@game/engine/sprites";
 import { ViewCuller } from "./viewCulling";
 import { getPlayerDyingProgress } from "@game/logic/playerDeath";
 import { isPlayerInvulnerable } from "@game/logic/playerInvulnerability";
+import { interpolateCoord } from "@game/utils/interpolation";
 
 /** Death fallback proportions at the end of the dying phase (width grows, height shrinks). */
 const DYING_WIDEN = 0.25;
@@ -19,14 +20,16 @@ export interface IActorRenderer {
   renderPlayers(
     ctx: CanvasRenderingContext2D,
     players: Player[],
-    tickCount: number
+    tickCount: number,
+    interpolationAlpha?: number
   ): void;
 
   renderEnemies(
     ctx: CanvasRenderingContext2D,
     enemies: Enemy[],
     tickCount?: number,
-    view?: ViewCuller
+    view?: ViewCuller,
+    interpolationAlpha?: number
   ): void;
 }
 
@@ -49,22 +52,26 @@ export class ActorRenderer implements IActorRenderer {
   public renderPlayers(
     ctx: CanvasRenderingContext2D,
     players: Player[],
-    tickCount: number
+    tickCount: number,
+    interpolationAlpha: number = 1.0
   ): void {
     for (let i = 0; i < players.length; i++) {
       const player = players[i];
+      const renderX = interpolateCoord(player.prevX, player.x, interpolationAlpha);
+      const renderY = interpolateCoord(player.prevY, player.y, interpolationAlpha);
+
       if (player.isDead && !player.isDying) {
         ctx.fillStyle =
           player.id === "player1" ? "rgba(239, 68, 68, 0.4)" : "rgba(6, 182, 212, 0.4)";
-        ctx.fillRect(Math.round(player.x), Math.round(player.y + player.height - 12), player.height, 12);
+        ctx.fillRect(Math.round(renderX), Math.round(renderY + player.height - 12), player.height, 12);
         continue;
       }
 
       ctx.save();
 
       // Apply Squash & Stretch animation rooted at feet
-      const feetX = Math.round(player.x + player.width / 2);
-      const feetY = Math.round(player.y + player.height);
+      const feetX = Math.round(renderX + player.width / 2);
+      const feetY = Math.round(renderY + player.height);
       let scaleX = player.squashStretchScaleX ?? 1;
       let scaleY = player.squashStretchScaleY ?? 1;
 
@@ -84,13 +91,13 @@ export class ActorRenderer implements IActorRenderer {
       ctx.translate(-feetX, -feetY);
 
       // Render character with Engine SpriteAnimator & loaded PNG Sprite Maps
-      SpriteAnimator.renderPlayer(ctx, player, this.spriteSources.getQuality(), tickCount);
+      SpriteAnimator.renderPlayer(ctx, player, this.spriteSources.getQuality(), tickCount, interpolationAlpha);
 
       // Prismatic Shield Active Aura
       if (player.shieldActiveTime > 0 && !player.isDying) {
         ctx.save();
-        const cx = Math.round(player.x + player.width / 2);
-        const cy = Math.round(player.y + player.height / 2);
+        const cx = Math.round(renderX + player.width / 2);
+        const cy = Math.round(renderY + player.height / 2);
 
         const shieldPulse = Math.sin(tickCount * 0.1) * 3;
         ctx.strokeStyle =
@@ -116,9 +123,10 @@ export class ActorRenderer implements IActorRenderer {
     ctx: CanvasRenderingContext2D,
     enemies: Enemy[],
     tickCount: number = 0,
-    view?: ViewCuller
+    view?: ViewCuller,
+    interpolationAlpha: number = 1.0
   ): void {
-    this.enemyRenderer.render(ctx, enemies, tickCount, view);
+    this.enemyRenderer.render(ctx, enemies, tickCount, view, interpolationAlpha);
   }
 }
 

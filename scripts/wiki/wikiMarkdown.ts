@@ -35,8 +35,15 @@ function mdInline(raw) {
       var extra = external ? ' target="_blank" rel="noopener noreferrer"' : "";
       return '<a href="' + url + '"' + extra + ">" + label + "</a>";
     });
-    text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    text = text.replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>");
+    text = text.replace(/\*\*([^\n]+?)\*\*(\*?)/g, function (_m, inner, trailing) {
+      if (!trailing) return "<strong>" + inner + "</strong>";
+      var starCount = (inner.match(/\*/g) || []).length;
+      if (starCount % 2 === 1) {
+        return "<strong>" + inner + "*</strong>";
+      }
+      return "<strong>" + inner + "</strong>" + trailing;
+    });
+    text = text.replace(/\*([^*\s][^*]*?)\*/g, "<em>$1</em>");
     text = text.replace(/&lt;(\/?)(kbd|br|strong|em|code|sub|sup|span)\s*(\/?)&gt;/gi, function (_m, close, tag) {
       if (tag.toLowerCase() === "br") return "<br />";
       return "<" + close + tag.toLowerCase() + ">";

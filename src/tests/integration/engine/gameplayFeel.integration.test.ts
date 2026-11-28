@@ -10,8 +10,8 @@
  * | Hold jump air time | 51 ticks (850.0 ms) | > tap | Meets target |
  * | Run-jump horizontal distance | 259.20 px | > 0 px | Meets target |
  * | Ticks to top speed (4.8 px/tick) | 7 ticks (116.7 ms) | <= 15 ticks | Meets target |
- * | Coyote time window | 6 ticks (100.0 ms) | 80-120 ms | Meets target (maxCoyoteFrames = 6) |
- * | Jump buffer window | 6 ticks (100.0 ms) | 100-150 ms | At lower bound (maxJumpBufferFrames = 6) |
+ * | Coyote time window | 7 ticks (116.7 ms) | 80-120 ms | Meets target (maxCoyoteFrames = 7) |
+ * | Jump buffer window | 8 ticks (133.3 ms) | 100-150 ms | Meets target (maxJumpBufferFrames = 8) |
  * | Mid-air direction reversal | 9 ticks (150.0 ms) | responsive | Meets target (airAcceleration = 0.55) |
  * | Player i-frames on hit | Not implemented | > 0 ticks | Gap: Player lacks damageTimer / i-frames |
  * | Enemy contact damage | Not implemented | HP loss + knockback | Gap: EnemyAISystem deals no contact damage |
@@ -291,20 +291,10 @@ describe("Given the deterministic 60 Hz gameplay simulation harness", () => {
       const coyoteJumped = harness.snapshot().isJumping;
       harness.clearInputs();
 
-      // Now test after coyote window expires (wait 7 airborne ticks)
-      harness.placeHero(1190, 800);
-      harness.step(10);
-      harness.setInput("right", true);
-      airborneTicks = 0;
-      for (let tick = 0; tick < 25; tick++) {
-        harness.step(1);
-        if (!harness.snapshot().isGrounded) {
-          airborneTicks++;
-          if (airborneTicks === 7) {
-            break;
-          }
-        }
-      }
+      // Check expiry in open air so landing cannot enable a grounded jump.
+      harness.placeHero(500, 500);
+      harness.engine.players[0].coyoteTimer = 7;
+      harness.step(7);
       harness.setInput("jump", true);
       harness.step(1);
       const lateJumped = harness.snapshot().isJumping;

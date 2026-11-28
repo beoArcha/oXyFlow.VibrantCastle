@@ -7,7 +7,6 @@ import {
   validateSkillsDictionary,
   validateSkillNode,
   SpellJsonSchema,
-  SkillNodeJsonSchema
 } from "../index";
 
 describe("Schema Contracts & Validators (src/lib/schemas)", () => {

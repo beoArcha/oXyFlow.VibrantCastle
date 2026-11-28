@@ -1,7 +1,12 @@
 import { Projectile, Particle } from "@game/types";
+import { interpolateCoord } from "@game/utils/interpolation";
 
 export interface IFxRenderer {
-  renderProjectiles(ctx: CanvasRenderingContext2D, projectiles: Projectile[]): void;
+  renderProjectiles(
+    ctx: CanvasRenderingContext2D,
+    projectiles: Projectile[],
+    interpolationAlpha?: number
+  ): void;
   renderParticles(
     ctx: CanvasRenderingContext2D,
     particles: readonly Particle[],
@@ -19,9 +24,15 @@ export class FxRenderer implements IFxRenderer {
     this.projectileGradientCache.clear();
   }
 
-  public renderProjectiles(ctx: CanvasRenderingContext2D, projectiles: Projectile[]): void {
+  public renderProjectiles(
+    ctx: CanvasRenderingContext2D,
+    projectiles: Projectile[],
+    interpolationAlpha: number = 1.0
+  ): void {
     for (let i = 0; i < projectiles.length; i++) {
       const p = projectiles[i];
+      const renderX = interpolateCoord(p.prevX, p.x, interpolationAlpha);
+      const renderY = interpolateCoord(p.prevY, p.y, interpolationAlpha);
       const r = p.radius || 8;
       const key = `${p.color}_${r}`;
 
@@ -35,7 +46,7 @@ export class FxRenderer implements IFxRenderer {
       }
 
       ctx.save();
-      ctx.translate(p.x, p.y);
+      ctx.translate(renderX, renderY);
 
       // Glowing outer aura
       ctx.fillStyle = grad;

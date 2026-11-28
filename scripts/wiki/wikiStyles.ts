@@ -603,12 +603,26 @@ button {
 
 @media (max-width: 768px) {
   .wiki-header-inner {
-    height: 52px;
-    gap: 12px;
+    height: auto;
+    min-height: 52px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   .wiki-nav {
+    order: 3;
+    width: 100%;
+    flex-basis: 100%;
     gap: 14px;
+  }
+
+  .wiki-header-actions {
+    gap: 8px;
+  }
+
+  .wiki-main {
+    padding: 20px 14px 44px;
   }
 
   .champions-strip {
@@ -616,7 +630,33 @@ button {
   }
 
   .viewport-frame {
-    min-height: 300px;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  .viewport-splash {
+    padding: 16px 14px;
+  }
+
+  .splash-eyebrow {
+    font-size: 0.65rem;
+    margin-bottom: 4px;
+  }
+
+  .splash-title {
+    font-size: clamp(1.35rem, 7vw, 2rem);
+    margin-bottom: 6px;
+  }
+
+  .splash-lead {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+
+  .splash-cta {
+    padding: 8px 18px;
   }
 }
 

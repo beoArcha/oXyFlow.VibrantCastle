@@ -26,6 +26,8 @@ export interface Projectile {
   ownerId: PlayerId;
   x: number;
   y: number;
+  prevX?: number;
+  prevY?: number;
   vx: number;
   vy: number;
   radius: number;

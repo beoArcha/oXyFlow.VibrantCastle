@@ -30,6 +30,8 @@ export function verticalLerpFactor(
 export class CameraManager {
   public x: number = 0;
   public y: number = 0;
+  public prevX: number = 0;
+  public prevY: number = 0;
   private targetX: number = 0;
   private targetY: number = 0;
   private lerpFactor: number = 0.08;
@@ -42,7 +44,26 @@ export class CameraManager {
   public shakeOffsetX: number = 0;
   public shakeOffsetY: number = 0;
 
+  private readonly stateBuffer: CameraState = {
+    x: 0,
+    y: 0,
+    shakeOffsetX: 0,
+    shakeOffsetY: 0,
+  };
+
+  private readonly interpolatedBuffer: CameraState = {
+    x: 0,
+    y: 0,
+    shakeOffsetX: 0,
+    shakeOffsetY: 0,
+  };
+
   constructor(private readonly rng: SeededRng = new SeededRng()) {}
+
+  public snapshotPreviousPosition(): void {
+    this.prevX = this.x;
+    this.prevY = this.y;
+  }
 
   public triggerShake(duration: number, intensity: number) {
     this.shakeTime = duration;
@@ -56,11 +77,22 @@ export class CameraManager {
     levelWidth: number,
     levelHeight: number
   ): CameraState {
-    const activePlayers = players.filter((p) => !p.isDead);
+    this.snapshotPreviousPosition();
 
-    if (activePlayers.length > 0) {
-      const avgX = activePlayers.reduce((acc, p) => acc + (p.x + p.width / 2), 0) / activePlayers.length;
-      const avgY = activePlayers.reduce((acc, p) => acc + (p.y + p.height / 2), 0) / activePlayers.length;
+    let sumX = 0;
+    let sumY = 0;
+    let activeCount = 0;
+    for (const p of players) {
+      if (!p.isDead) {
+        sumX += p.x + p.width / 2;
+        sumY += p.y + p.height / 2;
+        activeCount++;
+      }
+    }
+
+    if (activeCount > 0) {
+      const avgX = sumX / activeCount;
+      const avgY = sumY / activeCount;
 
       this.targetX = avgX - viewportWidth / 2;
       this.targetY = avgY - viewportHeight / 2 - 40;
@@ -90,17 +122,26 @@ export class CameraManager {
       this.shakeOffsetY = 0;
     }
 
-    return {
-      x: this.x,
-      y: this.y,
-      shakeOffsetX: this.shakeOffsetX,
-      shakeOffsetY: this.shakeOffsetY,
-    };
+    this.stateBuffer.x = this.x;
+    this.stateBuffer.y = this.y;
+    this.stateBuffer.shakeOffsetX = this.shakeOffsetX;
+    this.stateBuffer.shakeOffsetY = this.shakeOffsetY;
+    return this.stateBuffer;
+  }
+
+  public getInterpolatedState(alpha: number = 1.0): CameraState {
+    this.interpolatedBuffer.x = this.prevX + (this.x - this.prevX) * alpha;
+    this.interpolatedBuffer.y = this.prevY + (this.y - this.prevY) * alpha;
+    this.interpolatedBuffer.shakeOffsetX = this.shakeOffsetX;
+    this.interpolatedBuffer.shakeOffsetY = this.shakeOffsetY;
+    return this.interpolatedBuffer;
   }
 
   public reset(x: number = 0, y: number = 0) {
     this.x = x;
     this.y = y;
+    this.prevX = x;
+    this.prevY = y;
     this.targetX = x;
     this.targetY = y;
     this.shakeTime = 0;
@@ -115,16 +156,28 @@ export class CameraManager {
     levelWidth: number,
     levelHeight: number
   ) {
-    const activePlayers = players.filter((p) => !p.isDead);
-    if (activePlayers.length > 0) {
-      const avgX = activePlayers.reduce((acc, p) => acc + (p.x + p.width / 2), 0) / activePlayers.length;
-      const avgY = activePlayers.reduce((acc, p) => acc + (p.y + p.height / 2), 0) / activePlayers.length;
+    let sumX = 0;
+    let sumY = 0;
+    let activeCount = 0;
+    for (const p of players) {
+      if (!p.isDead) {
+        sumX += p.x + p.width / 2;
+        sumY += p.y + p.height / 2;
+        activeCount++;
+      }
+    }
+
+    if (activeCount > 0) {
+      const avgX = sumX / activeCount;
+      const avgY = sumY / activeCount;
 
       this.targetX = Math.max(0, Math.min(avgX - viewportWidth / 2, Math.max(0, levelWidth - viewportWidth)));
       this.targetY = Math.max(0, Math.min(avgY - viewportHeight / 2 - 40, Math.max(0, levelHeight - viewportHeight)));
       this.x = this.targetX;
       this.y = this.targetY;
     }
+    this.prevX = this.x;
+    this.prevY = this.y;
     this.shakeTime = 0;
     this.shakeOffsetX = 0;
     this.shakeOffsetY = 0;
