@@ -345,6 +345,38 @@ describe("DebugCheatsController (SRP & Clean Code)", () => {
     });
   });
 
+  describe("Roster and index edge cases", () => {
+    it("ignores vitals and stat cheats for a player index outside the roster", () => {
+      controller.refillVitals(3);
+      controller.setPlayerStat(3, "health", 500);
+
+      expect(mockPlayer.health).toBe(50);
+      expect(bursts).toHaveLength(0);
+      expect(reactNotifications).toBe(0);
+    });
+
+    it("ignores a non-integer player index", () => {
+      controller.unlockAllSkills(0.5);
+
+      expect(mockPlayer.skillPoints).toBe(2);
+      expect(bursts).toHaveLength(0);
+    });
+
+    it("falls back to the default spawn point and level centre when the roster is empty", () => {
+      const emptyController = new DebugCheatsController({ ...mockContext, getPlayers: () => [] });
+
+      const enemy = emptyController.spawnEnemy("gargoyle");
+      expect(enemy.x).toBe(300);
+      expect(enemy.y).toBe(400);
+
+      emptyController.triggerParticleBurst("magic", 5);
+      expect(bursts[bursts.length - 1]).toMatchObject({ x: 500, y: 300, count: 5 });
+
+      emptyController.forceDefeat();
+      expect(defeatSet).toBe(true);
+    });
+  });
+
   describe("GameEngine delegation integration", () => {
     it("exposes debugController and delegates cheat methods seamlessly", () => {
       const engine = new GameEngine();
