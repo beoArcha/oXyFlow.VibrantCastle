@@ -130,6 +130,7 @@ export class LevelDesigner {
                 health: p.maxHealth,
                 mana: p.maxMana,
                 stamina: p.maxStamina,
+                invulnTicks: 0,
               }
             : {}),
           x: spawn.x + offset.x,
@@ -150,7 +151,6 @@ export class LevelDesigner {
           isDead: false,
           isDying: false,
           dyingTicksRemaining: 0,
-          invulnTicks: 0,
           animationState: AnimationState.Idle,
         };
       });

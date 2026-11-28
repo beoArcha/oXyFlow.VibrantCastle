@@ -122,6 +122,8 @@ export class OneWayCollisionStrategy implements CollisionStrategy {
 export class HazardCollisionStrategy implements CollisionStrategy {
   handle(player: Player, entity: Entity, context: { triggerNarration: (id: string) => void }): void {
     if (player.isDead) return;
+    // Overlapping spikes during i-frames leave velocity and grounded state untouched.
+    if (isPlayerInvulnerable(player)) return;
 
     // Knocks back player away from hazard center
     const knockbackForceX = 6;
@@ -135,8 +137,6 @@ export class HazardCollisionStrategy implements CollisionStrategy {
 
     player.vy = knockbackForceY;
     player.isGrounded = false;
-
-    if (isPlayerInvulnerable(player)) return;
 
     // Inflict Damage
     player.health = Math.max(0, player.health - 20);

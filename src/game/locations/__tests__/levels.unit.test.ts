@@ -55,7 +55,7 @@ describe("LevelDesigner Character Selection and Instantiation", () => {
     expect(state.players[1].primarySpellId).toBe("solar_flare");
   });
 
-  it("clears the post-hit invulnerability window when the hero changes level", () => {
+  it("keeps the remaining post-hit invulnerability window for a living hero changing level", () => {
     // Arrange
     const carried = LevelDesigner.createPlayerEntity(PlayerId.Player1, "valen", 100, 200);
     carried.invulnTicks = 42;
@@ -64,6 +64,22 @@ describe("LevelDesigner Character Selection and Instantiation", () => {
     const state = LevelDesigner.createLocationState("courtyard", false, undefined, [carried]);
 
     // Assert
+    expect(state.players[0].health).toBeGreaterThan(0);
+    expect(state.players[0].invulnTicks).toBe(42);
+  });
+
+  it("clears the post-hit invulnerability window when a dead hero respawns on level change", () => {
+    // Arrange
+    const fallen = LevelDesigner.createPlayerEntity(PlayerId.Player1, "valen", 100, 200);
+    fallen.health = 0;
+    fallen.isDead = true;
+    fallen.invulnTicks = 42;
+
+    // Act
+    const state = LevelDesigner.createLocationState("courtyard", false, undefined, [fallen]);
+
+    // Assert
+    expect(state.players[0].health).toBe(state.players[0].maxHealth);
     expect(state.players[0].invulnTicks).toBe(0);
   });
 });
