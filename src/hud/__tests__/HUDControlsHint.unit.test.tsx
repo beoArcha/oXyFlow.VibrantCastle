@@ -1,4 +1,4 @@
-import { describe, it, expect, mock, beforeEach, afterEach } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import React, { act } from "react";
 import { setupDomEnvironment, cleanupDom, renderIntoDom, TestProviders } from "@test-utils";
 import { PlayerId } from "@game/types";
@@ -19,10 +19,7 @@ describe("HUDControlsHint Component", () => {
   it("renders single player badge and default attack/dash key reminders", async () => {
     const { container, unmount } = await renderIntoDom(
       <TestProviders>
-        <HUDControlsHint
-          isAudioInitialized={true}
-          onInitializeAudio={() => {}}
-        />
+        <HUDControlsHint />
       </TestProviders>
     );
 
@@ -35,39 +32,15 @@ describe("HUDControlsHint Component", () => {
     await unmount();
   });
 
-  it("shows audio enablement button when audio is not initialized and handles click", async () => {
-    const onInitializeAudio = mock(() => {});
-
-    const { container, click, unmount } = await renderIntoDom(
-      <TestProviders>
-        <HUDControlsHint
-          isAudioInitialized={false}
-          onInitializeAudio={onInitializeAudio}
-        />
-      </TestProviders>
-    );
-
-    const audioButton = container.querySelector("button");
-    expect(audioButton).not.toBeNull();
-
-    await click(audioButton!);
-    expect(onInitializeAudio).toHaveBeenCalledTimes(1);
-
-    await unmount();
-  });
-
-  it("hides audio button when isAudioInitialized is true", async () => {
+  it("does not render a floating audio prompt; the header audio button is the only one (VC-194)", async () => {
     const { container, unmount } = await renderIntoDom(
       <TestProviders>
-        <HUDControlsHint
-          isAudioInitialized={true}
-          onInitializeAudio={() => {}}
-        />
+        <HUDControlsHint />
       </TestProviders>
     );
 
-    const audioButton = container.querySelector("button");
-    expect(audioButton).toBeNull();
+    expect(container.querySelector("button")).toBeNull();
+    expect(container.textContent).not.toContain("Włącz Dźwięk");
 
     await unmount();
   });
@@ -75,10 +48,7 @@ describe("HUDControlsHint Component", () => {
   it("reactively updates key hints when action1 or action2 keys are rebound", async () => {
     const { container, unmount } = await renderIntoDom(
       <TestProviders>
-        <HUDControlsHint
-          isAudioInitialized={true}
-          onInitializeAudio={() => {}}
-        />
+        <HUDControlsHint />
       </TestProviders>
     );
 

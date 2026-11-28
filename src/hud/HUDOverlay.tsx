@@ -33,8 +33,6 @@ export const HUDOverlay: React.FC<HUDOverlayProps> = ({
     restart,
     advanceLocation,
     useQuickPotion,
-    isAudioInitialized,
-    initializeAudio,
   } = useGameSession();
 
   const { isTwoPlayer, displaySettings, hudSettings } = useSettings();
@@ -139,12 +137,7 @@ export const HUDOverlay: React.FC<HUDOverlayProps> = ({
         ) : null
       }
       rightFlankSlot={
-        hudSettings.showControlsHint ? (
-          <HUDControlsHint
-            isAudioInitialized={isAudioInitialized}
-            onInitializeAudio={initializeAudio}
-          />
-        ) : null
+        hudSettings.showControlsHint ? <HUDControlsHint /> : null
       }
       bottomSlot={
         hudSettings.showNarratorSubtitles ? (

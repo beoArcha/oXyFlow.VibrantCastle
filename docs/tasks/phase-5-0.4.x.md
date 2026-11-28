@@ -454,10 +454,11 @@ The cards are in sections B2 to I below.
 - **How (AI):** downgrade empty-slot attempts to `DEBUG` (or rate-limit per slot) in the inventory potion handler and add a unit test.
 
 ### VC-194 · Deduplicate floating `Włącz Dźwięk` HUD pill against header audio toggle
-- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28)
 - **Goal:** show only one audio-enable prompt in the header when audio is uninitialized, instead of both a header icon and a floating canvas pill.
 - **Description:** observed in VC-089 (`02_wiki_graj_frame.png`): both the top header audio icon (`#top-audio-btn`) and the floating `Włącz Dźwięk` button on the right HUD edge render simultaneously.
 - **How (AI):** remove the redundant floating canvas audio pill (or hide it when `#top-audio-btn` is present) and verify with a headless screenshot.
+- **Decision (2026-11-28):** the floating pill was removed outright, not gated by a header flag. Every game layout mounts `GameLayout.Header` in `src/App.tsx`, and the wiki iframe loads that same app (`./game/index.html`), so no layout exists where the pill is the only prompt. `HUDControlsHint` no longer takes audio props, and the `enableAudio` i18n key was dropped. Unit tests: `HUDControlsHint` and `HUDOverlay` assert no audio prompt is rendered by the HUD.
 
 ---
 

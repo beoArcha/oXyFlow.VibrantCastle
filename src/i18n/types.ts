@@ -31,7 +31,6 @@ export interface HudI18n {
   inventoryBtn: string;
   skillTreeBtn: string;
   creationBtn: string;
-  enableAudio: string;
   clickToEnableSound: string;
   gameControls: string;
   headerSkillTree: string;
