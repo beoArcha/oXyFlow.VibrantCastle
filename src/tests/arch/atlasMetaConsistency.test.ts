@@ -24,22 +24,6 @@ interface DimensionTolerance {
   reason: string;
 }
 
-type JsonRecord = Record<string, unknown>;
-
-function asRecord(value: unknown): JsonRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? value as JsonRecord
-    : {};
-}
-
-function asRecordOfRecords(value: unknown): Record<string, JsonRecord> {
-  return Object.fromEntries(Object.entries(asRecord(value)).map(([key, entry]) => [key, asRecord(entry)]));
-}
-
-function asRectRecord(value: unknown): Record<string, JsonRecord> {
-  return asRecordOfRecords(value);
-}
-
 /**
  * Explicit integer-rounding tolerances for sheets whose image pixel dimensions are not exact
  * multiples of their grid column/row counts.
@@ -141,17 +125,17 @@ describe("Architectural Rule: Atlas Meta & Image Consistency", () => {
     const dir = path.dirname(metaPath);
 
     it(`validates dimensions and animation bounds for ${relMeta}`, () => {
-      const raw = asRecord(JSON.parse(fs.readFileSync(metaPath, "utf-8")));
-      const variants = asRecordOfRecords(raw.variants);
+      const raw = JSON.parse(fs.readFileSync(metaPath, "utf-8")) as Record<string, any>;
+      const variants = (raw.variants ?? {}) as Record<string, Record<string, any>>;
 
       // Prop metadata (frameWidth/frameHeight on variant, no atlas grid)
       if (!raw.atlas && raw.propId) {
         const propVariants = Object.entries(variants).filter(
-          ([, v]) => typeof v.file === "string" && v.frameWidth && v.frameHeight
+          ([, v]) => v?.file && v?.frameWidth && v?.frameHeight
         );
         expect(propVariants.length).toBeGreaterThan(0);
         for (const [, v] of propVariants) {
-          const imgPath = path.join(dir, String(v.file));
+          const imgPath = path.join(dir, v.file);
           expect(fs.existsSync(imgPath)).toBe(true);
           const imgSize = readImageSize(imgPath);
           const fw = Number(v.frameWidth);
@@ -160,7 +144,7 @@ describe("Architectural Rule: Atlas Meta & Image Consistency", () => {
           expect(imgSize.height % fh).toBe(0);
           const cols = imgSize.width / fw;
           expect(Number(raw.frames ?? 1)).toBeLessThanOrEqual(cols);
-          const anims = asRecordOfRecords(raw.animations);
+          const anims = (raw.animations ?? {}) as Record<string, Record<string, any>>;
           for (const anim of Object.values(anims)) {
             expect(Number(anim.frames ?? 1)).toBeLessThanOrEqual(cols);
           }
@@ -181,7 +165,7 @@ describe("Architectural Rule: Atlas Meta & Image Consistency", () => {
           expect(typeof v.file).toBe("string");
           const tile = Number(v.tile);
           expect(tile).toBeGreaterThan(0);
-          const imgPath = path.join(dir, String(v.file));
+          const imgPath = path.join(dir, v.file);
           expect(fs.existsSync(imgPath)).toBe(true);
           const size = readImageSize(imgPath);
           assertSizeMatches(relMeta, tier, columns, rows, tile, tile, size);
@@ -200,7 +184,7 @@ describe("Architectural Rule: Atlas Meta & Image Consistency", () => {
         return;
       }
 
-      const atlas = asRecord(raw.atlas ?? raw.grid);
+      const atlas = raw.atlas ?? raw.grid ?? {};
       const columns = Number(atlas.columns);
       const rows = Number(atlas.rows);
       expect(columns).toBeGreaterThan(0);
@@ -258,11 +242,9 @@ describe("Architectural Rule: Atlas Meta & Image Consistency", () => {
       }
 
       // 4. Validate animation rows and column bounds
-      const grid = asRecord(raw.grid);
-      const anims = asRecordOfRecords(raw.animations ?? grid.animations);
-      const slicing = asRecord(raw.slicing);
-      const isFreeform = slicing.method === "freeform_rects";
-      const slicingTracks = asRecord(slicing.tracks) as Record<string, Array<{ x: number; y: number; w: number; h: number }>>;
+      const anims = (raw.animations ?? raw.grid?.animations ?? {}) as Record<string, Record<string, any>>;
+      const isFreeform = raw.slicing?.method === "freeform_rects";
+      const slicingTracks = (raw.slicing?.tracks ?? {}) as Record<string, Array<{ x: number; y: number; w: number; h: number }>>;
       const highSize = checkedImages[checkedImages.length - 1].size;
 
       for (const [animName, anim] of Object.entries(anims)) {
@@ -279,8 +261,8 @@ describe("Architectural Rule: Atlas Meta & Image Consistency", () => {
             expect(rect.y).toBeGreaterThanOrEqual(0);
             expect(rect.w).toBeGreaterThan(0);
             expect(rect.h).toBeGreaterThan(0);
-            expect(Number(rect.x) + Number(rect.w)).toBeLessThanOrEqual(highSize.width);
-            expect(Number(rect.y) + Number(rect.h)).toBeLessThanOrEqual(highSize.height);
+            expect(rect.x + rect.w).toBeLessThanOrEqual(highSize.width);
+            expect(rect.y + rect.h).toBeLessThanOrEqual(highSize.height);
           }
         } else {
           expect(startCol + frames).toBeLessThanOrEqual(columns);
@@ -289,17 +271,15 @@ describe("Architectural Rule: Atlas Meta & Image Consistency", () => {
 
       // 5. Validate packed frameRects stay within the high sheet bounds
       if (raw.frameRects && typeof raw.frameRects === "object") {
-        for (const rect of Object.values(asRectRecord(raw.frameRects))) {
-          const x = Number(rect.x ?? 0);
-          const y = Number(rect.y ?? 0);
-          const w = Number(rect.width ?? rect.w ?? 0);
-          const h = Number(rect.height ?? rect.h ?? 0);
-          expect(x).toBeGreaterThanOrEqual(0);
-          expect(y).toBeGreaterThanOrEqual(0);
+        for (const rect of Object.values(raw.frameRects as Record<string, Record<string, number>>)) {
+          const w = rect.width ?? rect.w ?? 0;
+          const h = rect.height ?? rect.h ?? 0;
+          expect(rect.x).toBeGreaterThanOrEqual(0);
+          expect(rect.y).toBeGreaterThanOrEqual(0);
           expect(w).toBeGreaterThan(0);
           expect(h).toBeGreaterThan(0);
-          expect(x + w).toBeLessThanOrEqual(highSize.width);
-          expect(y + h).toBeLessThanOrEqual(highSize.height);
+          expect(rect.x + w).toBeLessThanOrEqual(highSize.width);
+          expect(rect.y + h).toBeLessThanOrEqual(highSize.height);
         }
       }
     });
