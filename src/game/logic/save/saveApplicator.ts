@@ -62,6 +62,8 @@ export class SaveApplicator implements ISaveApplicator {
 
       p1.x = state.checkpointX;
       p1.y = state.checkpointY;
+      p1.prevX = p1.x;
+      p1.prevY = p1.y;
       p1.health = state.p1Health;
       p1.mana = state.p1Mana !== undefined ? state.p1Mana : p1.maxMana;
       p1.stamina = state.p1Stamina !== undefined ? state.p1Stamina : p1.maxStamina;
@@ -92,6 +94,8 @@ export class SaveApplicator implements ISaveApplicator {
         }
         p2.x = state.checkpointX - 30;
         p2.y = state.checkpointY;
+        p2.prevX = p2.x;
+        p2.prevY = p2.y;
         p2.health = state.p2Health;
         p2.mana = state.p2Mana !== undefined ? state.p2Mana : p2.maxMana;
         p2.stamina = state.p2Stamina !== undefined ? state.p2Stamina : p2.maxStamina;

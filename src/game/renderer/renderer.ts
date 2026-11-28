@@ -160,7 +160,8 @@ export class GameRenderer {
     location?: LocationDefinition,
     language: LanguageCode = "en",
     tickCount: number = 0,
-    fpsInfo?: { targetFps: number; measuredFps: number; showFps: boolean }
+    fpsInfo?: { targetFps: number; measuredFps: number; showFps: boolean },
+    interpolationAlpha: number = 1.0
   ) {
     this.language = language;
     this.tickCount = tickCount;
@@ -243,13 +244,13 @@ export class GameRenderer {
     this.structureRenderer.render(this.ctx, entities, this.language, this.tickCount, this.viewCuller);
 
     // 5. ENEMIES & TARGET DUMMIES
-    this.actorRenderer.renderEnemies(this.ctx, enemies, this.tickCount, this.viewCuller);
+    this.actorRenderer.renderEnemies(this.ctx, enemies, this.tickCount, this.viewCuller, interpolationAlpha);
 
     // 6. MAGIC PROJECTILES
-    this.fxRenderer.renderProjectiles(this.ctx, projectiles);
+    this.fxRenderer.renderProjectiles(this.ctx, projectiles, interpolationAlpha);
 
     // 7. PLAYERS
-    this.actorRenderer.renderPlayers(this.ctx, players, this.tickCount);
+    this.actorRenderer.renderPlayers(this.ctx, players, this.tickCount, interpolationAlpha);
 
     // 7b. FRONT DECOR (in front of actors)
     this.decorRenderer.render(this.ctx, location, "front", this.tickCount, this.viewCuller);
@@ -259,7 +260,7 @@ export class GameRenderer {
 
     // 9. DEBUG HITBOX OVERLAY
     if (debugManager.state.showHitboxes) {
-      this.hitboxRenderer.renderHitboxes(this.ctx, players, enemies, entities, projectiles, this.viewCuller);
+      this.hitboxRenderer.renderHitboxes(this.ctx, players, enemies, entities, projectiles, this.viewCuller, interpolationAlpha);
     }
 
     this.ctx.restore();

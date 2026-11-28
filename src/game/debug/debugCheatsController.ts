@@ -78,6 +78,8 @@ export class DebugCheatsController {
     const { width: levelWidth, height: levelHeight } = this.context.getLevelDimensions();
     player.x = Math.max(0, Math.min(levelWidth - player.width, x));
     player.y = Math.max(0, Math.min(levelHeight - player.height, y));
+    player.prevX = player.x;
+    player.prevY = player.y;
     player.vx = 0;
     player.vy = 0;
     player.isGrounded = false;
@@ -174,6 +176,8 @@ export class DebugCheatsController {
       defaultName: props.name,
       x: spawnX,
       y: spawnY,
+      prevX: spawnX,
+      prevY: spawnY,
       vx: 0,
       vy: 0,
       width: props.width,

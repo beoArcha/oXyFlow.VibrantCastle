@@ -2,6 +2,7 @@ import { AssetQuality } from "../types";
 import { AnimationName, CharacterProgressionTier } from "./spriteTypes";
 import { assetLoader } from "./assetLoader";
 import { resolvePlayerAnimation } from "./playerAnimationState";
+import { interpolateCoord } from "@game/utils/interpolation";
 
 export interface RenderSpriteOptions {
   characterId?: string;
@@ -156,6 +157,8 @@ export class SpriteAnimator {
       score?: number;
       x: number;
       y: number;
+      prevX?: number;
+      prevY?: number;
       vx: number;
       vy: number;
       width: number;
@@ -171,8 +174,11 @@ export class SpriteAnimator {
       isGrounded: boolean;
     },
     quality: AssetQuality = assetLoader.getQuality(),
-    gameTick: number = 0
+    gameTick: number = 0,
+    interpolationAlpha: number = 1.0
   ) {
+    const renderX = interpolateCoord(player.prevX, player.x, interpolationAlpha);
+    const renderY = interpolateCoord(player.prevY, player.y, interpolationAlpha);
     // 1. Resolve character identity & progression tier (Level Group 1, 2, or 3)
     const characterId = player.characterId || (player.id === "player1" ? "valen" : "aurelia");
     
@@ -204,8 +210,8 @@ export class SpriteAnimator {
         frameIndex,
         facingLeft: player.facingLeft,
         alpha: ghostAlpha,
-        targetX: player.x - player.vx * 1.6,
-        targetY: player.y,
+        targetX: renderX - player.vx * 1.6,
+        targetY: renderY,
         targetWidth: player.width,
         targetHeight: player.height,
       });
@@ -220,8 +226,8 @@ export class SpriteAnimator {
         frameIndex,
         facingLeft: player.facingLeft,
         alpha: ghostAlpha * 0.5,
-        targetX: player.x - player.vx * 2.8,
-        targetY: player.y,
+        targetX: renderX - player.vx * 2.8,
+        targetY: renderY,
         targetWidth: player.width,
         targetHeight: player.height,
       });
@@ -237,8 +243,8 @@ export class SpriteAnimator {
       frameIndex,
       facingLeft: player.facingLeft,
       alpha: 1,
-      targetX: player.x,
-      targetY: player.y,
+      targetX: renderX,
+      targetY: renderY,
       targetWidth: player.width,
       targetHeight: player.height,
     });

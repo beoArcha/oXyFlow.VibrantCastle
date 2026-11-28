@@ -13,6 +13,8 @@ export interface ICharacterIdentity {
 export interface ITransform2D {
   x: number;
   y: number;
+  prevX?: number;
+  prevY?: number;
   vx: number;
   vy: number;
   width: number;
@@ -104,6 +106,8 @@ export interface Enemy {
   id: string;
   x: number;
   y: number;
+  prevX?: number;
+  prevY?: number;
   vx: number;
   vy: number;
   width: number;

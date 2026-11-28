@@ -230,6 +230,8 @@ export function buildLocationEnemies(
       defaultName,
       x: ep.x,
       y: ep.y,
+      prevX: ep.x,
+      prevY: ep.y,
       vx,
       vy: 0,
       width,

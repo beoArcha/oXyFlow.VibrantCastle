@@ -61,23 +61,23 @@ export class EngineLoopRunner {
 
     this.context.onLoopStart();
 
-    let lastTimestamp = 0;
+    let lastTimestamp: number | null = null;
 
     const loop = (timestamp: number) => {
       if (!this.isRunning) return;
 
-      if (lastTimestamp === 0) {
+      if (typeof requestAnimationFrame !== "undefined") {
+        this.animationId = requestAnimationFrame(loop);
+      }
+
+      if (lastTimestamp === null) {
         lastTimestamp = timestamp;
       }
       const elapsed = timestamp - lastTimestamp;
       lastTimestamp = timestamp;
 
-      this.processFrame(elapsed);
-
-      fpsManager.recordFrameRender(timestamp);
-      if (typeof requestAnimationFrame !== "undefined") {
-        this.animationId = requestAnimationFrame(loop);
-      }
+      const shouldRender = fpsManager.shouldExecuteFrame(timestamp);
+      this.processFrame(elapsed, shouldRender);
     };
 
     if (typeof requestAnimationFrame !== "undefined") {
@@ -116,17 +116,18 @@ export class EngineLoopRunner {
     this.context.notifyStateChanged();
   }
 
-  private processFrame(elapsed: number): void {
+  private processFrame(elapsed: number, shouldRender: boolean = true): void {
     if (this.isPaused) {
-      this.context.executeProtected("renderFrame (paused)", () => this.context.renderFrame(1.0));
+      if (shouldRender) {
+        this.context.executeProtected("renderFrame (paused)", () => this.context.renderFrame(1.0));
+      }
       return;
     }
 
-    const workStart = this.context.onFrameWorkMeasured ? defaultLoopNow() : 0;
+    const workStart = shouldRender && this.context.onFrameWorkMeasured ? defaultLoopNow() : 0;
 
     fpsManager.pushDelta(elapsed);
-    const timeScale = debugManager.state.timeScale || 1.0;
-    const stepMultiplier = fpsManager.getStepMultiplier() * timeScale;
+    const stepMultiplier = fpsManager.getStepMultiplier();
 
     let updateSteps = 0;
     while (fpsManager.consumeFixedStep() && updateSteps < MAX_STEPS_PER_FRAME) {
@@ -139,12 +140,14 @@ export class EngineLoopRunner {
       updateSteps++;
     }
 
-    const alpha = fpsManager.getInterpolationAlpha();
-    this.context.executeProtected("renderFrame", () => this.context.renderFrame(alpha));
+    if (shouldRender) {
+      const alpha = fpsManager.getInterpolationAlpha();
+      this.context.executeProtected("renderFrame", () => this.context.renderFrame(alpha));
 
-    if (this.context.onFrameWorkMeasured) {
-      const workEnd = defaultLoopNow();
-      this.context.onFrameWorkMeasured(workEnd - workStart, workEnd);
+      if (this.context.onFrameWorkMeasured) {
+        const workEnd = defaultLoopNow();
+        this.context.onFrameWorkMeasured(workEnd - workStart, workEnd);
+      }
     }
   }
 }

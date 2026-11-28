@@ -250,11 +250,15 @@ export class CombatSystem implements ICombatSystem {
               target.y + target.height / 2 - (player.y + player.height / 2),
               target.x + target.width / 2 - (player.x + player.width / 2)
             );
+            const spawnX = player.x + player.width / 2;
+            const spawnY = player.y + player.height / 2;
             projectiles.push({
               id: `auto_${Date.now()}`,
               ownerId: player.id,
-              x: player.x + player.width / 2,
-              y: player.y + player.height / 2,
+              x: spawnX,
+              y: spawnY,
+              prevX: spawnX,
+              prevY: spawnY,
               vx: Math.cos(angle) * 8,
               vy: Math.sin(angle) * 8,
               radius: 5,
