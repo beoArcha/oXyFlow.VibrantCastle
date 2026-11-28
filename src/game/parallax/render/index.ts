@@ -12,7 +12,12 @@ export {
   type ParallaxSurfaceCacheOptions,
   type ResolvedParallaxSurface,
 } from "./ParallaxSurfaceCache";
-export { PlaceholderRenderer, defaultPlaceholderRenderer, type PlaceholderRendererDeps } from "./PlaceholderRenderer";
+export {
+  PlaceholderRenderer,
+  defaultPlaceholderRenderer,
+  type PlaceholderRendererDeps,
+  type PlaceholderSurfaceFactory,
+} from "./PlaceholderRenderer";
 export { computeBossScopeIntensity } from "./bossZoneIntensity";
 export type {
   IParallaxSystem,

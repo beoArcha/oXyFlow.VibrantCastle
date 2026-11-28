@@ -70,11 +70,19 @@ export interface IPlaceholderRenderer {
     showSilhouette?: boolean
   ): void;
   clearCaches?(): void;
+  renderCachedGradientBackdrop?(
+    ctx: CanvasRenderingContext2D,
+    location: LocationDefinition,
+    viewportWidth: number,
+    viewportHeight: number
+  ): boolean;
+  hasOpaqueGradientBackdrop?(location: LocationDefinition): boolean;
 }
 
 export interface IParallaxSystem {
   isSupported(locationOrId: string | LocationDefinition): boolean;
   hasOpaqueFarBackdrop?(location: LocationDefinition, options?: ParallaxRenderOptions): boolean;
+  hasOpaqueFullBackdrop?(location: LocationDefinition): boolean;
   getParallaxQuality?(): ResolvedParallaxQuality;
   setParallaxQuality?(quality: ResolvedParallaxQuality): void;
   preload(layers?: readonly ParallaxLayerSchema[]): void;
