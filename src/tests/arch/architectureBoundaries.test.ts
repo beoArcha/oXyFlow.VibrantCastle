@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -43,10 +44,10 @@ function assertZeroCrossGroupViolations(
 
 describe("Architectural Boundary Rules", () => {
   const rootDir = process.cwd();
-  const gameDir = path.join(rootDir, "src", "game");
+  const gameDir = repoPath("src", "game");
   const physicsDir = path.join(gameDir, "physics");
-  const i18nDir = path.join(rootDir, "src", "i18n");
-  const srcDir = path.join(rootDir, "src");
+  const i18nDir = repoPath("src", "i18n");
+  const srcDir = repoPath("src");
 
   it("ensures zero production files in src/game import from UI components", () => {
     const gameFiles = getAllSourceFiles(gameDir).filter((file) => !file.includes("__tests__"));
@@ -107,7 +108,7 @@ describe("Architectural Boundary Rules", () => {
   });
 
   it("enforces strict type checking and safety flags in tsconfig.json", () => {
-    const tsconfigPath = path.join(rootDir, "tsconfig.json");
+    const tsconfigPath = repoPath("tsconfig.json");
     expect(fs.existsSync(tsconfigPath)).toBe(true);
 
     const rawContent = fs.readFileSync(tsconfigPath, "utf-8");
@@ -152,7 +153,7 @@ describe("Architectural Boundary Rules", () => {
   });
 
   it("ensures utility layer src/lib has zero dependencies on application layers (game, context, game-menu, hud, i18n)", () => {
-    const libDir = path.join(rootDir, "src", "lib");
+    const libDir = repoPath("src", "lib");
     const libFiles = getAllSourceFiles(libDir).filter((file) => !file.includes("__tests__"));
     const forbiddenPattern = /from\s+["'].*(game|context|components|game-menu|hud|i18n)/;
     const violations = findImportViolations(libFiles, forbiddenPattern, rootDir);
@@ -161,7 +162,7 @@ describe("Architectural Boundary Rules", () => {
   });
 
   it("ensures React context layer src/context has zero dependencies on UI components", () => {
-    const contextDir = path.join(rootDir, "src", "context");
+    const contextDir = repoPath("src", "context");
     const contextFiles = getAllSourceFiles(contextDir).filter((file) => !file.includes("__tests__"));
     const forbiddenPattern = /from\s+["'].*(components|game-menu|hud)/;
     const violations = findImportViolations(contextFiles, forbiddenPattern, rootDir);
@@ -192,7 +193,7 @@ describe("Architectural Boundary Rules", () => {
   });
 
   it("enforces prohibition of raw `new Error(...)` across architectural test suite (src/tests/arch)", () => {
-    const archFiles = getAllSourceFiles(path.join(rootDir, "src", "tests", "arch")).filter(
+    const archFiles = getAllSourceFiles(repoPath("src", "tests", "arch")).filter(
       (file) =>
         !file.includes("__tests__") &&
         !file.replace(/\\/g, "/").endsWith("src/tests/arch/architectureBoundaries.test.ts")
@@ -208,7 +209,7 @@ describe("Architectural Boundary Rules", () => {
   });
 
   it("ensures design system layer src/ui has zero dependencies on game, context, components, or developer", () => {
-    const uiDir = path.join(rootDir, "src", "ui");
+    const uiDir = repoPath("src", "ui");
     const uiFiles = getAllSourceFiles(uiDir).filter((file) => !file.includes("__tests__"));
     const forbiddenPattern = /from\s+["'].*(game|context|components|game-menu|hud|developer)/;
     const violations = findImportViolations(uiFiles, forbiddenPattern, rootDir);
@@ -217,8 +218,8 @@ describe("Architectural Boundary Rules", () => {
   });
 
   it("ensures player UI and HUD components in src/game-menu and src/hud have zero dependencies on developer tools", () => {
-    const gameMenuDir = path.join(rootDir, "src", "game-menu");
-    const hudDir = path.join(rootDir, "src", "hud");
+    const gameMenuDir = repoPath("src", "game-menu");
+    const hudDir = repoPath("src", "hud");
     const componentFiles = [
       ...getAllSourceFiles(gameMenuDir),
       ...getAllSourceFiles(hudDir),

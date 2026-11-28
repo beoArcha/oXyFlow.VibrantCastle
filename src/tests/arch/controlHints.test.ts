@@ -1,3 +1,4 @@
+import { escapeRegExp } from "@lib/utils";
 import { describe, it, expect } from "bun:test";
 import defaultControls from "@data/defaults/defaultControls.json";
 import { translations } from "@i18n";
@@ -22,8 +23,10 @@ function expandRanges(text: string): string {
   });
 }
 
+/** A token may list alternatives separated by "|" (e.g. "Space|Spacja"); each one is matched literally. */
 function hasToken(text: string, token: string): boolean {
-  return new RegExp(`(^|[^A-Za-z0-9])(?:${token})($|[^A-Za-z0-9])`).test(text);
+  const alternatives = token.split("|").map(escapeRegExp).join("|");
+  return new RegExp(`(^|[^A-Za-z0-9])(?:${alternatives})($|[^A-Za-z0-9])`).test(text);
 }
 
 const players = [

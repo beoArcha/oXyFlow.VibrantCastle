@@ -1,3 +1,5 @@
+import { repoPath } from "./helpers/repoPath";
+import { escapeRegExp } from "@lib/utils";
 import { describe, it, expect } from "bun:test";
 import { spawnSync } from "node:child_process";
 import fs from "fs";
@@ -17,8 +19,8 @@ import path from "path";
 
 // Brand spellings are assembled from parts so this file does not match its own scan.
 const fromParts = (...parts: string[]): string => parts.join("");
-const BRAND_PART = new RegExp(`^s?${fromParts("n", "e", "s")}$`, "i");
-const BRAND_SUBSTRING = new RegExp(fromParts("nin", "tendo"), "i");
+const BRAND_PART = new RegExp(`^s?${escapeRegExp(fromParts("n", "e", "s"))}$`, "i");
+const BRAND_SUBSTRING = new RegExp(escapeRegExp(fromParts("nin", "tendo")), "i");
 
 /** Splits on separators and camelCase / acronym boundaries into words, e.g. a camel word followed by an acronym. */
 const WORD_PARTS = /[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g;
@@ -53,7 +55,7 @@ function isScannedText(file: string): boolean {
 }
 
 function findTrademarkLines(file: string): string[] {
-  const lines = fs.readFileSync(path.join(repoRoot, file), "utf8").split(/\r?\n/);
+  const lines = fs.readFileSync(repoPath(file), "utf8").split(/\r?\n/);
   const hits: string[] = [];
   lines.forEach((line, index) => {
     if (containsTrademarkToken(line)) hits.push(`${file}:${index + 1}: ${line.trim()}`);
