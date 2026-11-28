@@ -7,11 +7,11 @@ import {
   ISaveApplicator,
   ISaveExporter,
 } from "./saveTypes";
-import { SaveValidator, defaultSaveValidator } from "./saveValidator";
-import { SaveCompiler, defaultSaveCompiler } from "./saveCompiler";
-import { SaveApplicator, defaultSaveApplicator } from "./saveApplicator";
+import { defaultSaveValidator } from "./saveValidator";
+import { defaultSaveCompiler } from "./saveCompiler";
+import { defaultSaveApplicator } from "./saveApplicator";
 import { SaveStorage } from "./saveStorage";
-import { SaveExporter, defaultSaveExporter } from "./saveExporter";
+import { defaultSaveExporter } from "./saveExporter";
 
 export interface GameSaveSystemDependencies {
   validator?: ISaveValidator;
