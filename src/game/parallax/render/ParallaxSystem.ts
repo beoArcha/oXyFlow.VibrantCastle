@@ -745,7 +745,12 @@ export class ParallaxSystem implements IParallaxSystem {
 
     const managed = (key ? this.loadQueue.isManaged(key) : false) || this.loadQueue.isManaged(url);
     if (!managed) {
-      this.loader.loadTexture(url).catch(() => {});
+      if (this.useExplicitLoadQueue && this.loadQueue.enqueue) {
+        // Queue-backed systems keep every decoded backdrop inside the queue so the lifecycle can evict it.
+        this.enqueueLayerProgressive(layer, 0);
+      } else {
+        this.loader.loadTexture(url).catch(() => {});
+      }
     }
     return null;
   }

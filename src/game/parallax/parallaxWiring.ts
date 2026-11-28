@@ -2,6 +2,7 @@ import { assetLoader } from "@game/engine/assetLoader";
 import { debugManager } from "@game/debug/debugManager";
 import type { AtmosphereSurfaceFactory } from "@game/renderer/background/atmospheric/atmosphericSectorRenderer";
 import { defaultParallaxRegistry as parallaxRegistry } from "./registry";
+import { defaultParallaxLoadQueue } from "./loading";
 import {
   ParallaxSystem,
   PlaceholderRenderer,
@@ -166,12 +167,15 @@ export const createBrowserBackdropSurfaceFactory: () => PlaceholderSurfaceFactor
 };
 
 /**
- * Creates a ParallaxSystem wired to the runtime registry, asset loader, and debug flags.
+ * Creates a ParallaxSystem wired to the runtime registry, the shared parallax load queue (the
+ * store that `defaultLocationAssetLifecycle` evicts from), and debug flags. The asset loader is
+ * kept only for reads of non-queue textures.
  */
 export function createDefaultParallaxSystem(): IParallaxSystem {
   return new ParallaxSystem({
     registry: defaultParallaxRegistry,
     loader: defaultParallaxLoader,
+    loadQueue: defaultParallaxLoadQueue,
     flags: defaultParallaxFlags,
     surfaceFactory: createBrowserParallaxSurfaceFactory(),
     atmosphereSurfaceFactory: createBrowserAtmosphereSurfaceFactory(),
