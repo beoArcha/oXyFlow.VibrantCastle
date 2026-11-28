@@ -27,7 +27,6 @@ import { defaultParallaxRegistry } from "@game/parallax/registry";
  * This test suite enforces contract integrity across all location blueprints in src/data/locations/.
  */
 describe("Location Blueprint Schema Contracts", () => {
-  const rootDir = path.resolve(__dirname, "../../..");
   const dataDir = repoPath("src/data/locations");
 
   const CANONICAL_ROOMS = [
@@ -70,7 +69,7 @@ describe("Location Blueprint Schema Contracts", () => {
     });
 
     it("parses every blueprint into a valid runtime LocationDefinition via LocationParser", () => {
-      for (const { filename, json } of loadedBlueprints) {
+      for (const { json } of loadedBlueprints) {
         expect(() => {
           const loc = LocationParser.parse(json);
           expect(loc.id).toBe(json.id);
@@ -83,7 +82,7 @@ describe("Location Blueprint Schema Contracts", () => {
 
     it("ensures every blueprint specifies a valid sceneType supported by LocationParser", () => {
       const validSceneTypes = new Set(LOCATION_SCENE_TYPES);
-      for (const { filename, json } of loadedBlueprints) {
+      for (const { json } of loadedBlueprints) {
         const sceneType = json.sceneType || "action_platformer";
         expect(validSceneTypes.has(sceneType)).toBe(true);
 
@@ -96,7 +95,7 @@ describe("Location Blueprint Schema Contracts", () => {
     });
 
     it("ensures all locations have positive dimensions and valid spawn points within bounds", () => {
-      for (const { filename, json } of loadedBlueprints) {
+      for (const { json } of loadedBlueprints) {
         const { width, height } = json.dimensions;
         expect(width).toBeGreaterThanOrEqual(100);
         expect(height).toBeGreaterThanOrEqual(100);
@@ -155,9 +154,9 @@ describe("Location Blueprint Schema Contracts", () => {
     });
 
     it("ensures every portal declares a valid activation trigger mode", () => {
-      for (const { filename, json } of loadedBlueprints) {
+      for (const { json } of loadedBlueprints) {
         if (json.dictionaries?.portals) {
-          for (const [key, portal] of Object.entries(json.dictionaries.portals)) {
+          for (const portal of Object.values(json.dictionaries.portals)) {
             expect(["touch", "interact"]).toContain(portal.activation);
           }
         }

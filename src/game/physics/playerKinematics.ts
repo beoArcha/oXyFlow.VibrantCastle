@@ -30,8 +30,8 @@ export class PlayerKinematics {
   private readonly initialJumpForce: number = -7.8;
   private readonly maxJumpHoldDuration: number = 12; // frames (~200ms) of sustained upward boost if holding button
   private readonly jumpHoldAcceleration: number = -0.32;
-  private readonly maxCoyoteFrames: number = 6; // ~100ms tolerance after leaving platform ledge
-  private readonly maxJumpBufferFrames: number = 6; // ~100ms buffer before landing
+  private readonly maxCoyoteFrames: number = 7; // ~117ms at 60 Hz after leaving a platform ledge
+  private readonly maxJumpBufferFrames: number = 8; // ~133ms at 60 Hz before landing
 
   // Slide / Dash / Backstep
   private readonly slideSpeed: number = 10.5;
@@ -62,9 +62,10 @@ export class PlayerKinematics {
     }
 
     this.updateCrouch(player, inputs, dtMultiplier);
-    this.updateGroundedState(player, dtMultiplier);
-    this.updateJumpBuffer(player, inputs, dtMultiplier);
+    this.updateGroundedState(player);
+    this.updateJumpBuffer(player, inputs);
     this.processJumpTrigger(player);
+    this.decrementJumpTimers(player, dtMultiplier);
     this.processVariableJumpBoost(player, inputs, dtMultiplier);
     this.applyGravity(player, inputs, dtMultiplier);
     this.applyHorizontalMovement(player, inputs, dtMultiplier);
@@ -132,7 +133,7 @@ export class PlayerKinematics {
     }
   }
 
-  private updateGroundedState(player: Player, dtMultiplier: number): void {
+  private updateGroundedState(player: Player): void {
     if (player.isGrounded) {
       player.coyoteTimer = this.maxCoyoteFrames;
       player.isJumping = false;
@@ -142,16 +143,21 @@ export class PlayerKinematics {
         player.squashStretchScaleX = 1.22;
         player.squashStretchScaleY = 0.82;
       }
-    } else if (player.coyoteTimer > 0) {
-      player.coyoteTimer = Math.max(0, player.coyoteTimer - dtMultiplier);
     }
     player.wasGrounded = player.isGrounded;
   }
 
-  private updateJumpBuffer(player: Player, inputs: InputMap, dtMultiplier: number): void {
+  private updateJumpBuffer(player: Player, inputs: InputMap): void {
     if (inputs.jump) {
       player.jumpBufferTimer = this.maxJumpBufferFrames;
-    } else if (player.jumpBufferTimer > 0) {
+    }
+  }
+
+  private decrementJumpTimers(player: Player, dtMultiplier: number): void {
+    if (!player.isGrounded && player.coyoteTimer > 0) {
+      player.coyoteTimer = Math.max(0, player.coyoteTimer - dtMultiplier);
+    }
+    if (player.jumpBufferTimer > 0) {
       player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - dtMultiplier);
     }
   }

@@ -104,7 +104,7 @@ The cards are in sections B2 to I below.
   4. Attach a headless screenshot strip of the walk-through.
 
 ### VC-026 … VC-028 · Fix new maps: ashen_catacombs, alchemist_library, eclipse_crown
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** VC-026 ashen_catacombs done (2026-11-28); VC-027, VC-028 todo (after VC-020). One card per map.
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** VC-026 ashen_catacombs, VC-027 alchemist_library done (2026-11-28); VC-028 todo (after VC-020). One card per map.
 - **Goal:** bring the three new maps up to the contract (scale, flow, lever and gate, entries).
 - **How (AI):** same as VC-021, against the contract only.
 
@@ -345,8 +345,13 @@ Not menu scope, so not tracked here: narrator banner over the play field (VC-084
   2. Document how update PRs go through the normal review and auto-merge rules.
 
 ### VC-183 · github.io site fixes
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** the Pages site (the wiki plus the "Graj" game frame) works and looks right on desktop and mobile.
+- **What was fixed:**
+  - Wrapped `.wiki-header-inner` on mobile (`<= 768px`) with `.wiki-nav` on row 2 (`order: 3; flex-basis: 100%`) so nav links are never squeezed or click-intercepted, and eliminated horizontal overflow (`overflow=0` across all 9 pages in PL and EN at `1280×800` and `390×844`).
+  - Removed the mobile `min-height: 300px` override on `.viewport-frame` and adjusted `.viewport-splash` mobile typography/padding so the game frame stays `16:9` (`362×204`, aspect `1.778`) on mobile.
+  - Fixed nested bold+italic markdown rendering (`**...*...***`) in `scripts/wiki/wikiMarkdown.ts` so `intro.md` list headings render cleanly without stray asterisks.
+  - Added offline link-check script test `scripts/__tests__/wikiLinks.test.ts` to `bun test:scripts`.
 - **How (AI):**
   1. Run a headless pass over every wiki page PL/EN and the game page, using `bun run preview:pages`, then the live site.
   2. Fix broken links, assets, layout, language switching and the game frame sizing.
@@ -402,7 +407,7 @@ Not menu scope, so not tracked here: narrator banner over the play field (VC-084
 - **How (AI):** resolve player-enemy contact damage in the simulation step (respecting `invulnTimer` and `shieldActiveTime`), add simple wind-up -> active -> recovery attack states in `EnemyAISystem` (melee lunge, aerial dive, or single orb shot), and add unit + integration tests.
 
 ### VC-153 · Fix coyote/buffer 1-tick pre-decrement and tune windows to 117–133 ms
-- **Phase:** 5 · **Type:** tune · **Class:** tiny · **Status:** todo
+- **Phase:** 5 · **Type:** tune · **Class:** tiny · **Status:** done (2026-11-28)
 - **Goal:** increase effective coyote time and jump buffer from `5 ticks` (`83.3 ms`) to `7–8 ticks` (`117–133 ms`), matching classic 2D platformer forgiveness.
 - **Description:** `PlayerKinematics.update` decrements `coyoteTimer` and `jumpBufferTimer` before `processJumpTrigger` checks them, losing 1 tick of the configured `6`-tick window.
 - **How (AI):** check `processJumpTrigger` before decrementing timers (or bump `maxCoyoteFrames` to `7` and `maxJumpBufferFrames` to `8`) in `src/game/physics/playerKinematics.ts`, update `playerKinematics.unit.test.ts`, and verify across 30/60/90/120 Hz.
@@ -942,16 +947,16 @@ The cards below fix the real issues and record the accepted false positives in o
   3. Write a short note on whether to turn on `noUncheckedIndexedAccess` later. It causes a lot of `tsc` churn, so it gets a separate card if adopted.
   4. Typecheck and run the full suite.
 
-### VC-237 · Make ESLint run: pin TypeScript for lint or wait for TS 7 support, then fix the findings
-- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** blocked (upstream)
-- **Owner (2026-11-28):** wait for TypeScript 7 support in typescript-eslint rather than pin TS 6. An alternative Rust-based toolchain is being evaluated.
-- **Goal:** `eslint` runs in `lint` and in CI with no errors.
-- **Description:** `typescript-eslint` 8.74 rejects the TypeScript 7 toolchain in `package.json`, so `eslint .` cannot run (see VC-205, which left `lint` unchanged). Once it runs: 143 errors and 305 warnings (193 `no-explicit-any`, 107 `no-unused-vars`, 88 `react-refresh`).
+### VC-237 · Adopt Oxlint as the lint tool
+- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** done (2026-11-28): Oxlint adopted, non-blocking report
+- **Owner (2026-11-28):** Oxlint adopted; ESLint dropped; Oxlint runs as a non-blocking CI report until the fix plan reaches 0 errors, then it becomes blocking and part of `lint`.
+- **Goal:** Oxlint is the project lint tool: pinned at 1.95.0, run by `bun run lint:oxlint` and in the `oxlint-report` CI job, with ESLint dropped.
+- **Description:** ESLint could not run, because `typescript-eslint` 8.74 rejects the TypeScript 7 toolchain (see VC-205). Oxlint 1.95.0 is now wired: `lint:oxlint`, and the non-blocking `oxlint-report` CI job. Baseline on main: 447 findings (128 errors, 319 warnings) in 151 files, split into fix batches by VC-242 ([`docs/design/oxlint-fix-plan.md`](../design/oxlint-fix-plan.md)).
 - **Oxlint trial (2026-11-28):** docs/design/oxlint-trial.md: 0.4 s vs ESLint not runnable; all enabled rules mapped; type-aware works on TS 7 with oxlint-tsgolint (about 3 s).
 - **How (AI):**
-  1. Apply the owner's choice to the lint toolchain and keep `bun run typecheck` on the chosen compiler.
-  2. Fix the errors: replace `any` with real types, remove unused variables, and split non-component exports out of component files where `react-refresh` flags them. Accept a `react-refresh` item only with a reason in the VC-232 list.
-  3. Wire `eslint` into `lint` and check that CI runs it.
+  1. The remaining work is VC-242: the Oxlint fix batches OX-01 .. OX-19 in `docs/design/oxlint-fix-plan.md`.
+  2. When VC-242 reaches 0 errors, make Oxlint blocking: remove `continue-on-error` from `oxlint-report` in `.github/workflows/ci-pr.yml` and add it to the required checks.
+  3. Make `bun run lint` run Oxlint (keep `bun run typecheck` as the `tsc` check), and confirm the blocking CI job runs it.
 
 ### VC-238 · Respawn at `checkpoint_mid` after a defeat (VC-157 part 2)
 - **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)

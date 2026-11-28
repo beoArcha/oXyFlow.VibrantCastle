@@ -195,5 +195,43 @@ describe("CI & Distribution Scripts", () => {
         }
       }
     });
+
+    it("should keep oxlint-report non-blocking and independent when parsing ci-pr.yml", () => {
+      // Arrange
+      const prYaml = readFileSync(join(ROOT_DIR, ".github/workflows/ci-pr.yml"), "utf8");
+      const lines = prYaml.split(/\r?\n/);
+      const jobsStart = lines.findIndex((line) => /^jobs:\s*$/.test(line));
+      expect(jobsStart).toBeGreaterThanOrEqual(0);
+
+      // Act: extract top-level job blocks under `jobs:` without relying on ambient Bun types.
+      const jobBlocks = new Map<string, string[]>();
+      let currentJob: string | null = null;
+      for (const line of lines.slice(jobsStart + 1)) {
+        const jobHeader = /^  ([a-zA-Z0-9_-]+):\s*$/.exec(line);
+        if (jobHeader) {
+          currentJob = jobHeader[1];
+          jobBlocks.set(currentJob, []);
+          continue;
+        }
+        if (currentJob && (/^ {4}/.test(line) || line.trim() === "")) {
+          jobBlocks.get(currentJob)?.push(line);
+        }
+      }
+
+      const oxlintLines = jobBlocks.get("oxlint-report") ?? [];
+      const oxlintBlock = oxlintLines.join("\n");
+      const dependentJobs = [...jobBlocks.entries()]
+        .filter(([name, blockLines]) => {
+          if (name === "oxlint-report") return false;
+          return blockLines.some((line) => /^\s*needs:.*\boxlint-report\b/.test(line));
+        })
+        .map(([name]) => name);
+
+      // Assert
+      expect(oxlintLines.length).toBeGreaterThan(0);
+      expect(oxlintBlock).toMatch(/^\s+continue-on-error:\s*true\s*$/m);
+      expect(oxlintBlock).toMatch(/^\s+run:\s*bun run lint:oxlint\s*$/m);
+      expect(dependentJobs).toEqual([]);
+    });
   });
 });
