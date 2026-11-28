@@ -2,8 +2,10 @@ import { describe, it, expect } from "bun:test";
 import { ActorRenderer } from "../actorRenderer";
 import { EnemyRenderer } from "../enemyRenderer";
 import { FxRenderer } from "../fxRenderer";
+import { StructureRenderer } from "../structureRenderer";
+import { HitboxRenderer } from "../hitboxRenderer";
 import { IAtlasSpriteRenderer } from "../atlasSpriteRenderer";
-import { Enemy, Player, Projectile, PlayerId } from "@game/types";
+import { CollisionType, Enemy, Entity, Player, Projectile, PlayerId } from "@game/types";
 import { createMockContext2D } from "@test-utils";
 
 describe("Renderer Sub-Pixel Interpolation", () => {
@@ -175,5 +177,89 @@ describe("Renderer Sub-Pixel Interpolation", () => {
       { x: 900, y: 450 },
       { x: 900, y: 450 },
     ]);
+  });
+
+  it("should keep a rider on a moving platform at the same render offset at alpha 0.5 as at alpha 0 and 1", () => {
+    // Arrange
+    const structureRenderer = new StructureRenderer();
+    const actorRenderer = new ActorRenderer();
+    const hitboxRenderer = new HitboxRenderer();
+    const ctx = createMockContext2D();
+
+    const platformRectXs: number[] = [];
+    const originalFillRect = ctx.fillRect;
+    ctx.fillRect = (x: number, y: number, w: number, h: number) => {
+      if (w === 120 && h === 24) {
+        platformRectXs.push(x);
+      }
+      originalFillRect(x, y, w, h);
+    };
+
+    const translateXs: number[] = [];
+    const originalTranslate = ctx.translate;
+    ctx.translate = (x: number, y: number) => {
+      translateXs.push(x);
+      originalTranslate(x, y);
+    };
+
+    const platform = {
+      id: "moving_plat_1",
+      type: CollisionType.Solid,
+      x: 204,
+      y: 300,
+      prevX: 200,
+      prevY: 300,
+      width: 120,
+      height: 24,
+      vx: 4,
+      vy: 0,
+    } as Entity;
+
+    const rider = {
+      id: PlayerId.Player1,
+      x: 224,
+      y: 252,
+      prevX: 220,
+      prevY: 252,
+      vx: 0,
+      vy: 0,
+      width: 32,
+      height: 48,
+      isDead: false,
+      isDying: false,
+      isAttacking: false,
+      isDashing: false,
+      isCrouching: false,
+      isGrounded: true,
+      facingLeft: false,
+      attackTime: 0,
+      shieldActiveTime: 0,
+    } as unknown as Player;
+
+    const playerFeetXs: number[] = [];
+    const hitboxPlatformXs: number[] = [];
+    const hitboxPlayerXs: number[] = [];
+
+    // Act
+    for (const alpha of [0, 0.5, 1]) {
+      structureRenderer.render(ctx, [platform], "en", 10, undefined, alpha);
+      translateXs.length = 0;
+      actorRenderer.renderPlayers(ctx, [rider], 10, alpha);
+      playerFeetXs.push(translateXs[0]);
+    }
+
+    ctx.fillRect = (x: number, _y: number, w: number, _h: number) => {
+      if (w === 120) hitboxPlatformXs.push(x);
+      if (w === 32) hitboxPlayerXs.push(x);
+    };
+    for (const alpha of [0, 0.5, 1]) {
+      hitboxRenderer.renderHitboxes(ctx, [rider], [], [platform], [], undefined, alpha);
+    }
+
+    // Assert
+    const structureOffsets = platformRectXs.map((px, idx) => playerFeetXs[idx] - px);
+    const hitboxOffsets = hitboxPlatformXs.map((px, idx) => hitboxPlayerXs[idx] - px);
+    expect(structureOffsets).toEqual([36, 36, 36]);
+    expect(hitboxOffsets).toEqual([20, 20, 20]);
   });
 });

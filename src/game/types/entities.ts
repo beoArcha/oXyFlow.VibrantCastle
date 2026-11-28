@@ -142,6 +142,8 @@ export interface Entity {
   type: CollisionType;
   x: number;
   y: number;
+  prevX?: number;
+  prevY?: number;
   width: number;
   height: number;
   color?: string;

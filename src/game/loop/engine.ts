@@ -342,6 +342,13 @@ export class GameEngine implements IEngineSubsystemHost {
       proj.prevX = proj.x;
       proj.prevY = proj.y;
     }
+    for (let i = 0; i < this.entities.length; i++) {
+      const ent = this.entities[i];
+      if (ent.vx !== undefined || ent.vy !== undefined) {
+        ent.prevX = ent.x;
+        ent.prevY = ent.y;
+      }
+    }
     this.cameraManager.snapshotPreviousPosition();
   }
 
@@ -355,7 +362,9 @@ export class GameEngine implements IEngineSubsystemHost {
 
     const anyPlayerAttacking = this.c.playerUpdateStep.updatePlayers(this.players, effectiveDt);
     this.c.levelLifecycleManager.updateCheckpointProgress(this.players);
-    this.c.simulationStep.execute(effectiveDt, stepMultiplier, anyPlayerAttacking);
+    if (this.c.simulationStep.execute(effectiveDt, stepMultiplier, anyPlayerAttacking)) {
+      return;
+    }
 
     const viewportW = this.renderer ? this.renderer.viewportWidth : 1280;
     const viewportH = this.renderer ? this.renderer.viewportHeight : 720;

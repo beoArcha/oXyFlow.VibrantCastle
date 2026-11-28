@@ -241,7 +241,7 @@ export class GameRenderer {
     this.decorRenderer.render(this.ctx, location, "back", this.tickCount, this.viewCuller);
 
     // 4. LEVEL ENTITIES & STRUCTURES
-    this.structureRenderer.render(this.ctx, entities, this.language, this.tickCount, this.viewCuller);
+    this.structureRenderer.render(this.ctx, entities, this.language, this.tickCount, this.viewCuller, interpolationAlpha);
 
     // 5. ENEMIES & TARGET DUMMIES
     this.actorRenderer.renderEnemies(this.ctx, enemies, this.tickCount, this.viewCuller, interpolationAlpha);

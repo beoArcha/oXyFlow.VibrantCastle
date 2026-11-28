@@ -9,6 +9,7 @@ export interface IEngineLoopContext {
   onLoopStart(): void;
   onLoopStop(): void;
   fixedUpdate(stepMultiplier: number): void;
+  snapshotPreviousPositions?(): void;
   renderFrame(alpha: number): void;
   executeProtected(operationName: string, action: () => void): boolean;
   onFrameWorkMeasured?(workMs: number, nowMs: number): void;
@@ -28,6 +29,7 @@ export class EngineLoopRunner {
   private isRunning: boolean = false;
   private isPaused: boolean = false;
   private animationId: number | null = null;
+  private pendingWorkMs: number = 0;
 
   constructor(private readonly context: IEngineLoopContext) {}
 
@@ -40,12 +42,19 @@ export class EngineLoopRunner {
   }
 
   public setPaused(paused: boolean): void {
+    if (this.isPaused !== paused) {
+      this.context.snapshotPreviousPositions?.();
+    }
     this.isPaused = paused;
     this.context.notifyStateChanged();
   }
 
   public togglePause(forceState?: boolean): boolean {
-    this.isPaused = forceState !== undefined ? forceState : !this.isPaused;
+    const nextPaused = forceState !== undefined ? forceState : !this.isPaused;
+    if (this.isPaused !== nextPaused) {
+      this.context.snapshotPreviousPositions?.();
+    }
+    this.isPaused = nextPaused;
     this.context.notifyStateChanged();
     return this.isPaused;
   }
@@ -55,6 +64,7 @@ export class EngineLoopRunner {
 
     this.context.logger.info("Starting GameEngine loop");
     this.isRunning = true;
+    this.pendingWorkMs = 0;
 
     fpsManager.setTargetFps(this.context.getTargetFps());
     fpsManager.reset();
@@ -88,6 +98,7 @@ export class EngineLoopRunner {
   public stop(): void {
     this.context.logger.info("Stopping GameEngine loop");
     this.isRunning = false;
+    this.pendingWorkMs = 0;
 
     if (this.animationId) {
       if (typeof cancelAnimationFrame !== "undefined") {
@@ -118,19 +129,22 @@ export class EngineLoopRunner {
 
   private processFrame(elapsed: number, shouldRender: boolean = true): void {
     if (this.isPaused) {
+      this.pendingWorkMs = 0;
       if (shouldRender) {
         this.context.executeProtected("renderFrame (paused)", () => this.context.renderFrame(1.0));
       }
       return;
     }
 
-    const workStart = shouldRender && this.context.onFrameWorkMeasured ? defaultLoopNow() : 0;
+    const measureWork = Boolean(this.context.onFrameWorkMeasured);
+    const workStart = measureWork ? defaultLoopNow() : 0;
 
     fpsManager.pushDelta(elapsed);
     const stepMultiplier = fpsManager.getStepMultiplier();
 
     let updateSteps = 0;
-    while (fpsManager.consumeFixedStep() && updateSteps < MAX_STEPS_PER_FRAME) {
+    // Check the step cap before consuming so excess accumulator time is preserved for later frames.
+    while (updateSteps < MAX_STEPS_PER_FRAME && fpsManager.consumeFixedStep()) {
       const success = this.context.executeProtected("fixedUpdate", () =>
         this.context.fixedUpdate(stepMultiplier)
       );
@@ -146,8 +160,13 @@ export class EngineLoopRunner {
 
       if (this.context.onFrameWorkMeasured) {
         const workEnd = defaultLoopNow();
-        this.context.onFrameWorkMeasured(workEnd - workStart, workEnd);
+        const totalWorkMs = this.pendingWorkMs + Math.max(0, workEnd - workStart);
+        this.pendingWorkMs = 0;
+        this.context.onFrameWorkMeasured(totalWorkMs, workEnd);
       }
+    } else if (measureWork) {
+      const workEnd = defaultLoopNow();
+      this.pendingWorkMs += Math.max(0, workEnd - workStart);
     }
   }
 }

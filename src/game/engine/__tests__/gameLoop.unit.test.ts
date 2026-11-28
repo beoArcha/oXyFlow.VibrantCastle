@@ -1,12 +1,13 @@
 import { describe, it, expect, beforeEach } from "bun:test";
-import { FPSManager, TargetFps } from "../fpsManager";
+import { FPSManager, fpsManager, TargetFps } from "../fpsManager";
 import { CameraManager } from "../cameraManager";
 import { GameEngine } from "../../loop/engine";
+import { EngineLoopRunner } from "../../loop/engineLoopRunner";
 import { GameInputEngine } from "../../loop/input";
-import { PlayerId, InputMap } from "../../types";
+import { PlayerId, InputMap, CollisionType, Entity, SaveState } from "../../types";
 import { debugManager } from "../../debug/debugManager";
 import { defaultSaveApplicator } from "../../logic/save/saveApplicator";
-import type { SaveState } from "../../types";
+import { engineLogger } from "../../logger/gameLogger";
 
 class ScriptedInputEngine extends GameInputEngine {
   private readonly inputs: Record<PlayerId, InputMap> = {
@@ -404,6 +405,215 @@ describe("Game Loop, 60 Hz Fixed Physics & Render Pacing", () => {
         globalThis.requestAnimationFrame = originalRaf;
         globalThis.cancelAnimationFrame = originalCaf;
       }
+    });
+
+    it("should consume at most MAX_STEPS_PER_FRAME steps on a large delta and keep leftover time in the accumulator", () => {
+      // Arrange
+      const originalRaf = globalThis.requestAnimationFrame;
+      const originalCaf = globalThis.cancelAnimationFrame;
+      const rafHolder: { cb: ((timestamp: number) => void) | null } = { cb: null };
+      (globalThis as unknown as { requestAnimationFrame: (cb: (t: number) => void) => number }).requestAnimationFrame =
+        (cb: (t: number) => void) => {
+          rafHolder.cb = cb;
+          return 1;
+        };
+      (globalThis as unknown as { cancelAnimationFrame: () => void }).cancelAnimationFrame = () => {};
+
+      const engine = new GameEngine();
+      engine.setTargetFps(60);
+      let fixedSteps = 0;
+      const origFixedUpdate = engine.fixedUpdate.bind(engine);
+      engine.fixedUpdate = (mult?: number) => {
+        fixedSteps++;
+        origFixedUpdate(mult);
+      };
+
+      // Act
+      try {
+        engine.start();
+        rafHolder.cb?.(0);
+        fixedSteps = 0;
+        rafHolder.cb?.(500);
+      } finally {
+        engine.stop();
+        globalThis.requestAnimationFrame = originalRaf;
+        globalThis.cancelAnimationFrame = originalCaf;
+      }
+
+      // Assert
+      const expectedLeftover = FPSManager.MAX_ACCUMULATOR_MS - 8 * FPSManager.FIXED_STEP_MS;
+      expect(fixedSteps).toBe(8);
+      expect(fpsManager.getAccumulator()).toBeCloseTo(expectedLeftover, 6);
+    });
+
+    it("should accumulate simulation work from unrendered callbacks and report it on the next rendered frame", () => {
+      // Arrange
+      const originalRaf = globalThis.requestAnimationFrame;
+      const originalCaf = globalThis.cancelAnimationFrame;
+      const originalPerfNow = performance.now.bind(performance);
+      let fakeNow = 0;
+      performance.now = () => fakeNow;
+
+      const rafHolder: { cb: ((timestamp: number) => void) | null } = { cb: null };
+      (globalThis as unknown as { requestAnimationFrame: (cb: (t: number) => void) => number }).requestAnimationFrame =
+        (cb: (t: number) => void) => {
+          rafHolder.cb = cb;
+          return 1;
+        };
+      (globalThis as unknown as { cancelAnimationFrame: () => void }).cancelAnimationFrame = () => {};
+
+      const measured: Array<{ workMs: number; nowMs: number }> = [];
+      const runner = new EngineLoopRunner({
+        getTargetFps: () => 30,
+        onLoopStart: () => {},
+        onLoopStop: () => {},
+        fixedUpdate: () => {
+          fakeNow += 4;
+        },
+        renderFrame: () => {
+          fakeNow += 3;
+        },
+        executeProtected: (_op, action) => {
+          action();
+          return true;
+        },
+        onFrameWorkMeasured: (workMs, nowMs) => measured.push({ workMs, nowMs }),
+        notifyStateChanged: () => {},
+        logger: engineLogger,
+      });
+
+      // Act
+      try {
+        runner.start();
+        rafHolder.cb?.(0);
+        rafHolder.cb?.(17);
+        rafHolder.cb?.(34);
+      } finally {
+        runner.stop();
+        performance.now = originalPerfNow;
+        globalThis.requestAnimationFrame = originalRaf;
+        globalThis.cancelAnimationFrame = originalCaf;
+      }
+
+      // Assert
+      expect(measured).toHaveLength(2);
+      expect(measured[0].workMs).toBe(3);
+      expect(measured[1].workMs).toBe(11);
+    });
+
+    it("should snap prev positions on pause and resume so a fractional accumulator does not shift the frame", () => {
+      // Arrange
+      const engine = new GameEngine();
+      const p1 = engine.players[0];
+      const platform = {
+        id: "plat_pause",
+        type: CollisionType.Solid,
+        x: 200,
+        y: 300,
+        prevX: 200,
+        prevY: 300,
+        width: 100,
+        height: 20,
+        vx: 3,
+        vy: 0,
+      } as Entity;
+      engine.entities.push(platform);
+      const enemy = engine.enemies[0];
+      if (enemy) {
+        enemy.vx = 2;
+        enemy.patrolMinX = enemy.x - 100;
+        enemy.patrolMaxX = enemy.x + 100;
+      }
+
+      p1.vx = 4;
+      engine.fixedUpdate(1.0);
+      fpsManager.reset();
+      fpsManager.pushDelta(FPSManager.FIXED_STEP_MS * 0.5);
+
+      // Act
+      engine.setPaused(true);
+      const pausedCamZero = { ...engine.cameraManager.getInterpolatedState(0) };
+      const pausedCamOne = { ...engine.cameraManager.getInterpolatedState(1) };
+      engine.stepSingleFrame();
+      engine.togglePause(false);
+
+      // Assert
+      expect(p1.prevX).toBe(p1.x);
+      expect(p1.prevY).toBe(p1.y);
+      expect(platform.prevX).toBe(platform.x);
+      expect(platform.prevY).toBe(platform.y);
+      if (enemy) {
+        expect(enemy.prevX).toBe(enemy.x);
+        expect(enemy.prevY).toBe(enemy.y);
+      }
+      expect(pausedCamZero.x).toBe(pausedCamOne.x);
+      expect(pausedCamZero.y).toBe(pausedCamOne.y);
+      expect(engine.cameraManager.prevX).toBe(engine.cameraManager.x);
+      expect(engine.cameraManager.prevY).toBe(engine.cameraManager.y);
+    });
+
+    it("should snap camera to the restored checkpoint position on restoreFromSnapshot", () => {
+      // Arrange
+      const engine = new GameEngine();
+      const saveState = {
+        levelId: "courtyard",
+        checkpointX: 2400,
+        checkpointY: 500,
+        p1Health: 90,
+        p1Score: 100,
+      } as SaveState;
+
+      // Act
+      const restored = engine.restoreFromSnapshot(saveState);
+
+      // Assert
+      expect(restored).toBe(true);
+      expect(engine.cameraManager.x).toBeGreaterThan(1000);
+      expect(engine.cameraManager.prevX).toBe(engine.cameraManager.x);
+      expect(engine.cameraManager.prevY).toBe(engine.cameraManager.y);
+    });
+
+    it("should skip cameraManager.update for the rest of fixedUpdate after a level transition", () => {
+      // Arrange
+      const originalRaf = globalThis.requestAnimationFrame;
+      const originalCaf = globalThis.cancelAnimationFrame;
+      globalThis.requestAnimationFrame = () => 0;
+      globalThis.cancelAnimationFrame = () => {};
+
+      const engine = new GameEngine();
+      const p1 = engine.players[0];
+      engine.portalCooldownTimer = 0;
+      engine.entities.push({
+        id: "test_transition_portal",
+        type: CollisionType.Goal,
+        x: p1.x,
+        y: p1.y,
+        width: 64,
+        height: 96,
+        targetLocationId: "grand_hall",
+        portalActivation: "touch",
+      } as Entity);
+
+      let camUpdateCalls = 0;
+      const origCamUpdate = engine.cameraManager.update.bind(engine.cameraManager);
+      engine.cameraManager.update = (...args) => {
+        camUpdateCalls++;
+        return origCamUpdate(...args);
+      };
+
+      // Act
+      try {
+        engine.fixedUpdate(1.0);
+      } finally {
+        engine.stop();
+        globalThis.requestAnimationFrame = originalRaf;
+        globalThis.cancelAnimationFrame = originalCaf;
+      }
+
+      // Assert
+      expect(camUpdateCalls).toBe(0);
+      expect(engine.cameraManager.prevX).toBe(engine.cameraManager.x);
+      expect(engine.cameraManager.prevY).toBe(engine.cameraManager.y);
     });
   });
 });

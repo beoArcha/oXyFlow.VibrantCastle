@@ -60,7 +60,7 @@ export class EngineSimulationStep {
     effectiveDt: number,
     stepMultiplier: number,
     anyPlayerAttacking: boolean
-  ): void {
+  ): boolean {
     const players = this.context.getPlayers();
     const enemies = this.context.getEnemies();
     const entities = this.context.getEntities();
@@ -119,7 +119,7 @@ export class EngineSimulationStep {
     const interactPortalInReach = this.resolveCollisions(players, entities, levelWidth);
 
     if (this.context.levelLifecycleManager.consumeLevelTransitionPending()) {
-      return;
+      return true;
     }
 
     this.context.levelLifecycleManager.setInteractPromptVisible(interactPortalInReach);
@@ -131,6 +131,8 @@ export class EngineSimulationStep {
     if (this.context.narrationSystem.update(stepMultiplier)) {
       this.context.notifyReact();
     }
+
+    return false;
   }
 
   private resolveCollisions(players: Player[], entities: Entity[], levelWidth: number): boolean {

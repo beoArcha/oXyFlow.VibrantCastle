@@ -91,7 +91,9 @@ export class HitboxRenderer implements IHitboxRenderer {
     for (let i = 0; i < entities.length; i++) {
       const entity = entities[i];
       if (isGateOpen(entity)) continue;
-      if (view && !view.intersects(entity.x, entity.y, entity.width, entity.height)) continue;
+      const entityX = interpolateCoord(entity.prevX, entity.x, interpolationAlpha);
+      const entityY = interpolateCoord(entity.prevY, entity.y, interpolationAlpha);
+      if (view && !view.intersects(entityX, entityY, entity.width, entity.height)) continue;
 
       let strokeColor = "#38bdf8";
       let fillColor = "rgba(56, 189, 248, 0.15)";
@@ -117,13 +119,13 @@ export class HitboxRenderer implements IHitboxRenderer {
 
       ctx.fillStyle = fillColor;
       ctx.strokeStyle = strokeColor;
-      ctx.fillRect(entity.x, entity.y, entity.width, entity.height);
-      ctx.strokeRect(entity.x, entity.y, entity.width, entity.height);
+      ctx.fillRect(entityX, entityY, entity.width, entity.height);
+      ctx.strokeRect(entityX, entityY, entity.width, entity.height);
 
       // Label
       ctx.font = "bold 9px monospace";
       ctx.fillStyle = strokeColor;
-      ctx.fillText(tag, entity.x + 2, entity.y - 3);
+      ctx.fillText(tag, entityX + 2, entityY - 3);
     }
 
     // 2. Enemies

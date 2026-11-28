@@ -211,6 +211,13 @@ export class LevelLifecycleManager implements ILevelLifecycleManager {
 
     this.context.setPlayers(data.players);
     this.context.setEnemies(data.enemies);
+    for (let i = 0; i < data.entities.length; i++) {
+      const ent = data.entities[i];
+      if (ent.vx !== undefined || ent.vy !== undefined) {
+        ent.prevX = ent.x;
+        ent.prevY = ent.y;
+      }
+    }
     this.context.setEntities(data.entities);
     this.context.clearProjectiles();
 

@@ -18,6 +18,7 @@ export function buildLocationEntities(
     for (const s of layout.solids) {
       const prefab = s.prefabId ? dictionaries.entities[s.prefabId] : undefined;
       const collisionType = prefab?.type === "oneway" ? CollisionType.OneWay : CollisionType.Solid;
+      const isMoving = s.vx !== undefined || s.vy !== undefined;
       entities.push({
         id: s.id,
         structureId:
@@ -33,6 +34,7 @@ export function buildLocationEntities(
         type: collisionType,
         x: s.x,
         y: s.y,
+        ...(isMoving ? { prevX: s.x, prevY: s.y } : {}),
         width: s.width || prefab?.defaultWidth || 100,
         height: s.height || prefab?.defaultHeight || 25,
         color: s.color || prefab?.color || "#b35a38",
