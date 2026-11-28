@@ -407,9 +407,9 @@
       },
       {
         "id": "cat_sentinel_lever",
-        "monsterKey": "aether_sentinel",
+        "monsterKey": "chrono_hound",
         "x": 2060,
-        "y": 1012,
+        "y": 1058,
         "patrolMinX": 1920,
         "patrolMaxX": 2300
       },

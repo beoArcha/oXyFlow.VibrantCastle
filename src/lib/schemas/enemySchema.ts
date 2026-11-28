@@ -85,6 +85,8 @@ export interface EnemyJsonSchema {
   };
   stats: EnemyStatsSchema;
   abilities?: string[];
+  /** World ids (or theme ids) this enemy fits. Absent means unrestricted. */
+  themes?: string[];
   soulDrop?: EnemySoulDropSchema;
   elementalResistances?: Record<string, number>;
   bestiary?: EnemyBestiaryConfigSchema;
@@ -141,6 +143,14 @@ export function validateEnemy(raw: unknown, pathPrefix = ""): ValidationResult<E
     if (validateArray(raw.abilities, `${prefix}abilities`, errors)) {
       raw.abilities.forEach((ab, idx) => {
         validateNonEmptyString(ab, `${prefix}abilities[${idx}]`, errors);
+      });
+    }
+  }
+
+  if (raw.themes !== undefined && raw.themes !== null) {
+    if (validateArray(raw.themes, `${prefix}themes`, errors)) {
+      raw.themes.forEach((theme, idx) => {
+        validateNonEmptyString(theme, `${prefix}themes[${idx}]`, errors);
       });
     }
   }

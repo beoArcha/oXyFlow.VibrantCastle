@@ -3,6 +3,7 @@
   "enemies": {
     "training_dummy": {
       "id": "training_dummy",
+      "themes": ["courtyard"],
       "nameKey": "monsterTrainingDummy",
       "defaultName": "Training Dummy",
       "category": "construct",
@@ -32,6 +33,7 @@
     },
     "training_target": {
       "id": "training_target",
+      "themes": ["courtyard", "clocktower"],
       "nameKey": "monsterTrainingTarget",
       "defaultName": "Training Target",
       "category": "construct",
@@ -61,6 +63,7 @@
     },
     "grand_dummy": {
       "id": "grand_dummy",
+      "themes": ["courtyard"],
       "nameKey": "monsterGrandDummy",
       "defaultName": "Grand Training Dummy",
       "category": "construct",
@@ -90,6 +93,7 @@
     },
     "clockwork_owl_gargoyle": {
       "id": "clockwork_owl_gargoyle",
+      "themes": ["courtyard", "clocktower", "aether_sanctuary"],
       "nameKey": "monsterClockworkOwlGargoyle",
       "defaultName": "Clockwork Owl Gargoyle",
       "category": "clockwork",
@@ -119,6 +123,7 @@
     },
     "court_sentinel": {
       "id": "court_sentinel",
+      "themes": ["courtyard", "grand_bastion"],
       "nameKey": "monsterCourtSentinel",
       "defaultName": "Courtyard Sentinel",
       "category": "sentinel",
@@ -147,6 +152,7 @@
     },
     "chasm_gargoyle": {
       "id": "chasm_gargoyle",
+      "themes": ["thorn_chasm"],
       "nameKey": "monsterChasmGargoyle",
       "defaultName": "Chasm Gargoyle",
       "category": "gargoyle",
@@ -176,6 +182,7 @@
     },
     "clockwork_automaton": {
       "id": "clockwork_automaton",
+      "themes": ["clocktower", "alchemist_library", "grand_bastion"],
       "nameKey": "monsterClockworkAutomaton",
       "defaultName": "Clockwork Automaton",
       "category": "clockwork",
@@ -204,6 +211,7 @@
     },
     "aether_sentinel": {
       "id": "aether_sentinel",
+      "themes": ["aether_sanctuary", "alchemist_library", "eclipse_crown"],
       "nameKey": "monsterAetherSentinel",
       "defaultName": "Aether Sentinel",
       "category": "sentinel",
@@ -232,6 +240,7 @@
     },
     "aether_archon": {
       "id": "aether_archon",
+      "themes": ["aether_sanctuary", "eclipse_crown"],
       "nameKey": "monsterAetherArchon",
       "defaultName": "Aether Archon",
       "category": "boss",
@@ -260,6 +269,7 @@
     },
     "shadow_knight": {
       "id": "shadow_knight",
+      "themes": ["ashen_catacombs", "alchemist_library", "grand_bastion", "eclipse_crown"],
       "nameKey": "monsterShadowKnight",
       "defaultName": "Shadow Knight",
       "category": "elite",
@@ -288,6 +298,7 @@
     },
     "aether_wisp": {
       "id": "aether_wisp",
+      "themes": ["ashen_catacombs", "alchemist_library", "aether_sanctuary"],
       "nameKey": "monsterAetherWisp",
       "defaultName": "Aether Wisp",
       "category": "spirit",
@@ -316,6 +327,7 @@
     },
     "chasm_crawler": {
       "id": "chasm_crawler",
+      "themes": ["thorn_chasm", "ashen_catacombs"],
       "nameKey": "monsterChasmCrawler",
       "defaultName": "Chasm Crawler",
       "category": "beast",
@@ -344,6 +356,7 @@
     },
     "gargoyle_scout": {
       "id": "gargoyle_scout",
+      "themes": ["thorn_chasm", "clocktower"],
       "nameKey": "monsterGargoyleScout",
       "defaultName": "Gargoyle Scout",
       "category": "gargoyle",
@@ -373,6 +386,7 @@
     },
     "bastion_gargoyle": {
       "id": "bastion_gargoyle",
+      "themes": ["grand_bastion", "eclipse_crown"],
       "nameKey": "monsterBastionGargoyle",
       "defaultName": "Bastion Gargoyle",
       "category": "gargoyle",
@@ -402,6 +416,7 @@
     },
     "bastion_sentinel_boss": {
       "id": "bastion_sentinel_boss",
+      "themes": ["grand_bastion", "eclipse_crown"],
       "nameKey": "monsterBastionSentinelCommander",
       "defaultName": "Bastion Sentinel Commander",
       "category": "boss",
@@ -430,6 +445,7 @@
     },
     "gear_mite": {
       "id": "gear_mite",
+      "themes": ["courtyard", "clocktower", "ashen_catacombs"],
       "nameKey": "monsterGearMite",
       "defaultName": "Gear Mite",
       "category": "clockwork",
@@ -458,6 +474,7 @@
     },
     "thorn_creeper": {
       "id": "thorn_creeper",
+      "themes": ["thorn_chasm"],
       "nameKey": "monsterThornCreeper",
       "defaultName": "Thorn Creeper",
       "category": "flora",
@@ -486,6 +503,7 @@
     },
     "lantern_warden": {
       "id": "lantern_warden",
+      "themes": ["ashen_catacombs", "alchemist_library", "aether_sanctuary", "eclipse_crown"],
       "nameKey": "monsterLanternWarden",
       "defaultName": "Lantern Warden",
       "category": "clockwork",
@@ -514,6 +532,7 @@
     },
     "chrono_hound": {
       "id": "chrono_hound",
+      "themes": ["ashen_catacombs", "clocktower", "grand_bastion", "eclipse_crown"],
       "nameKey": "monsterChronoHound",
       "defaultName": "Chrono Hound",
       "category": "clockwork",

@@ -461,9 +461,9 @@
       },
       {
         "id": "sentinel_gate",
-        "monsterKey": "aether_sentinel",
+        "monsterKey": "court_sentinel",
         "x": 3640,
-        "y": 772,
+        "y": 776,
         "patrolMinX": 3420,
         "patrolMaxX": 3920
       },
