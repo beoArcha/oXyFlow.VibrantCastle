@@ -107,13 +107,16 @@ Shared rule notes and constraints are repeated in each batch on purpose, so a ba
 
 **`exhaustive-deps`** (7 in this batch)
 
-- Add the missing dependency when adding it does not cause a render loop. If the dependency is an object or array rebuilt on every render, memoize it where it is created (`useMemo` or `useCallback`), or move its creation inside the memo callback.
+- For an unnecessary dependency (such as `stateVersion` used only to invalidate a `useMemo` reading mutable engine state): do not drop it blindly if doing so freezes stale memoized values. Either read an immutable snapshot / derived field directly inside the memo, pass the changing data value itself as the dependency, or keep the explicit revision trigger with a clear comment and reviewer sign-off only when no cleaner reactive input exists.
+- For a missing dependency: add it when doing so does not cause a render loop, or memoize an unstable object/array dependency (`useMemo` / `useCallback`) or move its creation inside the memo callback.
 - Do not add `// oxlint-disable` or `eslint-disable` for this rule unless the reason is written next to it, and the reviewer agrees. Never disable it silently.
 
 **`rules-of-hooks`** (2 in this batch)
 
-- A hook runs after an early `return` or inside an `if`/`&&`. Move every hook above the first condition or return, then branch on the value in the JSX or inside the hook's callback.
-- This changes render order, so run the unit tests of the component (for example `src/ui/core/tabs`) and confirm the same visible output for each state.
+- First check whether the flagged `use*` call is an actual React hook or a non-hook domain/controller/callback method (for example `usePotion` or `useQuickPotion`).
+  - If it is a domain or controller method rather than a React hook: rename the method (e.g., `consumePotion`, `triggerQuickPotion`) and update its callers, preserving exact execution timing. Never move a side-effecting method call above an early return.
+  - If it is a real React hook running after an early `return` or inside an `if`/`&&`: move the hook above the first condition or return, then branch on the value in JSX or inside the hook callback.
+- Run the relevant unit and integration tests to confirm identical behaviour across every state.
 
 **`no-empty-object-type`** (2 in this batch)
 
@@ -129,7 +132,7 @@ Shared rule notes and constraints are repeated in each batch on purpose, so a ba
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -152,7 +155,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-02
 
@@ -222,7 +225,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -245,7 +248,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-03
 
@@ -300,7 +303,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -323,7 +326,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-04
 
@@ -376,7 +379,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -399,7 +402,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-05
 
@@ -462,7 +465,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -485,7 +488,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-06
 
@@ -548,7 +551,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -571,7 +574,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-07
 
@@ -620,8 +623,10 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 
 **`rules-of-hooks`** (1 in this batch)
 
-- A hook runs after an early `return` or inside an `if`/`&&`. Move every hook above the first condition or return, then branch on the value in the JSX or inside the hook's callback.
-- This changes render order, so run the unit tests of the component (for example `src/ui/core/tabs`) and confirm the same visible output for each state.
+- First check whether the flagged `use*` call is an actual React hook or a non-hook domain/controller/callback method (for example `usePotion` or `useQuickPotion`).
+  - If it is a domain or controller method rather than a React hook: rename the method (e.g., `consumePotion`, `triggerQuickPotion`) and update its callers, preserving exact execution timing. Never move a side-effecting method call above an early return.
+  - If it is a real React hook running after an early `return` or inside an `if`/`&&`: move the hook above the first condition or return, then branch on the value in JSX or inside the hook callback.
+- Run the relevant unit and integration tests to confirm identical behaviour across every state.
 
 **`no-duplicate-enum-values`** (5 in this batch)
 
@@ -635,7 +640,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -658,7 +663,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-08
 
@@ -716,7 +721,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -739,7 +744,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-09
 
@@ -802,8 +807,10 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 
 **`rules-of-hooks`** (3 in this batch)
 
-- A hook runs after an early `return` or inside an `if`/`&&`. Move every hook above the first condition or return, then branch on the value in the JSX or inside the hook's callback.
-- This changes render order, so run the unit tests of the component (for example `src/ui/core/tabs`) and confirm the same visible output for each state.
+- First check whether the flagged `use*` call is an actual React hook or a non-hook domain/controller/callback method (for example `usePotion` or `useQuickPotion`).
+  - If it is a domain or controller method rather than a React hook: rename the method (e.g., `consumePotion`, `triggerQuickPotion`) and update its callers, preserving exact execution timing. Never move a side-effecting method call above an early return.
+  - If it is a real React hook running after an early `return` or inside an `if`/`&&`: move the hook above the first condition or return, then branch on the value in JSX or inside the hook callback.
+- Run the relevant unit and integration tests to confirm identical behaviour across every state.
 
 **`no-empty-object-type`** (1 in this batch)
 
@@ -825,7 +832,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -848,7 +855,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-10
 
@@ -899,7 +906,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -922,7 +929,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-11
 
@@ -977,7 +984,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -999,7 +1006,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-12
 
@@ -1071,7 +1078,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -1094,7 +1101,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-13
 
@@ -1143,7 +1150,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -1166,7 +1173,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-14
 
@@ -1227,7 +1234,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -1250,7 +1257,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-15
 
@@ -1304,7 +1311,8 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 
 **`exhaustive-deps`** (1 in this batch)
 
-- Add the missing dependency when adding it does not cause a render loop. If the dependency is an object or array rebuilt on every render, memoize it where it is created (`useMemo` or `useCallback`), or move its creation inside the memo callback.
+- For an unnecessary dependency (such as `stateVersion` used only to invalidate a `useMemo` reading mutable engine state): do not drop it blindly if doing so freezes stale memoized values. Either read an immutable snapshot / derived field directly inside the memo, pass the changing data value itself as the dependency, or keep the explicit revision trigger with a clear comment and reviewer sign-off only when no cleaner reactive input exists.
+- For a missing dependency: add it when doing so does not cause a render loop, or memoize an unstable object/array dependency (`useMemo` / `useCallback`) or move its creation inside the memo callback.
 - Do not add `// oxlint-disable` or `eslint-disable` for this rule unless the reason is written next to it, and the reviewer agrees. Never disable it silently.
 
 ### Constraints
@@ -1313,7 +1321,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -1336,7 +1344,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-16
 
@@ -1402,7 +1410,8 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 
 **`exhaustive-deps`** (7 in this batch)
 
-- Add the missing dependency when adding it does not cause a render loop. If the dependency is an object or array rebuilt on every render, memoize it where it is created (`useMemo` or `useCallback`), or move its creation inside the memo callback.
+- For an unnecessary dependency (such as `stateVersion` used only to invalidate a `useMemo` reading mutable engine state): do not drop it blindly if doing so freezes stale memoized values. Either read an immutable snapshot / derived field directly inside the memo, pass the changing data value itself as the dependency, or keep the explicit revision trigger with a clear comment and reviewer sign-off only when no cleaner reactive input exists.
+- For a missing dependency: add it when doing so does not cause a render loop, or memoize an unstable object/array dependency (`useMemo` / `useCallback`) or move its creation inside the memo callback.
 - Do not add `// oxlint-disable` or `eslint-disable` for this rule unless the reason is written next to it, and the reviewer agrees. Never disable it silently.
 
 **`no-explicit-any`** (1 in this batch)
@@ -1417,7 +1426,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -1440,7 +1449,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-17
 
@@ -1503,7 +1512,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -1526,7 +1535,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-18
 
@@ -1595,7 +1604,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -1617,7 +1626,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## OX-19
 
@@ -1684,7 +1693,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - No `new Error(...)` in `src/` production code: use a `GameBaseError` subclass.
 - `src/game/` stays free of DOM and React imports. No allocations inside `render()` loops.
 - Bun only (`bun`, `bunx`). Never `npm`, `npx`, `yarn` or `pnpm`.
-- Do not touch files outside this batch, even when they have findings. Other batches own them.
+- Do not fix unrelated lint findings in files outside this batch (other batches own them). Creating required sibling files for `only-export-components` and updating importers of moved or renamed symbols is permitted, provided no new lint findings are introduced.
 - Do not add `oxlint-disable` comments, `eslint-disable` comments or config changes to make a finding go away.
 - Keep files UTF-8 without BOM, with the existing line endings of each file.
 
@@ -1706,7 +1715,7 @@ Expected: the oxlint command prints 0 findings for these files; typecheck, unit 
 - [ ] Types are honest: `unknown` plus narrowing, or the real type from its owner module. No `any` replacement that hides the problem.
 - [ ] No silenced rules: no new disable comment, and no `--max-warnings` or config change, unless the reason is written and approved.
 - [ ] Tests still meaningful: no assertion removed or weakened to make a test compile; a fake still behaves like the real value.
-- [ ] Only the files of this batch changed, and `bunx oxlint@1.95.0 <files>` reports 0 findings for each of them.
+- [ ] Changes stay scoped to this batch (plus any required sibling files / importer updates for moves or renames), and `bunx oxlint@1.95.0 <files>` reports 0 findings for every touched file.
 
 ## After the batches
 
