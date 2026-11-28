@@ -986,6 +986,15 @@ The cards below fix the real issues and record the accepted false positives in o
   1. Add the entries to the accepted list with the reason for each.
   2. Re-run the Codacy analysis and note the count in the PR.
 
+### VC-242 · Oxlint fix batches OX-01..OX-19
+- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** todo
+- **Goal:** every Oxlint finding on `main` is fixed, batch by batch, so Oxlint can become a blocking lint gate (VC-237).
+- **Description:** the plan [`docs/design/oxlint-fix-plan.md`](../design/oxlint-fix-plan.md) splits the 447 findings (128 errors, 319 warnings, 151 files) into 19 batches (OX-01 .. OX-19). Batches with errors come first, and each file is in one batch only. The CI report job `oxlint-report` shows the remaining count until the last batch lands.
+- **How (AI):**
+  1. Luna implements one batch per PR, branched from `origin/main`, following that batch's section of the plan (files, rule notes, constraints, verify commands).
+  2. Hydrogen reviews each PR against the batch's review checklist. The orchestrator merges after review and CI pass.
+  3. When all 19 batches are merged and `bun run lint:oxlint` reports 0 errors, make Oxlint blocking and part of `lint` (VC-237).
+
 ---
 
 ## Z. Phase gate
