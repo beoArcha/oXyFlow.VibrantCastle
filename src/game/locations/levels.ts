@@ -114,8 +114,17 @@ export class LevelDesigner {
       // Portal level transitions must NEVER mutate the session mode or inject unrequested players.
       players = existingPlayers.map((p, idx) => {
         const offset = idx === 0 ? { x: 0, y: 0 } : loc.p2SpawnOffset;
+        // A dead hero changing location is a respawn (VC-213): vitals restored to full.
+        const isDeadOnArrival = p.isDead || p.health <= 0;
         return {
           ...p,
+          ...(isDeadOnArrival
+            ? {
+                health: p.maxHealth,
+                mana: p.maxMana,
+                stamina: p.maxStamina,
+              }
+            : {}),
           x: spawn.x + offset.x,
           y: spawn.y + offset.y,
           vx: 0,

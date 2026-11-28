@@ -124,6 +124,21 @@ describe("LevelLifecycleManager", () => {
       expect(players[0].health).toBe(42);
       expect(players[0].mana).toBe(13);
     });
+
+    it("revives a dead hero at full vitals when the location changes (VC-213)", () => {
+      manager.resetLevel("courtyard");
+      players[0].health = 0;
+      players[0].isDead = true;
+
+      manager.loadLocation("clocktower", undefined, true);
+
+      expect(manager.currentLocationId).toBe("clocktower");
+      expect(players[0].isDead).toBe(false);
+      expect(players[0].health).toBeGreaterThan(0);
+      expect(players[0].health).toBe(players[0].maxHealth);
+      expect(players[0].mana).toBe(players[0].maxMana);
+      expect(players[0].stamina).toBe(players[0].maxStamina);
+    });
   });
 
   describe("Location Loading and Navigation", () => {

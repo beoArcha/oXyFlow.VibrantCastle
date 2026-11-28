@@ -574,8 +574,9 @@ Bugs and fixes reported by the owner from play on 2026-11-28, followed by featur
   4. Add unit tests for the state transition and an integration test for death, animation, then respawn.
 
 ### VC-213 · Map change after death must not revive the hero at 0 HP
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** after the hero dies, changing the map (menu Mapa, "Zmień Lokację") no longer revives them with 0 HP.
+- **Rule:** a location change while the hero is dead is a respawn: alive, at the target location's spawn point, with health, mana and stamina restored to full (`LevelDesigner.createLocationState` carry-over); a living hero keeps their vitals across the change.
 - **How (AI):**
   1. Find where a location change resets the player state, and route a dead hero through the respawn path instead.
   2. Respawn restores vitals to a defined value (full, or the rest-zone rule from VC-179) at the target location's spawn or checkpoint.
