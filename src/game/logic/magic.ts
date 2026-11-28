@@ -55,17 +55,15 @@ export function calculateAimAngle(player: Player, inputs: InputMap): { angleRad:
   if (inputs.up) {
     if (isMoving) {
       return { angleRad: (-45 * Math.PI / 180) * (isFacingLeft ? -1 : 1) - (isFacingLeft ? Math.PI : 0), label: "45_up" };
-    } else {
-      return { angleRad: -Math.PI / 2, label: "90_up" };
     }
+    return { angleRad: -Math.PI / 2, label: "90_up" };
   }
 
   if (inputs.down) {
     if (isMoving) {
       return { angleRad: (45 * Math.PI / 180) * (isFacingLeft ? -1 : 1) + (isFacingLeft ? Math.PI : 0), label: "45_down" };
-    } else {
-      return { angleRad: Math.PI / 2, label: "90_down" };
     }
+    return { angleRad: Math.PI / 2, label: "90_down" };
   }
 
   return {

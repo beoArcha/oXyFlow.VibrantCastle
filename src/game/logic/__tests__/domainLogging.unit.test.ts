@@ -258,7 +258,10 @@ describe("Domain Logging", () => {
       );
       expect(log).toBeDefined();
       expect(log?.context?.code).toBe("GAMEPLAY_INSUFFICIENT_MANA");
-      expect((log?.context?.details as any)?.requiredMana).toBeGreaterThan(5);
+      const details = log?.context?.details;
+      const requiredMana: unknown = typeof details === "object" && details !== null ? Reflect.get(details, "requiredMana") : undefined;
+      expect(typeof requiredMana).toBe("number");
+      expect(Number(requiredMana)).toBeGreaterThan(5);
     });
 
     it("logs WARN on active cooldown", () => {
@@ -272,7 +275,7 @@ describe("Domain Logging", () => {
       );
       expect(log).toBeDefined();
       expect(log?.context?.code).toBe("GAMEPLAY_COOLDOWN_ACTIVE");
-      expect((log?.context?.details as any)?.cooldownFrames).toBe(25);
+      expect(log?.context?.details).toMatchObject({ cooldownFrames: 25 });
     });
 
     it("logs WARN on unregistered spell", () => {

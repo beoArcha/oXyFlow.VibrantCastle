@@ -49,9 +49,8 @@ export class SpriteAnimator {
 
     if (track.loop) {
       return Math.floor(ticks / duration) % totalFrames;
-    } else {
-      return Math.min(Math.floor(ticks / duration), totalFrames - 1);
     }
+    return Math.min(Math.floor(ticks / duration), totalFrames - 1);
   }
 
   /**
