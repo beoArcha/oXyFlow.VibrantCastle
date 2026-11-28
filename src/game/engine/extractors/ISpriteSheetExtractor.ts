@@ -1,6 +1,5 @@
 import {
   CharacterAnimationTrack,
-  CharacterAnimationFrame,
   CharacterPortraitMood,
   CharacterSpriteQuality,
 } from "../spriteTypes";

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { DEFAULT_SIMULATION_SEED, SeededRng } from "../random/seededRng";
+import { SeededRng } from "../random/seededRng";
 import { ParticleSystem } from "../particleSystem";
 import { CameraManager } from "../cameraManager";
 import { ProjectileIdSource } from "../../logic/magic";
