@@ -2,25 +2,30 @@ import { describe, it, expect } from "bun:test";
 import { EnemyRenderer } from "../enemyRenderer";
 import { ActorRenderer } from "../actorRenderer";
 import { Enemy, Player, PlayerId } from "@game/types";
+import type { IAtlasSpriteRenderer, RenderAtlasFrameOptions } from "../atlasSpriteRenderer";
 import { createMockContext2D as createMockContext } from "@test-utils";
 
 describe("EnemyRenderer & ActorRenderer", () => {
   describe("EnemyRenderer Logic & Branching", () => {
     it("delegates to AtlasSpriteRenderer when atlas is registered", () => {
       let renderCalled = false;
-      let passedOptions: any = null;
+      const capturedOptions: { value: RenderAtlasFrameOptions | null } = { value: null };
 
       const mockAtlasRenderer = {
         hasAtlas: (id: string) => id === "training_dummy",
         hasAnimation: () => true,
-        render: (_ctx: any, opts: any) => {
+        render: (_ctx: CanvasRenderingContext2D, opts: RenderAtlasFrameOptions) => {
           renderCalled = true;
-          passedOptions = opts;
+          capturedOptions.value = opts;
           return true;
         },
       };
 
-      const enemyRenderer = new EnemyRenderer(mockAtlasRenderer as any);
+      const enemyRenderer = new EnemyRenderer({
+        ...mockAtlasRenderer,
+        renderRegion: () => false,
+        getBodyAspect: () => 0,
+      } satisfies IAtlasSpriteRenderer);
       const ctx = createMockContext();
 
       const dummyEnemy: Enemy = {
@@ -39,8 +44,8 @@ describe("EnemyRenderer & ActorRenderer", () => {
       enemyRenderer.render(ctx, [dummyEnemy], 60);
 
       expect(renderCalled).toBe(true);
-      expect(passedOptions.atlasId).toBe("training_dummy");
-      expect(passedOptions.animationName).toBe("idle");
+      expect(capturedOptions.value?.atlasId).toBe("training_dummy");
+      expect(capturedOptions.value?.animationName).toBe("idle");
       expect(ctx.getSaveBalance()).toBe(0);
     });
 
