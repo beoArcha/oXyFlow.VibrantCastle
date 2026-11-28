@@ -174,7 +174,7 @@ describe("CI & Distribution Scripts", () => {
       const deployYaml = readFileSync(join(ROOT_DIR, ".github/workflows/deploy-pages.yml"), "utf8");
       expect(deployYaml).not.toMatch(/^on:\n  push:/m);
       expect(deployYaml).toContain("workflow_call:");
-      expect(deployYaml).toMatch(/actions\/deploy-pages@[0-9a-f]{40} # v4\.\d+\.\d+/);
+      expect(deployYaml).toMatch(/actions\/deploy-pages@[0-9a-f]{40} # v5\.\d+\.\d+/);
     });
 
     it("pins every third-party action to a full commit SHA", () => {

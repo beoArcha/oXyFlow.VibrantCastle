@@ -107,7 +107,7 @@ graph TD
 - **Permissions**: `contents: read` at workflow level; `deploy` job adds `pages: write` and `id-token: write`.
 - **Jobs**:
   1. `build-and-smoke`: Runs `bun run build:pages` (wiki + `/game/`), verifies `bun run test:e2e`, and uploads the `dist` artifact via `actions/upload-pages-artifact` (SHA-pinned, v3.0.1).
-  2. `deploy`: Publishes to the `github-pages` environment via `actions/deploy-pages` (SHA-pinned, v4.0.5).
+  2. `deploy`: Publishes to the `github-pages` environment via `actions/deploy-pages` (SHA-pinned, v5.0.1).
 
 To preview the Pages distribution locally, run `bun run build:pages` followed by `bun run preview:pages` (serves `dist/` statically under `/oXyFlow.VibrantCastle/`). Do **not** run `bun run dist/index.html` — it starts Bun's single-entry HTML dev server and answers every path with the wiki page.
 
