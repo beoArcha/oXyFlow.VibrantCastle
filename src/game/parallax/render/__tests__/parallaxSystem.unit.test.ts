@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { ParallaxSystem } from "../ParallaxSystem";
+import { ParallaxSystem, type IParallaxFadeQueue } from "../ParallaxSystem";
 import { ParallaxLoadQueue, PARALLAX_LOAD_PRIORITY, type IParallaxTextureDecoder } from "../../loading";
 import type { IParallaxFlags, IParallaxLoader, IParallaxRegistry, IPlaceholderRenderer } from "../types";
 import type { ISectorAtmosphericRenderer } from "@game/renderer/background/atmospheric/atmosphericSectorRenderer";
@@ -402,5 +402,51 @@ describe("ParallaxSystem", () => {
     expect(atmosphereCalls).toBe(0);
     expect(ctx.getDrawImageCalls().length).toBe(2);
     expect(ctx.getSaveBalance()).toBe(0);
+  });
+
+  it("should treat an empty layer list as unsupported and without an opaque far backdrop", () => {
+    // Arrange
+    const system = new ParallaxSystem();
+    const location = makeLocation({
+      id: "custom_empty_layers",
+      parallaxBackground: { boxWidth: 1000, boxHeight: 500, layers: [] },
+    });
+
+    // Act
+    const supported = system.isSupported(location);
+    const opaqueFar = system.hasOpaqueFarBackdrop(location);
+
+    // Assert
+    expect(supported).toBe(false);
+    expect(opaqueFar).toBe(false);
+  });
+
+  it("should preload only the far layer in simplified quality and nothing when no far layer exists", () => {
+    // Arrange
+    const enqueuedKeys: string[] = [];
+    const fakeQueue: IParallaxFadeQueue = {
+      getTexture: () => null,
+      isManaged: () => false,
+      getFadeAlpha: () => 1,
+      enqueue: (descriptor) => {
+        enqueuedKeys.push(descriptor.cacheKey);
+        return Promise.resolve(null);
+      },
+    };
+    const system = new ParallaxSystem({ loadQueue: fakeQueue, parallaxQuality: "simplified" });
+    const midOnly = [makeImageLayer({ id: "mid_1", layerKey: "mid_1", imageUrl: "fake://mid.png", tier: "mid" })];
+    const withFar = [
+      makeImageLayer({ id: "mid_1", layerKey: "mid_1", imageUrl: "fake://mid.png", tier: "mid" }),
+      makeImageLayer({ id: "far_1", layerKey: "far_1", imageUrl: "fake://far.png", tier: "far" }),
+    ];
+
+    // Act
+    system.preload(midOnly);
+    const afterMidOnly = enqueuedKeys.slice();
+    system.preload(withFar);
+
+    // Assert
+    expect(afterMidOnly).toEqual([]);
+    expect(enqueuedKeys).toEqual(["far_1"]);
   });
 });
