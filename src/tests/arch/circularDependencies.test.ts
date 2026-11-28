@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import path from "path";
 import { getAllSourceFiles } from "./helpers/archScanner";
@@ -23,7 +24,7 @@ import { CircularDependencyError } from "@lib/errors";
  */
 describe("Circular Dependency Invariants (ESM & Bundler Safety)", () => {
   const rootDir = path.resolve(__dirname, "../../..");
-  const srcDir = path.join(rootDir, "src");
+  const srcDir = repoPath("src");
 
   // Collect all TypeScript source files, excluding test fixtures and test specs
   const allSourceFiles = getAllSourceFiles(srcDir);

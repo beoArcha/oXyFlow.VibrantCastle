@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { escapeRegExp } from "@lib/utils";
 import type { AtlasFileMap } from "@game/engine/atlas/atlasTypes";
 import {
   auditRecommendedSets,
@@ -155,13 +156,13 @@ describe("buildAssetReadinessAudit prop row", () => {
   test("no prop files reports missing", () => {
     const item = row(build([]).items, "audit_decor_props");
     expect(item.status).toBe("missing");
-    expect(item.countLabel).toMatch(new RegExp(`^0/${RECOMMENDED_DECOR_PROPS.length} rekw\\.`));
+    expect(item.countLabel).toMatch(new RegExp(`^0/${escapeRegExp(String(RECOMMENDED_DECOR_PROPS.length))} rekw\\.`));
   });
 
   test("partial prop files report partial and name the partial prop", () => {
     const item = row(build([], [{ id: "wall_torch", hi8: true, meta: true }]).items, "audit_decor_props");
     expect(item.status).toBe("partial");
-    expect(item.countLabel).toMatch(new RegExp(`^0/${RECOMMENDED_DECOR_PROPS.length} rekw\\.`));
+    expect(item.countLabel).toMatch(new RegExp(`^0/${escapeRegExp(String(RECOMMENDED_DECOR_PROPS.length))} rekw\\.`));
     expect(item.detailEn).toContain("Incomplete: wall_torch");
   });
 });

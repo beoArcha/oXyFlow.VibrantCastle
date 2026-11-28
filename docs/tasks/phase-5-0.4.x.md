@@ -829,7 +829,8 @@ The cards below fix the real issues and record the accepted false positives in o
   3. Keep the behaviour the same. Existing tests must pass, and add one test for an unknown key.
 
 ### VC-232 · Record accepted static-analysis findings, with shared safe helpers
-- **Phase:** 5 · **Type:** chore / fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** chore / fix · **Class:** small · **Status:** done (2026-11-28)
+- **Outcome (2026-11-28):** `repoPath` (arch tests, about 37 root joins in 14 files) and `escapeRegExp` (8 token-built RegExp sites) are in place. The accepted list is [`docs/design/static-analysis-accepted.md`](../design/static-analysis-accepted.md). No `.codacy.yml` was added: no whole path is noise for every rule. The before / after Codacy counts are visible on this PR's Codacy check.
 - **Goal:** about 430 Codacy findings are false positives. Each is either removed with a shared helper or listed as accepted, with a one-line reason.
 - **Description:** the findings in this card:
 
@@ -973,7 +974,8 @@ The cards below fix the real issues and record the accepted false positives in o
   4. One PR per stage. Turn the flag on for the whole project in the last stage.
 
 ### VC-241 · Record the remaining Codacy findings in the VC-232 accepted list
-- **Phase:** 5 · **Type:** chore · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** chore · **Class:** small · **Status:** partial (2026-11-28): open: unnamed high findings on #167/#180 need the Codacy UI to identify
+- **Outcome (2026-11-28):** the first three groups are recorded in [`static-analysis-accepted.md`](../design/static-analysis-accepted.md) (section 2). The "high" findings on #167 and #180 are still open there: the review did not name the rule, and the Codacy lookup was not done in this change.
 - **Goal:** the findings below are triaged, each with a one-line reason, in the accepted list that VC-232 creates (`docs/design/static-analysis-accepted.md`), so they stop showing as open.
 - **Description:** left over from the Codacy review of PRs #160, #164, #167, #179 and #180:
   - the `obj[key]` write pattern on null-prototype dictionaries (#160): accepted, the target objects have no prototype to pollute;

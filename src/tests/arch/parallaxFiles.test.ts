@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -15,7 +16,7 @@ import type { LocationJsonSchema } from "@game/locations/schema/locationSchema";
  */
 describe("Parallax Layer Image Files", () => {
   const rootDir = path.resolve(__dirname, "../../..");
-  const dataDir = path.join(rootDir, "src/data/locations");
+  const dataDir = repoPath("src/data/locations");
 
   it("resolves every entry in defaultParallaxRegistry to an existing image file on disk", () => {
     const entries = defaultParallaxRegistry.entries();

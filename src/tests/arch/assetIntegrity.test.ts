@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -8,7 +9,7 @@ import { stripComments } from "./helpers/archScanner";
 
 describe("Asset Integrity & Schema Contracts", () => {
   const rootDir = process.cwd();
-  const assetsDir = path.join(rootDir, "src", "assets");
+  const assetsDir = repoPath("src", "assets");
   const manifestPath = path.join(assetsDir, "atlas_manifest.json");
 
   it("verifies atlas_manifest.json exists and adheres to IAtlasManifest schema", () => {
@@ -109,7 +110,7 @@ describe("Asset Integrity & Schema Contracts", () => {
     // According to OCP and Vite bundler asset management,
     // AtlasAssetRegistry must resolve assets dynamically via import.meta.glob
     // instead of hardcoding specific sprite sheets or character images.
-    const registryPath = path.join(rootDir, "src", "game", "engine", "meta", "registry", "AtlasAssetRegistry.ts");
+    const registryPath = repoPath("src", "game", "engine", "meta", "registry", "AtlasAssetRegistry.ts");
     expect(fs.existsSync(registryPath)).toBe(true);
 
     const sourceCode = stripComments(fs.readFileSync(registryPath, "utf-8"));

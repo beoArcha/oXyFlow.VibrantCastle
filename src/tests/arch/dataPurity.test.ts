@@ -1,3 +1,4 @@
+import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
@@ -16,7 +17,7 @@ import { LayerBoundaryViolationError } from "@lib/errors";
  */
 describe("Architectural Rule: Data Purity & Declarative JSON Invariants", () => {
   const rootDir = process.cwd();
-  const dataDir = path.join(rootDir, "src", "data");
+  const dataDir = repoPath("src", "data");
 
   function getFilesRecursively(dir: string): string[] {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
