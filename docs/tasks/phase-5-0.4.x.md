@@ -371,13 +371,13 @@ The cards are in sections B2 to I below.
 ## J. Gameplay feel, combat, narration & HUD (from VC-084 playtest)
 
 ### VC-150 · Fix lever activation from sword reach and spell projectiles
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #168)
 - **Goal:** slashing a lever within `40 px` sword reach or hitting it with a spell projectile flips the lever reliably without requiring player body overlap.
 - **Description:** `CombatSystem.processMeleeAttacks` and `CombatSystem.updateProjectiles` delegate lever hits to `CollisionEngine.resolve`, which re-checks the player's body AABB instead of the sword `attackBox` or projectile (`src/game/physics/collisions.ts:242`).
 - **How (AI):** extract a direct lever activation helper on `LeverCollisionStrategy` (or call `onLeverActivated` directly from `CombatSystem` when `isHit` is true), preserve `isActivated` idempotency + SFX/narration, and add AAA unit + integration tests for ranged sword and spell lever hits.
 
 ### VC-151 · Add player post-hit invulnerability frames (i-frames)
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #172)
 - **Goal:** players gain `~60 ticks` (`1.0 s`) of invulnerability after taking hazard or enemy damage instead of losing `60+ HP` in `3 ticks` (`50 ms`).
 - **How (AI):** add `invulnTimer` on `Player`, guard `HazardCollisionStrategy` and incoming enemy damage while `invulnTimer > 0`, decrement in `PlayerController`, blink/tint the player sprite during i-frames, and add unit tests.
 
@@ -410,7 +410,7 @@ The cards are in sections B2 to I below.
 - **How (AI):** move `HUDNarratorBanner` to an unobtrusive upper band below the header, add Jump (`Space`) and Magic (`U`/`O`) to `HUDControlsHint`, update the app brand i18n key to `"Vibrant Castle"`, and verify with headless screenshots.
 
 ### VC-157 · Honor portal `activation: "interact"` and implement `checkpoint_mid` respawn
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** partial (2026-11-28): portal interact part done, `checkpoint_mid` respawn open
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** partial (2026-11-28, #177): portal interact part done, `checkpoint_mid` respawn open
 - **Goal:** portals require explicit interact input (preventing accidental back-portal exits) and players respawn at `checkpoint_mid` instead of restarting the whole map on a single pit fall.
 - **Progress (2026-11-28):** `activation: "interact"` portals fire only on overlap plus an Up press edge (Up pressed this tick, not held from before), with a HUD prompt badge. Interact portals ignore the post-load cooldown (the edge prevents a bounce); touch portals keep it. Not done: `handlePitFall` has only the lethal branch (VC-212 dying), and the defeat restart shares `restart()` with the explicit "Restart location" button, so there is no non-lethal hook yet. Also no location data contains a `checkpoint_mid` entry yet.
 - **How (AI):** require `up` / interact input when `portal.activation === "interact"` (with a clear on-screen prompt badge), add runtime activation + respawn for `checkpoint_mid` entries (`VC-020`), and add integration tests.
@@ -430,32 +430,32 @@ The cards are in sections B2 to I below.
 ## K. Playtest polish & UI/devtools fixes (from VC-089)
 
 ### VC-190 · Sync initial player max HP/MP/Stamina with equipped starter gear
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #169)
 - **Goal:** HUD vitals and Inventory derived stats show identical max HP, Mana, and Stamina right from initial spawn.
 - **Description:** observed in VC-089 playtest: on fresh load in `courtyard`, the HUD shows `115 / 115` HP, `90 / 90` Mana, `115 / 115` Stamina while `InventoryStats` (`calculatePlayerDerivedStats`) displays `115 / 190`, `90 / 125`, `115 / 135`.
 - **Decision:** `LevelDesigner.createPlayerEntity` runs the existing `syncPlayerMaxStats` (gear + skills, no duplicated formula) once on creation. A fresh spawn starts with current HP/MP/Stamina at the gear-aware max (full). The VC-213 respawn rule in `createLocationState` is unchanged; it reads the already synced `maxHealth`/`maxMana`/`maxStamina`, so a dead hero also respawns at the gear-aware max.
 - **How (AI):** call the derived-stats recomputation/sync on initial player creation or level reset in `src/game/` (keeping HP/MP/Stamina clamped to max) and add a unit test asserting HUD snapshot and `calculatePlayerDerivedStats` match on spawn.
 
 ### VC-191 · Keep Inventory item inspector visible above the fold at 1280×800
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #173)
 - **Goal:** selecting an item in the Inventory keeps the inspector card, stat comparison deltas, and action buttons visible without manual scrolling at `1280×800`.
 - **Description:** observed in VC-089 (`13_inventory_compare.png`): inside `GameMenuDialog` (`h-[min(85vh,760px)]`), `InventoryItemDetails` sits partially below the fold at `1280×800`.
 - **How (AI):** tighten vertical spacing in `InventoryPanel` / `InventoryPaperdoll` / `InventoryQuickBelt` (or auto-scroll the inspector into view on selection) and verify with a `1280×800` headless screenshot.
 
 ### VC-192 · Clean up raw hero id, duplicate vitals labels, and legacy P1 status title
-- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28, #170)
 - **Goal:** replace `P1 · valen` and duplicate progress-bar numbers in `DebugSubtab.tsx`, and replace `"Gracz 1 (Valen - Szkarłat)"` in `src/i18n/modules/hud.ts`.
 - **Description:** observed in VC-089 (`19_dev_debug.png` and `06_dialog_tab_character.png`): `DebugSubtab.tsx` prints the raw `player.characterId` and repeats HP/MP/SP text above and inside `ProgressBar`, while `p1Status` still says `"Valen - Szkarłat"`.
 - **How (AI):** resolve localized hero names in `DebugSubtab.tsx`, render each vitals readout once, update `p1Status` in `src/i18n/modules/hud.ts`, and update affected unit tests.
 
 ### VC-193 · Throttle or downgrade `Quick potion slot 1 is empty` warning
-- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28, #171)
 - **Goal:** empty quick-potion slot lookups no longer flood the `Logi` ring buffer with repeated `WARN` entries.
 - **Description:** observed in VC-089 (`20_dev_logs.png`): `game:inventory` emits repeated `WARN Quick potion slot 1 is empty` records during gameplay/input checks.
 - **How (AI):** downgrade empty-slot attempts to `DEBUG` (or rate-limit per slot) in the inventory potion handler and add a unit test.
 
 ### VC-194 · Deduplicate floating `Włącz Dźwięk` HUD pill against header audio toggle
-- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** tiny · **Status:** done (2026-11-28, #174)
 - **Goal:** show only one audio-enable prompt in the header when audio is uninitialized, instead of both a header icon and a floating canvas pill.
 - **Description:** observed in VC-089 (`02_wiki_graj_frame.png`): both the top header audio icon (`#top-audio-btn`) and the floating `Włącz Dźwięk` button on the right HUD edge render simultaneously.
 - **How (AI):** remove the redundant floating canvas audio pill (or hide it when `#top-audio-btn` is present) and verify with a headless screenshot.
@@ -472,13 +472,13 @@ The cards are in sections B2 to I below.
 - **How (AI):** install the matching Playwright Firefox build (`firefox-1572`), run `bun run perf:parallax -- --browser firefox`, fix any Firefox-specific decode/composite bottlenecks if over budget, and append results to `docs/perf/`.
 
 ### VC-196 · Eliminate WebKit `grand_bastion` DPR 2 tail spike (`VC-108` follow-up)
-- **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** analysed (2026-11-28): did not reproduce. Four WebKit runs of `grand_bastion` at DPR 2 gave max <= 8 ms (perf flags are `--locations` / `--dprs`), so the 64 ms spike from round 3 is not seen. Reopen only if it returns in a new round.
 - **Goal:** bring WebKit `grand_bastion` DPR 2 `p99` (`52.60 ms`) and `max` (`64.00 ms`) within `<= 2 × p95` and `< 33 ms`.
 - **Description:** observed in `VC-108` round 3 (`docs/perf/round-3.md`): `grand_bastion` DPR 2 passes `p95` (`7.00 ms <= 8.3 ms`) on WebKit 27.2, but hits a single-frame `64.00 ms` tail spike while all other 15 WebKit runs stay at `max <= 20.00 ms`.
 - **How (AI):** profile `grand_bastion` DPR 2 under WebKit (`bun run perf:parallax -- --browser webkit --location grand_bastion`), isolate whether the spike comes from `<canvas>` fallback surface transfer or first-draw image decode, smooth/defer the work, and re-measure.
 
 ### VC-197 · Fix parallax `off` mode slower than `low` on `clocktower` (`VC-108` follow-up)
-- **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** perf · **Class:** small · **Status:** done (2026-11-28, #178)
 - **Goal:** `parallaxQuality = "off"` renders faster than or equal to `"low"` across every map, eliminating the `clocktower` regression (`10.24 ms` vs `3.92 ms` tablet; `13.22 ms` vs `5.28 ms` laptop).
 - **Description:** observed in `VC-108` round 3 (`docs/perf/round-3.md`): when `off` renders only the placeholder gradient, `GameRenderer` cannot skip the full-canvas clear and per-frame placeholder gradient fill on `clocktower` (`2440×1740`), making `off` ~2.5× slower than `low` (`hi8bit` opaque `far` bitmap).
 - **How (AI):** cache the world's `off` placeholder backdrop onto a pre-rendered `ImageBitmap` / `<canvas>` surface (same opaque fast path as `far`), skip redundant canvas clears when opaque, and re-run `bun run perf:parallax -- --profile tablet --quality off` and `low-power-laptop`.
@@ -490,49 +490,49 @@ The cards are in sections B2 to I below.
 Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gate-phase4-review.md) for all High and Medium findings (`VC-200`–`VC-211`).
 
 ### VC-200 · Evict and upgrade zone variant parallax textures cleanly
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28, #175)
 - **Goal:** close and evict zone variant textures (`@boss`, `@rest`, `@secret`, `@story`) when leaving a location and allow quality upgrades (`mid` -> `high`) to reload higher tiers.
 - **Description:** `LocationAssetLifecycle.unloadLocation` (`src/game/locations/locationAssetLifecycle.ts:486-503`) only evicts URLs in `location.parallaxBackground.layers`, while `buildResolvedParallax` (`src/game/locations/parser/locationParser.ts:76-140`) excludes zone variants and `ParallaxSystem.enqueueNearbyZoneVariant` (`src/game/parallax/render/ParallaxSystem.ts:990-1014`) loads them lazily. Moreover, `isManaged` (`ParallaxSystem.ts:997`) blocks upgrades when `setParallaxQuality` (`locationAssetLifecycle.ts:396-405`) skips `queue.clear()`, and `pendingVariantUrls` (`ParallaxSystem.ts:1018-1020`) is never cleared on failure.
 - **How (AI):** track enqueued zone-variant keys per location and evict/close them on `unloadLocation`; invalidate or tier-key managed variant entries on quality upgrades; clear `pendingVariantUrls` in `.finally()`, and add an integrated `LocationAssetLifecycle` + `ParallaxSystem` test.
 
 ### VC-201 · Preserve `"create"` identity across repeated Map Text Tool draft edits
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #154)
 - **Goal:** ensure editing a newly created narration trigger and clicking "Apply Draft" multiple times keeps it in exported `jsonPatch` / `layoutDiff`.
 - **Description:** `handleCreateTriggerArea` (`src/developer/subtabs/levels/useMapBrowserState.ts:139-157`) creates triggers with `triggerIndex: undefined`, after which `handleApplyDraft` (`lines 178-200`) sets `mode: "edit-trigger"` (same on canvas selection via `mapEntities.ts:202-217` + `useMapBrowserState.ts:107-119`). Re-applying produces `kind: "edit"` with `originalIndex: undefined`, which `buildLocationTextPatch` (`src/developer/subtabs/levels/mapTextPatch.ts:173-175`) skips silently.
 - **How (AI):** keep a pending-create draft key or `kind: "create"` state when `originalIndex` is `undefined`, update the created trigger entry in place, and add unit tests covering double-apply and canvas re-selection of new triggers.
 
 ### VC-202 · Dispose `ParallaxSystem` and `GameRenderer` listeners/caches on canvas reattach
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #158)
 - **Goal:** prevent listener and offscreen surface leaks across `GameEngine.attachCanvas` calls and mounts.
 - **Description:** `ParallaxSystem` (`src/game/parallax/render/ParallaxSystem.ts:237-239, 253-255`) drops unsubscribe callbacks from `subscribeQuality` and `subscribeRelease` (defaulting to global singletons) and exposes no `dispose()`. `GameEngine.attachCanvas` (`src/game/loop/engine.ts:184-195`) creates a fresh `GameRenderer` via `createDefaultParallaxSystem` (`src/game/parallax/parallaxWiring.ts:118-126`) without disposing any prior instance.
 - **How (AI):** store unsubscribe handles and implement `dispose()` on `ParallaxSystem` and `GameRenderer`, call `this.renderer?.dispose()` in `GameEngine.attachCanvas`, and add a unit test verifying listener cleanup after reattach.
 
 ### VC-203 · Fix `release-promote.yml` duplicate Pages deploy, late tag check, and job permissions
-- **Phase:** 5 · **Type:** ci · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** ci · **Class:** small · **Status:** done (2026-11-28, #162)
 - **Goal:** eliminate double `deploy-pages.yml` runs per release, verify tag availability before mutating `release`, and scope workflow permissions per job.
 - **Description:** `.github/workflows/release-promote.yml:23-26` sets workflow-wide write permissions (`contents`, `pages`, `id-token`), `promote` pushes `refs/heads/release` (`line 140`, firing `deploy-pages.yml` `push` trigger at `deploy-pages.yml:3-18`) while `deploy-release` also calls `deploy-pages.yml` via `workflow_call` (`lines 158-170`), and tag collision (`lines 200-207`) is checked only after `promote` and `deploy-release` already ran.
 - **How (AI):** move `permissions` down to each job (`contents: read` at workflow level), validate that `v${VERSION}` tag does not exist in `verify-main` before `promote`, and deduplicate the `deploy-pages.yml` trigger on promotion.
 
 ### VC-204 · Unify runtime parallax caching under `ParallaxLoadQueue`
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28, #180)
 - **Goal:** eliminate split texture residency between `assetLoader.textureCache` and `defaultParallaxLoadQueue` so location unloads release all decoded parallax backdrops.
 - **Description:** `createDefaultParallaxSystem` (`src/game/parallax/parallaxWiring.ts:118-126`) omits `loadQueue`, setting `useExplicitLoadQueue = false` (`src/game/parallax/render/ParallaxSystem.ts:234-235`). As a result `preload()` (`lines 333-359`) and `getImage()` fallback (`lines 695-701`) store textures in `assetLoader.textureCache` (`src/game/engine/assetLoader.ts:44`), which `defaultLocationAssetLifecycle` (`externalLoader = null` at `src/game/locations/locationAssetLifecycle.ts:360, 495`) never evicts.
 - **How (AI):** route `createDefaultParallaxSystem` preload and fallback loads through `defaultParallaxLoadQueue` (or inject managed eviction for any remaining loader entries) and verify zero stale parallax entries remain in `assetLoader` after `unloadLocation`.
 
 ### VC-205 · Pin CI actions to SHAs, tighten artifact error handling, and run ESLint in `lint`
-- **Phase:** 5 · **Type:** ci · **Class:** small · **Status:** partial (2026-11-28; ESLint step deferred: `typescript-eslint` 8.x rejects the TypeScript 7.0 toolchain in `package.json`, so `eslint .` cannot run yet; `lint:eslint` added, `lint` unchanged)
+- **Phase:** 5 · **Type:** ci · **Class:** small · **Status:** partial (2026-11-28, #166; ESLint step deferred: `typescript-eslint` 8.x rejects the TypeScript 7.0 toolchain in `package.json`, so `eslint .` cannot run yet; `lint:eslint` added, `lint` unchanged)
 - **Goal:** make CI builds reproducible and ensure ESLint rules (`eslint.config.js`) actually execute in `bun run lint` and PR checks.
 - **Description:** Workflows (`ci-pr.yml`, `ci-main.yml`, `deploy-pages.yml`, `release-promote.yml`) and `.github/actions/setup-bun-cached/action.yml:8` use mutable tags (`@v4`, `@v2`, `@v5`, `@v3`) and `bun-version: latest`; `ci-pr.yml:94-105` and `ci-main.yml:97-108` set `continue-on-error: true` on coverage artifact downloads; `package.json:15` maps `"lint": "tsc --noEmit"` without running ESLint; `ci-main.yml` and `release-promote.yml:85-106` repeat the full suite.
 - **How (AI):** pin all third-party workflow actions to full commit SHAs and pin a default Bun version, remove `continue-on-error: true` on `download-artifact`, wire ESLint cleanly alongside `tsc --noEmit`, and trim redundant sequential re-runs if artifact/SHA checks allow.
 
 ### VC-206 · Reset `ParallaxFrameTimeProbe` and sync `FPSManager` on target FPS changes
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #157)
 - **Goal:** re-evaluate frame-time auto-downgrade whenever `setTargetFps()` changes the target refresh rate and sync initial FPS in the constructor.
 - **Description:** `EngineSettingsController.setTargetFps` (`src/game/loop/engineSettingsController.ts:127-132`) updates `this.autoDowngradeProbe.setBudgetMs(...)` without resetting a finished probe or `hasProbeDowngraded`, and the constructor (`lines 59-87`) does not apply `initialTargetFps` to `fpsManager`.
 - **How (AI):** reset the probe window and `hasProbeDowngraded` flag when target FPS changes in `setTargetFps`, apply `initialTargetFps` to `fpsManager` in the constructor, and add AAA unit tests covering `60 <-> 120` switches.
 
 ### VC-207 · Remove per-frame `render()` allocations and unify drawable readiness checks
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #163)
 - **Goal:** eliminate repeated Promise/object/string allocations in `render()` hot paths and guard non-extensible `ImageBitmap` readiness checks.
 - **Description:** `EngineFrameRenderer` (`src/game/loop/engineFrameRenderer.ts:40-42`) calls async `enterLocation()` every frame; `StructureRenderer.renderGoalPortal` (`src/game/renderer/structureRenderer.ts:183-192, 203`) allocates an options literal and fallback `cacheKey` string per portal per frame; `parallaxTiling.ts:227-228` and `ParallaxBackdropRenderer.ts:62, 155` check `.complete`/`.naturalWidth` directly even when `attachBitmapImageMetrics` (`browserBitmapDecoder.ts:58`) skips non-extensible bitmaps.
 - **How (AI):** skip `enterLocation()` in `EngineFrameRenderer` when `currentLocation.id` has not changed, preallocate `goalOptions` and reuse cache keys in `StructureRenderer`, route readiness checks through shared drawable helpers, and verify with allocation tests.
@@ -556,7 +556,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 - **How (AI):** migrate the hardcoded hex classes to semantic `@ui` tokens/CSS variables, expand `designSystemBoundaries.test.ts` to cover `src/game-menu/` and `src/hud/`, and verify visually in headless browser screenshots.
 
 ### VC-211 · Align `simplified` layer URL lookup, tune idle-pump burst, and isolate default parallax singletons
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28, #165)
 - **Goal:** make `LocationAssetLifecycle.getLayerUrls` match `simplified` load tasks, avoid 1.2s per-layer idle bottlenecks under active gameplay, and add test-reset support on default singletons.
 - **Description:** `LocationAssetLifecycle.getLayerUrls` (`src/game/locations/locationAssetLifecycle.ts:430-443`) returns all layers when `parallaxQuality === "simplified"`, diverging from `buildLocationLoadTasks` (`lines 196-215`). `ParallaxLoadQueue.pump` (`src/game/parallax/loading/ParallaxLoadQueue.ts:349-352`) limits `priority > FAR` starts to 1 per idle slice (`timeout: 1200`), and module singletons (`defaultParallaxLoadQueue`, `defaultLocationAssetLifecycle`, `defaultParallaxRegistry`) have no shared reset hook for test isolation.
 - **How (AI):** return only `far` in `getLayerUrls` for `"simplified"`, support bounded concurrent or batched non-far decodes per idle slice, add test reset helpers for defaults, and cover multi-layer/quality transitions in unit/integration tests.
@@ -568,7 +568,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 Bugs and fixes reported by the owner from play on 2026-11-28, followed by feature ideas for this phase.
 
 ### VC-212 · Play the hero death animation
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #161)
 - **Goal:** when HP reaches 0 the hero plays a death animation, then the game shows the death / respawn flow. Today the hero has no death animation.
 - **How (AI):**
   1. Add a `dead` / `dying` player state that locks input and physics actions.
@@ -577,7 +577,7 @@ Bugs and fixes reported by the owner from play on 2026-11-28, followed by featur
   4. Add unit tests for the state transition and an integration test for death, animation, then respawn.
 
 ### VC-213 · Map change after death must not revive the hero at 0 HP
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #155)
 - **Goal:** after the hero dies, changing the map (menu Mapa, "Zmień Lokację") no longer revives them with 0 HP.
 - **Rule:** a location change while the hero is dead is a respawn: alive, at the target location's spawn point, with health, mana and stamina restored to full (`LevelDesigner.createLocationState` carry-over); a living hero keeps their vitals across the change.
 - **How (AI):**
@@ -612,7 +612,7 @@ Bugs and fixes reported by the owner from play on 2026-11-28, followed by featur
   5. Add unit tests.
 
 ### VC-216 · Audit enemy placement against world themes
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28) (coordinates with VC-130 / VC-131)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #181) (coordinates with VC-130 / VC-131)
 - **Goal:** every enemy fits the location it appears in.
 - **Description:** some monsters do not fit their location. Example: the pale crystal / ice humanoid in a castle map belongs in an ice world or the alchemist's laboratory.
 - **How (AI):**
@@ -779,7 +779,7 @@ Most findings are false positives, for example test code that reads fixed repo p
 The cards below fix the real issues and record the accepted false positives in one place, so the findings stay triaged and nothing is fixed one by one.
 
 ### VC-229 · Seeded RNG in the engine instead of `Math.random`
-- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** medium · **Status:** done (2026-11-28, #164)
 - **Goal:** the simulation in `src/game/` is deterministic again. Same seed plus same input gives the same particles, camera shake and ids. This covers 21 "weak RNG" findings.
 - **Description:** the weak-RNG findings are not a security risk. The real problem is determinism. Flagged files and lines:
   - `src/game/engine/particleSystem.ts`: 21–29, 36, 37, 44, 46, 59, 63, 66;
@@ -798,7 +798,7 @@ The cards below fix the real issues and record the accepted false positives in o
   6. Add unit tests: same seed gives the same sequence.
 
 ### VC-230 · Contain the dev-server character asset middleware
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #156)
 - **Goal:** the `characterAssetsPlugin` middleware in `vite.config.ts` can no longer serve files outside `src/assets/characters`. This covers 6 findings: file access, `path.join` with user input, and `createReadStream`.
 - **Description:** `req.url` is joined into a filesystem path with no containment check. On the dev server, a path with `..` segments could read any file the process can read. The production build is not affected. Line 48, which reads `package.json`, is a false positive.
 - **How (AI):**
@@ -810,7 +810,7 @@ The cards below fix the real issues and record the accepted false positives in o
   6. Add an integration test on the middleware: a traversal request (plain and URL-encoded `..`) gets `403` and never reaches the next handler.
 
 ### VC-231 · Typed dispatch and allowlists for dynamic lookups
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #159)
 - **Goal:** dynamic `obj[key](...)` calls and `obj[key] = value` writes in production code and scripts use closed, typed maps. This covers 6 "non-static function lookup" findings and 1 "prototype pollution" finding.
 - **Description:** flagged sites:
   - `scripts/sprites/heroRender.ts`: 21;
@@ -864,7 +864,7 @@ The cards below fix the real issues and record the accepted false positives in o
   The total is 795, not 1398.
 
 ### VC-234 · Guard string-keyed writes and registry lookups against prototype keys
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #160)
 - **Goal:** string keys from parsed JSON or the filesystem can no longer hit `__proto__`, `constructor` or `prototype`. This covers about 37 real, low-severity "object injection" findings; all content today is repo-authored.
 - **Description:** two groups of sites.
   - **About 25 writes into plain `{}` objects:**
@@ -903,7 +903,7 @@ The cards below fix the real issues and record the accepted false positives in o
   4. Split into 2 PRs if needed: engine core, then controllers and debug.
 
 ### VC-236 · Make data and index types honest; drop redundant optional chaining
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28, #167)
 - **Outcome (2026-11-28):**
   - Optional in the type, `??` kept: raw animation `row` / `frames` (`ISpriteSheetExtractor.ts`), because the meta parser falls back to layout values. Nullable: `SpriteAtlasMap.animations` (`Partial<Record<...>>`), `PixelBoundsScanner.findRowBoundaries(image)`, and the `ASPECT_RATIO_MAP` lookup.
   - `??` removed: `layer.depth` and `spawnPoint` in `locationAssetLifecycle.ts`. The location schema and the parallax layer schema require them. `??` removed from `modal.tsx` (overflow), `tooltip.tsx` (props), and `select.tsx` / `switch.tsx` kept, since `size` can be `null` through the cva variant type.
@@ -925,6 +925,60 @@ The cards below fix the real issues and record the accepted false positives in o
   2. Remove `?.` only where the value is truly non-null.
   3. Write a short note on whether to turn on `noUncheckedIndexedAccess` later. It causes a lot of `tsc` churn, so it gets a separate card if adopted.
   4. Typecheck and run the full suite.
+
+### VC-237 · Make ESLint run: pin TypeScript for lint or wait for TS 7 support, then fix the findings
+- **Phase:** 5 · **Type:** chore · **Class:** medium · **Status:** todo (needs an owner decision)
+- **Goal:** `eslint` runs in `lint` and in CI with no errors.
+- **Description:** `typescript-eslint` 8.74 rejects the TypeScript 7 toolchain in `package.json`, so `eslint .` cannot run (see VC-205, which left `lint` unchanged). Once it runs: 143 errors and 305 warnings (193 `no-explicit-any`, 107 `no-unused-vars`, 88 `react-refresh`).
+- **Decision needed (owner):** pin TypeScript 6 for the lint step only, or wait until `typescript-eslint` supports TypeScript 7.
+- **How (AI):**
+  1. Apply the owner's choice to the lint toolchain and keep `bun run typecheck` on the chosen compiler.
+  2. Fix the errors: replace `any` with real types, remove unused variables, and split non-component exports out of component files where `react-refresh` flags them. Accept a `react-refresh` item only with a reason in the VC-232 list.
+  3. Wire `eslint` into `lint` and check that CI runs it.
+
+### VC-238 · Respawn at `checkpoint_mid` after a defeat (VC-157 part 2)
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo (needs an owner decision)
+- **Goal:** a defeat in a location that has a `checkpoint_mid` entry respawns the hero at that checkpoint.
+- **Description:** VC-157 part 1 made `activation: "interact"` portals work. The `checkpoint_mid` respawn is still open: `handlePitFall` has only the lethal branch, and the defeat restart shares `restart()` with the "Restart location" button. No location data has a `checkpoint_mid` entry yet.
+- **Decision needed (owner):** should the defeat restart use the checkpoint, separate from the settings "Restart location" action, which keeps restarting from the location start?
+- **How (AI):**
+  1. Once decided, add a defeat path that finds the checkpoint in the location and respawns there, using the respawn vitals rule from VC-213.
+  2. Keep "Restart location" unchanged.
+  3. Add unit tests: a defeat with a checkpoint respawns there, and a location without one falls back to its start.
+  4. If the field is new, add it to the location contract in `docs/design/maps-contract.md`.
+
+### VC-239 · Projectile hit tests: use an AABB and a swept test, not the centre point
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Goal:** projectiles hit levers and entities on edge overlap and when they cross a target between two ticks.
+- **Description:** the projectile-vs-lever and projectile-vs-entity checks test only the projectile's centre point (Codacy review on #168). An edge overlap is missed, and a fast projectile can cross a thin lever or enemy in one tick and not hit it.
+- **How (AI):**
+  1. Test an AABB overlap with the projectile's real size.
+  2. For fast projectiles, sweep the box from the previous to the current position.
+  3. Keep the sword-reach rule from VC-150 unchanged.
+  4. Add unit tests: an edge overlap hits, a high-speed crossing hits, and a clear miss stays a miss.
+  5. Keep the tick allocation-free and the engine pure (`src/game/`).
+
+### VC-240 · Enable `noUncheckedIndexedAccess` in stages
+- **Phase:** 5 · **Type:** refactor · **Class:** large · **Status:** todo
+- **Goal:** `noUncheckedIndexedAccess` is on in the main tsconfig and `tsc` passes.
+- **Description:** `tsc --noEmit --noUncheckedIndexedAccess` gives 2357 errors, 1228 outside tests (see VC-236). Index reads such as `players[0]` then need real guards, the same area as VC-235.
+- **How (AI):**
+  1. Count the errors per directory and write a staged plan: for example `src/game/engine`, then `src/game/controllers` and `src/game/locations`, then UI, then tests.
+  2. Enable the flag per stage with a temporary include list, so each stage compiles on its own.
+  3. Handle each read with a length check, `find`, or a narrowed type. Do not silence it with `!`.
+  4. One PR per stage. Turn the flag on for the whole project in the last stage.
+
+### VC-241 · Record the remaining Codacy findings in the VC-232 accepted list
+- **Phase:** 5 · **Type:** chore · **Class:** small · **Status:** todo
+- **Goal:** the findings below are triaged, each with a one-line reason, in the accepted list that VC-232 creates (`docs/design/static-analysis-accepted.md`), so they stop showing as open.
+- **Description:** left over from the Codacy review of PRs #160, #164, #167, #179 and #180:
+  - the `obj[key]` write pattern on null-prototype dictionaries (#160): accepted, the target objects have no prototype to pollute;
+  - the arch-test file scanning flagged as "path traversal" (#164): accepted, it reads fixed repo paths in tests only;
+  - array reads after a bounds check (#179): accepted, the check runs first; revisit with VC-240;
+  - the unspecified "high" findings on #167 and #180 (no rule name in the review): look each up in Codacy and either fix it or record it here.
+- **How (AI):**
+  1. Add the entries to the accepted list with the reason for each.
+  2. Re-run the Codacy analysis and note the count in the PR.
 
 ---
 
