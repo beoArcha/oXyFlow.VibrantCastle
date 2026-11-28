@@ -371,7 +371,7 @@ The cards are in sections B2 to I below.
 ## J. Gameplay feel, combat, narration & HUD (from VC-084 playtest)
 
 ### VC-150 · Fix lever activation from sword reach and spell projectiles
-- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** fix · **Class:** small · **Status:** done (2026-11-28)
 - **Goal:** slashing a lever within `40 px` sword reach or hitting it with a spell projectile flips the lever reliably without requiring player body overlap.
 - **Description:** `CombatSystem.processMeleeAttacks` and `CombatSystem.updateProjectiles` delegate lever hits to `CollisionEngine.resolve`, which re-checks the player's body AABB instead of the sword `attackBox` or projectile (`src/game/physics/collisions.ts:242`).
 - **How (AI):** extract a direct lever activation helper on `LeverCollisionStrategy` (or call `onLeverActivated` directly from `CombatSystem` when `isHit` is true), preserve `isActivated` idempotency + SFX/narration, and add AAA unit + integration tests for ranged sword and spell lever hits.

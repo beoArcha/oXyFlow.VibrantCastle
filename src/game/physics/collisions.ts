@@ -165,6 +165,23 @@ export class TriggerCollisionStrategy implements CollisionStrategy {
 }
 
 /**
+ * Flips a lever to activated, plays its unlock cue, narrates it and notifies the level.
+ * Idempotent: an already-activated lever is left untouched.
+ * Shared by body-overlap collisions and by combat hits (sword reach, spell projectiles),
+ * which do not overlap the player's body AABB.
+ */
+export function activateLever(lever: Entity, context: ICollisionContext): void {
+  if (lever.isActivated) return;
+
+  lever.isActivated = true;
+  gameAudio.playSFX(SoundType.SFX_UNLOCK);
+  context.triggerNarration("narration_lever");
+  if (context.onLeverActivated) {
+    context.onLeverActivated(lever.triggerId ?? lever.id, lever);
+  }
+}
+
+/**
  * Strategy for interactive levers.
  * Responds to player attacks or collision by unlocking doors and toggling triggers.
  */
@@ -174,12 +191,7 @@ export class LeverCollisionStrategy implements CollisionStrategy {
 
     // Lever gets activated if player is in an active attack state overlapping it
     if (player.isAttacking) {
-      entity.isActivated = true;
-      gameAudio.playSFX(SoundType.SFX_UNLOCK);
-      context.triggerNarration("narration_lever");
-      if (context.onLeverActivated) {
-        context.onLeverActivated(entity.triggerId ?? entity.id, entity);
-      }
+      activateLever(entity, context);
     }
   }
 }

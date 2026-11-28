@@ -68,7 +68,6 @@ export class EngineSimulationStep {
     const combatContext = {
       cameraManager: this.context.cameraManager,
       particleSystem: this.context.particleSystem,
-      collisionEngine: this.context.collisions,
       audio: this.context.audio,
       triggerNarration: (id: string) => this.context.triggerNarration(id),
       onLeverActivated: (id: string, lever: Entity) =>
