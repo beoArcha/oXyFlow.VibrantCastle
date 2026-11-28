@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, mock } from "bun:test";
 import React from "react";
-import { Plus, X, Search, Sparkles } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import {
   IconButton,
   Textarea,
@@ -146,7 +146,7 @@ describe("Generic UI Controls", () => {
     });
 
     it("clears on Escape key press", async () => {
-      let query = "goblin";
+      const query = "goblin";
       let changedTo = "";
       const { container } = await renderIntoDom(
         <SearchInput

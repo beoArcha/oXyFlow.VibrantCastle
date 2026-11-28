@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, mock } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import React from "react";
 import { setupDomEnvironment, cleanupDom, renderIntoDom } from "@test-utils";
 import { Select } from "../select";

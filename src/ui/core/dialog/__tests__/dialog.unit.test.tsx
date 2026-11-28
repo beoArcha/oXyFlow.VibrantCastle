@@ -14,7 +14,7 @@ describe("Dialog Unit Tests (AAA)", () => {
 
   it("should render dialog content when open is true", async () => {
     // Arrange & Act
-    const { container } = await renderIntoDom(
+    await renderIntoDom(
       <Dialog open={true}>
         <Dialog.Content data-testid="dialog-popup">
           <Dialog.Title>Gothic Gate</Dialog.Title>
