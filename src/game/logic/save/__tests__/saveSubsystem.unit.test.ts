@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { describe, it, expect } from "bun:test";
 import {
   SaveValidator,
   SaveCompiler,
@@ -7,7 +7,7 @@ import {
   SaveExporter,
   GameSaveSystem,
 } from "../index";
-import { Player, Enemy, Entity, SaveState, PlayerId } from "@game/types";
+import { Enemy, Entity, SaveState, PlayerId, CollisionType } from "@game/types";
 import { ErrorCode } from "@lib/errors";
 import { createMockPlayer } from "@test-utils";
 
@@ -17,7 +17,7 @@ describe("Save Subsystem (Decomposed Architecture)", () => {
 
     it("rejects non-string or empty input", () => {
       expect(validator.parseSaveJson("").ok).toBe(false);
-      expect(validator.parseSaveJson(null as any).ok).toBe(false);
+      expect(Reflect.apply(validator.parseSaveJson, validator, [null]).ok).toBe(false);
     });
 
     it("rejects non-object or array input", () => {
@@ -83,12 +83,12 @@ describe("Save Subsystem (Decomposed Architecture)", () => {
       const p1 = createMockPlayer({ health: 75, score: 250, characterId: "aurelia", characterName: "Aurelia" });
       const p2 = createMockPlayer({ id: PlayerId.Player2, health: 50, score: 100, characterId: "valen", characterName: "Valen" });
       const enemies: Enemy[] = [
-        { id: "bat1", type: "bat", x: 0, y: 0, vx: 0, vy: 0, width: 16, height: 16, health: 0, maxHealth: 20, isDead: true } as any,
-        { id: "bat2", type: "bat", x: 0, y: 0, vx: 0, vy: 0, width: 16, height: 16, health: 20, maxHealth: 20, isDead: false } as any,
+        { id: "bat1", x: 0, y: 0, vx: 0, vy: 0, width: 16, height: 16, health: 0, maxHealth: 20, isDead: true, patrolMinX: 0, patrolMaxX: 0, facingLeft: false, isDummy: false, damageTimer: 0 },
+        { id: "bat2", x: 0, y: 0, vx: 0, vy: 0, width: 16, height: 16, health: 20, maxHealth: 20, isDead: false, patrolMinX: 0, patrolMaxX: 0, facingLeft: false, isDummy: false, damageTimer: 0 },
       ];
       const entities: Entity[] = [
-        { id: "lever_1", type: "lever", x: 0, y: 0, width: 32, height: 32, isActivated: true } as any,
-        { id: "lever_2", type: "lever", x: 0, y: 0, width: 32, height: 32, isActivated: false } as any,
+        { id: "lever_1", type: CollisionType.Lever, x: 0, y: 0, width: 32, height: 32, isActivated: true },
+        { id: "lever_2", type: CollisionType.Lever, x: 0, y: 0, width: 32, height: 32, isActivated: false },
       ];
 
       const res = compiler.createSaveState([p1, p2], enemies, entities, "chasm");
@@ -130,10 +130,10 @@ describe("Save Subsystem (Decomposed Architecture)", () => {
     it("applies SaveState DTO onto player and entities", () => {
       const p1 = createMockPlayer({ health: 10, mana: 5 });
       const enemies: Enemy[] = [
-        { id: "crawler1", type: "crawler", x: 0, y: 0, vx: 0, vy: 0, width: 20, height: 20, health: 50, maxHealth: 50, isDead: false } as any,
+        { id: "crawler1", x: 0, y: 0, vx: 0, vy: 0, width: 20, height: 20, health: 50, maxHealth: 50, isDead: false, patrolMinX: 0, patrolMaxX: 0, facingLeft: false, isDummy: false, damageTimer: 0 },
       ];
       const entities: Entity[] = [
-        { id: "leverA", type: "lever", x: 0, y: 0, width: 32, height: 32, isActivated: false } as any,
+        { id: "leverA", type: CollisionType.Lever, x: 0, y: 0, width: 32, height: 32, isActivated: false },
       ];
 
       const state: SaveState = {
@@ -311,7 +311,11 @@ describe("Save Subsystem (Decomposed Architecture)", () => {
       };
 
       const storage = new SaveStorage("slot_quota", () => quotaStorage);
-      const saveRes = storage.saveStateToStorage({} as any);
+      const saveRes = storage.saveStateToStorage({
+        timestamp: new Date().toISOString(), p1Health: 0, p1Mana: 0, p1Stamina: 0, p1Score: 0,
+        p1SkillPoints: 0, p1UnlockedSkills: [], p2Health: 0, p2Mana: 0, p2Stamina: 0,
+        p2Score: 0, levelId: "", activatedLevers: [], defeatedEnemies: [], checkpointX: 0, checkpointY: 0,
+      });
       expect(saveRes.ok).toBe(false);
       if (!saveRes.ok) {
         expect(saveRes.error.code).toBe(ErrorCode.SAVE_STORAGE_QUOTA_EXCEEDED);
@@ -323,16 +327,20 @@ describe("Save Subsystem (Decomposed Architecture)", () => {
     const exporter = new SaveExporter();
 
     it("returns Err with SAVE_WRITE_FAILED in headless/non-DOM environment without throwing", () => {
-      const origDoc = (globalThis as any).document;
+      const origDoc = globalThis.document;
       try {
-        delete (globalThis as any).document;
-        const res = exporter.exportToFile({} as any);
+        Reflect.deleteProperty(globalThis, "document");
+        const res = exporter.exportToFile({
+          timestamp: new Date().toISOString(), p1Health: 0, p1Mana: 0, p1Stamina: 0, p1Score: 0,
+          p1SkillPoints: 0, p1UnlockedSkills: [], p2Health: 0, p2Mana: 0, p2Stamina: 0,
+          p2Score: 0, levelId: "", activatedLevers: [], defeatedEnemies: [], checkpointX: 0, checkpointY: 0,
+        });
         expect(res.ok).toBe(false);
         if (!res.ok) {
           expect(res.error.code).toBe(ErrorCode.SAVE_WRITE_FAILED);
         }
       } finally {
-        (globalThis as any).document = origDoc;
+        if (origDoc !== undefined) globalThis.document = origDoc;
       }
     });
   });
