@@ -108,7 +108,7 @@ describe("Save and Restore Lifecycle Integration Tests", () => {
     } as unknown as SaveState;
 
     // Restoring corrupted save should fall back or fail gracefully
-    const success = engine.restoreFromSnapshot(invalidSave);
+    engine.restoreFromSnapshot(invalidSave);
     // Even if it returns false or falls back, engine remains operational
     expect(engine.players.length).toBeGreaterThanOrEqual(1);
     expect(engine.isPaused).toBe(false);

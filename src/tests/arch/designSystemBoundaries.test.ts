@@ -2,7 +2,7 @@ import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
 import path from "path";
-import { ArchitectureError, LayerBoundaryViolationError } from "@lib/errors";
+import { LayerBoundaryViolationError } from "@lib/errors";
 import { getAllSourceFiles, stripComments, ImportViolation } from "./helpers/archScanner";
 import {
   FORBIDDEN_HTML_TAGS_REGISTRY,
@@ -30,7 +30,6 @@ describe("Design System Boundaries & UI Primitives Integrity", () => {
   const hudDir = repoPath("src", "hud");
   const gameMenuDir = repoPath("src", "game-menu");
   const dataStudioDir = path.join(developerDir, "subtabs", "datastudio");
-  const componentsDir = repoPath("src", "components");
   const uiPrimitivesDir = repoPath("src", "ui", "primitives");
 
   it("ensures zero forbidden HTML tags in src/developer/ subtabs and views via extensible registry", () => {

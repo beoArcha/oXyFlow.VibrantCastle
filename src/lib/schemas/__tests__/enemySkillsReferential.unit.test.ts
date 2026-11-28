@@ -36,7 +36,7 @@ describe("Enemy Abilities & Unison Tech Referential Integrity", () => {
       const enemyIds = Object.keys(enemies);
       expect(enemyIds.length).toBeGreaterThan(0);
 
-      for (const [enemyId, enemy] of Object.entries(enemies)) {
+      for (const enemy of Object.values(enemies)) {
         expect(enemy.abilities).toBeDefined();
         expect(enemy.abilities?.length).toBeGreaterThan(0);
 
@@ -52,7 +52,7 @@ describe("Enemy Abilities & Unison Tech Referential Integrity", () => {
   it("verifies that every enemy soulDrop grants a skill that exists in Master Dictionary", () => {
     if (decodedEnemies.isOk()) {
       const enemies = decodedEnemies.value;
-      for (const [enemyId, enemy] of Object.entries(enemies)) {
+      for (const enemy of Object.values(enemies)) {
         if (enemy.soulDrop) {
           expect(allMasterSkillIds.has(enemy.soulDrop.grantedSkillId)).toBe(true);
           expect(enemy.soulDrop.dropRate).toBeGreaterThan(0);
