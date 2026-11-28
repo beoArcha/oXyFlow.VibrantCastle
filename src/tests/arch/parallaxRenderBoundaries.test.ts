@@ -1,7 +1,6 @@
 import { repoPath } from "./helpers/repoPath";
 import { describe, it, expect } from "bun:test";
 import fs from "fs";
-import path from "path";
 import { LayerBoundaryViolationError } from "@lib/errors";
 import { getAllSourceFiles, findImportViolations, type ImportViolation } from "./helpers/archScanner";
 
