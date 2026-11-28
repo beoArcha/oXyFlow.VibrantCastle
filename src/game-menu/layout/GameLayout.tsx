@@ -19,7 +19,7 @@ const GameLayoutRoot: React.FC<GameLayoutRootProps> = ({
     onPointerDown={onInteract}
     onKeyDown={onInteract}
     className={cn(
-      "h-screen h-dvh w-full flex flex-col bg-[#120704] text-stone-100 select-none overflow-hidden",
+      "h-screen h-dvh w-full flex flex-col bg-surface-darkest text-stone-100 select-none overflow-hidden",
       className
     )}
   >
@@ -38,7 +38,7 @@ const GameLayoutHeader: React.FC<GameLayoutHeaderProps> = ({
 }) => (
   <header
     className={cn(
-      "w-full h-12 px-3 md:px-4 bg-[#160804]/95 border-b border-amber-900/35 flex items-center justify-between gap-2 md:gap-3 z-20 shrink-0",
+      "w-full h-12 px-3 md:px-4 bg-surface-darker/95 border-b border-amber-900/35 flex items-center justify-between gap-2 md:gap-3 z-20 shrink-0",
       className
     )}
   >
@@ -239,7 +239,7 @@ const GameLayoutMain: React.FC<GameLayoutMainProps> = ({
 }) => (
   <main
     className={cn(
-      "relative flex-1 min-h-0 w-full flex flex-col overflow-hidden bg-[#0c0402]",
+      "relative flex-1 min-h-0 w-full flex flex-col overflow-hidden bg-surface-darkest",
       className
     )}
   >

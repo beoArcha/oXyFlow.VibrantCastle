@@ -5,6 +5,7 @@ import {
   IDebugProfilerOverlay,
   defaultDebugProfilerOverlay,
 } from "./debugProfilerOverlay";
+import { interpolateCoord } from "@game/utils/interpolation";
 
 export interface IHitboxRenderer {
   renderHitboxes(
@@ -13,7 +14,8 @@ export interface IHitboxRenderer {
     enemies: Enemy[],
     entities: Entity[],
     projectiles: Projectile[],
-    view?: ViewCuller
+    view?: ViewCuller,
+    interpolationAlpha?: number
   ): void;
 
   renderProfiler(
@@ -79,7 +81,8 @@ export class HitboxRenderer implements IHitboxRenderer {
     enemies: Enemy[],
     entities: Entity[],
     projectiles: Projectile[],
-    view?: ViewCuller
+    view?: ViewCuller,
+    interpolationAlpha: number = 1.0
   ): void {
     ctx.save();
     ctx.lineWidth = 1.5;
@@ -88,7 +91,9 @@ export class HitboxRenderer implements IHitboxRenderer {
     for (let i = 0; i < entities.length; i++) {
       const entity = entities[i];
       if (isGateOpen(entity)) continue;
-      if (view && !view.intersects(entity.x, entity.y, entity.width, entity.height)) continue;
+      const entityX = interpolateCoord(entity.prevX, entity.x, interpolationAlpha);
+      const entityY = interpolateCoord(entity.prevY, entity.y, interpolationAlpha);
+      if (view && !view.intersects(entityX, entityY, entity.width, entity.height)) continue;
 
       let strokeColor = "#38bdf8";
       let fillColor = "rgba(56, 189, 248, 0.15)";
@@ -114,32 +119,34 @@ export class HitboxRenderer implements IHitboxRenderer {
 
       ctx.fillStyle = fillColor;
       ctx.strokeStyle = strokeColor;
-      ctx.fillRect(entity.x, entity.y, entity.width, entity.height);
-      ctx.strokeRect(entity.x, entity.y, entity.width, entity.height);
+      ctx.fillRect(entityX, entityY, entity.width, entity.height);
+      ctx.strokeRect(entityX, entityY, entity.width, entity.height);
 
       // Label
       ctx.font = "bold 9px monospace";
       ctx.fillStyle = strokeColor;
-      ctx.fillText(tag, entity.x + 2, entity.y - 3);
+      ctx.fillText(tag, entityX + 2, entityY - 3);
     }
 
     // 2. Enemies
     for (let i = 0; i < enemies.length; i++) {
       const enemy = enemies[i];
       if (enemy.isDead) continue;
-      if (view && !view.intersects(enemy.x, enemy.y, enemy.width, enemy.height)) continue;
+      const enemyX = interpolateCoord(enemy.prevX, enemy.x, interpolationAlpha);
+      const enemyY = interpolateCoord(enemy.prevY, enemy.y, interpolationAlpha);
+      if (view && !view.intersects(enemyX, enemyY, enemy.width, enemy.height)) continue;
 
       ctx.fillStyle = "rgba(244, 63, 94, 0.2)";
       ctx.strokeStyle = "#f43f5e";
-      ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
-      ctx.strokeRect(enemy.x, enemy.y, enemy.width, enemy.height);
+      ctx.fillRect(enemyX, enemyY, enemy.width, enemy.height);
+      ctx.strokeRect(enemyX, enemyY, enemy.width, enemy.height);
 
       ctx.font = "bold 9px monospace";
       ctx.fillStyle = "#fecdd3";
       ctx.fillText(
         `${enemy.defaultName || enemy.id} (${enemy.health}/${enemy.maxHealth})`,
-        enemy.x,
-        enemy.y - 4
+        enemyX,
+        enemyY - 4
       );
 
       // Patrol bounds
@@ -147,8 +154,8 @@ export class HitboxRenderer implements IHitboxRenderer {
         ctx.strokeStyle = "rgba(251, 191, 36, 0.4)";
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.moveTo(enemy.patrolMinX, enemy.y + enemy.height);
-        ctx.lineTo(enemy.patrolMaxX, enemy.y + enemy.height);
+        ctx.moveTo(enemy.patrolMinX, enemyY + enemy.height);
+        ctx.lineTo(enemy.patrolMaxX, enemyY + enemy.height);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -157,19 +164,21 @@ export class HitboxRenderer implements IHitboxRenderer {
     // 3. Projectiles
     for (let i = 0; i < projectiles.length; i++) {
       const proj = projectiles[i];
+      const projX = interpolateCoord(proj.prevX, proj.x, interpolationAlpha);
+      const projY = interpolateCoord(proj.prevY, proj.y, interpolationAlpha);
       const radius = proj.radius || 10;
       ctx.fillStyle = "rgba(56, 189, 248, 0.3)";
       ctx.strokeStyle = "#38bdf8";
       ctx.beginPath();
-      ctx.arc(proj.x, proj.y, radius, 0, Math.PI * 2);
+      ctx.arc(projX, projY, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       // Velocity line
       ctx.strokeStyle = "#facc15";
       ctx.beginPath();
-      ctx.moveTo(proj.x, proj.y);
-      ctx.lineTo(proj.x + proj.vx * 3, proj.y + proj.vy * 3);
+      ctx.moveTo(projX, projY);
+      ctx.lineTo(projX + proj.vx * 3, projY + proj.vy * 3);
       ctx.stroke();
     }
 
@@ -177,24 +186,26 @@ export class HitboxRenderer implements IHitboxRenderer {
     for (let i = 0; i < players.length; i++) {
       const player = players[i];
       if (player.isDead) continue;
+      const playerX = interpolateCoord(player.prevX, player.x, interpolationAlpha);
+      const playerY = interpolateCoord(player.prevY, player.y, interpolationAlpha);
 
       ctx.fillStyle = "rgba(34, 197, 94, 0.2)";
       ctx.strokeStyle = "#22c55e";
-      ctx.fillRect(player.x, player.y, player.width, player.height);
-      ctx.strokeRect(player.x, player.y, player.width, player.height);
+      ctx.fillRect(playerX, playerY, player.width, player.height);
+      ctx.strokeRect(playerX, playerY, player.width, player.height);
 
       // Ground sensor dot
       ctx.fillStyle = player.isGrounded ? "#4ade80" : "#ef4444";
       ctx.beginPath();
-      ctx.arc(player.x + player.width / 2, player.y + player.height, 3, 0, Math.PI * 2);
+      ctx.arc(playerX + player.width / 2, playerY + player.height, 3, 0, Math.PI * 2);
       ctx.fill();
 
       // Melee attack box if currently attacking
       if (player.isAttacking) {
         const attackReach = 55;
         const attackHeight = 40;
-        const attackX = player.facingLeft ? player.x - attackReach : player.x + player.width;
-        const attackY = player.y + (player.isCrouching ? 16 : 4);
+        const attackX = player.facingLeft ? playerX - attackReach : playerX + player.width;
+        const attackY = playerY + (player.isCrouching ? 16 : 4);
 
         ctx.fillStyle = "rgba(245, 158, 11, 0.3)";
         ctx.strokeStyle = "#f59e0b";
@@ -205,9 +216,9 @@ export class HitboxRenderer implements IHitboxRenderer {
       ctx.font = "bold 10px monospace";
       ctx.fillStyle = "#86efac";
       ctx.fillText(
-        `${player.id} [${Math.round(player.x)}, ${Math.round(player.y)}]`,
-        player.x - 4,
-        player.y - 6
+        `${player.id} [${Math.round(playerX)}, ${Math.round(playerY)}]`,
+        playerX - 4,
+        playerY - 6
       );
     }
 

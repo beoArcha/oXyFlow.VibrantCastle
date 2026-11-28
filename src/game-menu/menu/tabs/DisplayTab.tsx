@@ -52,7 +52,7 @@ export const DisplayTab = ({ className }: DisplayTabProps = {}): React.ReactElem
 
       <CharacterStudioSection />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-[#140602] border border-[#5c2d18] rounded-xl text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-surface-darkest border border-border-medium rounded-xl text-xs">
         <div className="flex items-center gap-2">
           <RotateCcw size={16} className="text-amber-400 shrink-0" />
           <div>
