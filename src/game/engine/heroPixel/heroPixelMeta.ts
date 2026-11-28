@@ -73,7 +73,7 @@ function parseVariant(raw: unknown): HeroPixelVariant | null {
   if (typeof file !== "string" || file.length === 0) return null;
   if (![cellWidth, cellHeight, sheetWidth, sheetHeight, scale].every(isPositive)) return null;
   if (!isRecord(frameRects)) return null;
-  const rects: Record<string, HeroPixelFrameRect> = {};
+  const rects: Record<string, HeroPixelFrameRect> = Object.create(null);
   for (const [key, value] of Object.entries(frameRects)) {
     const rect = parseRect(value);
     if (rect && isSafeKey(key)) rects[key] = rect;

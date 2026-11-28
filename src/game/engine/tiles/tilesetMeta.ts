@@ -65,7 +65,7 @@ const VARIANT_SUFFIX = /^(.+)_(\d+)$/;
 
 function buildChoices(tiles: Record<string, TileCell>): Record<string, TileCell[]> {
   const extras: Record<string, { n: number; cell: TileCell }[]> = Object.create(null);
-  const choices: Record<string, TileCell[]> = {};
+  const choices: Record<string, TileCell[]> = Object.create(null);
   for (const name of Object.keys(tiles)) {
     const match = VARIANT_SUFFIX.exec(name);
     if (match && Object.hasOwn(tiles, match[1])) {
@@ -98,7 +98,7 @@ export function parseTilesetMeta(raw: unknown): TilesetMeta {
   if (!low && !mid) throw corrupted(id, "no low or mid variant");
   if (!isRecord(raw.tiles)) throw corrupted(id, "tiles is missing");
 
-  const tiles: Record<string, TileCell> = {};
+  const tiles: Record<string, TileCell> = Object.create(null);
   for (const [name, cell] of Object.entries(raw.tiles)) {
     if (!isSafeKey(name)) continue;
     if (!isRecord(cell) || !isIndex(cell.col) || !isIndex(cell.row)) throw corrupted(id, `tile '${name}' needs col and row`);
