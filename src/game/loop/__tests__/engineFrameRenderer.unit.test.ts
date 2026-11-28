@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
-import { renderEngineFrame, IEngineFrameRenderHost } from "../engineFrameRenderer";
+import { EngineFrameRenderer, IEngineFrameRenderHost } from "../engineFrameRenderer";
 import { defaultLocationAssetLifecycle } from "../../locations/locationAssetLifecycle";
 import type { LocationDefinition } from "../../locations";
 
@@ -30,7 +30,7 @@ function makeHost(location: LocationDefinition | undefined): IEngineFrameRenderH
   };
 }
 
-describe("renderEngineFrame location entry", () => {
+describe("EngineFrameRenderer location entry", () => {
   let enterSpy: ReturnType<typeof spyOn>;
 
   beforeEach(() => {
@@ -42,10 +42,11 @@ describe("renderEngineFrame location entry", () => {
   });
 
   it("enters the location once across several frames of the same location", () => {
+    const frameRenderer = new EngineFrameRenderer();
     const host = makeHost(makeLocation("courtyard_frame_test"));
 
     for (let frame = 0; frame < 5; frame++) {
-      renderEngineFrame(host);
+      frameRenderer.render(host);
     }
 
     expect(enterSpy).toHaveBeenCalledTimes(1);
@@ -53,25 +54,38 @@ describe("renderEngineFrame location entry", () => {
   });
 
   it("enters again when the location id changes", () => {
+    const frameRenderer = new EngineFrameRenderer();
     const first = makeHost(makeLocation("loc_a_frame_test"));
     const second = makeHost(makeLocation("loc_b_frame_test"));
 
-    renderEngineFrame(first);
-    renderEngineFrame(first);
-    renderEngineFrame(second);
-    renderEngineFrame(second);
+    frameRenderer.render(first);
+    frameRenderer.render(first);
+    frameRenderer.render(second);
+    frameRenderer.render(second);
 
     expect(enterSpy).toHaveBeenCalledTimes(2);
     expect(enterSpy).toHaveBeenLastCalledWith("loc_b_frame_test");
   });
 
   it("re-enters the same location after the location was cleared", () => {
+    const frameRenderer = new EngineFrameRenderer();
     const withLocation = makeHost(makeLocation("loc_reset_frame_test"));
     const withoutLocation = makeHost(undefined);
 
-    renderEngineFrame(withLocation);
-    renderEngineFrame(withoutLocation);
-    renderEngineFrame(withLocation);
+    frameRenderer.render(withLocation);
+    frameRenderer.render(withoutLocation);
+    frameRenderer.render(withLocation);
+
+    expect(enterSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the last-entered id per instance so two engines do not share it", () => {
+    const engineA = new EngineFrameRenderer();
+    const engineB = new EngineFrameRenderer();
+    const host = makeHost(makeLocation("shared_loc_frame_test"));
+
+    engineA.render(host);
+    engineB.render(host);
 
     expect(enterSpy).toHaveBeenCalledTimes(2);
   });

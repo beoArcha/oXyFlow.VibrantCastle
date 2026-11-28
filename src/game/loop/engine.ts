@@ -27,7 +27,7 @@ import { engineLogger } from "../logger/gameLogger";
 import { LoopCircuitBreaker } from "./loopCircuitBreaker";
 import { ILogger } from "@/lib/logger";
 import { createEngineControllers, IEngineControllers, IEngineSubsystemHost } from "./engineSubsystemFactory";
-import { renderEngineFrame } from "./engineFrameRenderer";
+import { EngineFrameRenderer } from "./engineFrameRenderer";
 import { IGameDependencies } from "./types";
 import { assetLoader } from "../engine/assetLoader";
 import type { ISpriteSourceFactory } from "../engine/sprites";
@@ -74,6 +74,7 @@ export class GameEngine implements IEngineSubsystemHost {
   private renderer: GameRenderer | null = null;
   public readonly particleSystem: ParticleSystem = new ParticleSystem();
   public readonly cameraManager: CameraManager = new CameraManager();
+  private readonly frameRenderer: EngineFrameRenderer = new EngineFrameRenderer();
 
   // Primary player archetype preference for new runs & level resets
   public defaultPrimaryCharacter: "valen" | "aurelia" = "valen";
@@ -319,7 +320,7 @@ export class GameEngine implements IEngineSubsystemHost {
   // --- Rendering Pass ---
 
   public renderFrame(interpolationAlpha: number = 1.0): void {
-    renderEngineFrame(this, interpolationAlpha);
+    this.frameRenderer.render(this, interpolationAlpha);
   }
 
   // --- Facade Delegation to DebugCheats & PlayerCommands ---

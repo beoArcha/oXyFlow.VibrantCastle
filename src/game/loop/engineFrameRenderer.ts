@@ -23,59 +23,63 @@ export interface IEngineFrameRenderHost {
   isPaused: boolean;
 }
 
-const FPS_INFO_BUFFER = {
-  targetFps: 60,
-  measuredFps: 60,
-  showFps: false,
-};
-
-/** Id of the location last handed to `enterLocation()`; `enterLocation()` runs only when it changes. */
-let lastEnteredLocationId: string | undefined;
-
 /**
  * Executes decoupled Canvas 2D scene rendering pass with camera tracking and sub-pixel interpolation.
+ * One instance per engine: the last-entered location id is per-engine frame state.
  */
-export function renderEngineFrame(host: IEngineFrameRenderHost, interpolationAlpha: number = 1.0): void {
-  const renderer = host.getRenderer();
-  if (!renderer) return;
+export class EngineFrameRenderer {
+  private readonly fpsInfoBuffer = {
+    targetFps: 60,
+    measuredFps: 60,
+    showFps: false,
+  };
 
-  // Starts layer preload/eviction on a location switch only; the id is remembered so steady frames skip it.
-  const locationId = host.currentLocation?.id;
-  if (locationId === undefined) {
-    lastEnteredLocationId = undefined;
-  } else if (locationId !== lastEnteredLocationId) {
-    lastEnteredLocationId = locationId;
-    void defaultLocationAssetLifecycle.enterLocation(locationId);
+  /** Id of the location last handed to `enterLocation()`; `enterLocation()` runs only when it changes. */
+  private lastEnteredLocationId: string | undefined;
+
+  public render(host: IEngineFrameRenderHost, interpolationAlpha: number = 1.0): void {
+    const renderer = host.getRenderer();
+    if (!renderer) return;
+
+    // Starts layer preload/eviction on a location switch only; the id is remembered so steady frames skip it.
+    const locationId = host.currentLocation?.id;
+    if (locationId === undefined) {
+      this.lastEnteredLocationId = undefined;
+    } else if (locationId !== this.lastEnteredLocationId) {
+      this.lastEnteredLocationId = locationId;
+      void defaultLocationAssetLifecycle.enterLocation(locationId);
+    }
+
+    const cameraState = host.cameraManager.update(
+      host.players,
+      renderer.viewportWidth,
+      renderer.viewportHeight,
+      host.levelWidth,
+      host.levelHeight
+    );
+
+    const continuousTick =
+      host.simulationTicks +
+      (host.isPaused ? 0 : interpolationAlpha * (debugManager.state.timeScale || 1.0));
+
+    const fpsInfo = this.fpsInfoBuffer;
+    fpsInfo.targetFps = fpsManager.getTargetFps();
+    fpsInfo.measuredFps = fpsManager.getMeasuredFps();
+    fpsInfo.showFps = !!host.settings.display.showFpsCounter;
+
+    renderer.render(
+      host.players,
+      host.enemies,
+      host.entities,
+      host.projectiles,
+      host.particleSystem.getParticles(),
+      cameraState,
+      host.levelWidth,
+      host.levelHeight,
+      host.currentLocation,
+      host.settings.language,
+      continuousTick,
+      fpsInfo
+    );
   }
-
-  const cameraState = host.cameraManager.update(
-    host.players,
-    renderer.viewportWidth,
-    renderer.viewportHeight,
-    host.levelWidth,
-    host.levelHeight
-  );
-
-  const continuousTick =
-    host.simulationTicks +
-    (host.isPaused ? 0 : interpolationAlpha * (debugManager.state.timeScale || 1.0));
-
-  FPS_INFO_BUFFER.targetFps = fpsManager.getTargetFps();
-  FPS_INFO_BUFFER.measuredFps = fpsManager.getMeasuredFps();
-  FPS_INFO_BUFFER.showFps = !!host.settings.display.showFpsCounter;
-
-  renderer.render(
-    host.players,
-    host.enemies,
-    host.entities,
-    host.projectiles,
-    host.particleSystem.getParticles(),
-    cameraState,
-    host.levelWidth,
-    host.levelHeight,
-    host.currentLocation,
-    host.settings.language,
-    continuousTick,
-    FPS_INFO_BUFFER
-  );
 }
