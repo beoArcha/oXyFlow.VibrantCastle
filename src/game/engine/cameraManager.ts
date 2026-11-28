@@ -82,8 +82,7 @@ export class CameraManager {
     let sumX = 0;
     let sumY = 0;
     let activeCount = 0;
-    for (let i = 0; i < players.length; i++) {
-      const p = players[i];
+    for (const p of players) {
       if (!p.isDead) {
         sumX += p.x + p.width / 2;
         sumY += p.y + p.height / 2;
@@ -160,8 +159,7 @@ export class CameraManager {
     let sumX = 0;
     let sumY = 0;
     let activeCount = 0;
-    for (let i = 0; i < players.length; i++) {
-      const p = players[i];
+    for (const p of players) {
       if (!p.isDead) {
         sumX += p.x + p.width / 2;
         sumY += p.y + p.height / 2;

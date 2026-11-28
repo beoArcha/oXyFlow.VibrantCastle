@@ -109,14 +109,15 @@ export function createEngineControllers(
     getCurrentLocationId: () => host.currentLocationId,
     setCurrentLocationId: (id) => { host.currentLocationId = id; },
     resetLevel: (id) => host.resetLevel(id),
-    snapCamera: (pList) =>
+    snapCamera: (pList) => {
       host.cameraManager.snapToPlayers(
         pList,
         host.getRenderer()?.viewportWidth || 1280,
         host.getRenderer()?.viewportHeight || 720,
         host.levelWidth,
         host.levelHeight
-      ),
+      );
+    },
     setIsTwoPlayer: (val) => { host.settings.isTwoPlayer = val; },
     setDefeat: (d) => { host.isDefeat = d; },
     setVictory: (v) => { host.isVictory = v; },
@@ -173,7 +174,7 @@ export function createEngineControllers(
     },
     onLoopStop: () => host.audio.stopBGM(),
     fixedUpdate: (mult) => host.fixedUpdate(mult),
-    snapshotPreviousPositions: () => host.snapshotPreviousPositions(),
+    snapshotPreviousPositions: () => { host.snapshotPreviousPositions(); },
     renderFrame: (alpha) => host.renderFrame(alpha),
     executeProtected: (op, action) => circuitBreaker.execute(op, action),
     onFrameWorkMeasured: (workMs, nowMs) => host.onFrameWorkMeasured?.(workMs, nowMs),

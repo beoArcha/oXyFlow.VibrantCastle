@@ -136,7 +136,7 @@ export class EngineLoopRunner {
       return;
     }
 
-    const measureWork = Boolean(this.context.onFrameWorkMeasured);
+    const measureWork = typeof this.context.onFrameWorkMeasured === "function";
     const workStart = measureWork ? defaultLoopNow() : 0;
 
     fpsManager.pushDelta(elapsed);

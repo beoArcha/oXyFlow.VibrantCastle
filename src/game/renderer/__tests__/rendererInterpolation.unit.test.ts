@@ -257,8 +257,8 @@ describe("Renderer Sub-Pixel Interpolation", () => {
     }
 
     // Assert
-    const structureOffsets = platformRectXs.map((px, idx) => playerFeetXs[idx] - px);
-    const hitboxOffsets = hitboxPlatformXs.map((px, idx) => hitboxPlayerXs[idx] - px);
+    const structureOffsets = platformRectXs.map((px, idx) => (playerFeetXs.at(idx) ?? NaN) - px);
+    const hitboxOffsets = hitboxPlatformXs.map((px, idx) => (hitboxPlayerXs.at(idx) ?? NaN) - px);
     expect(structureOffsets).toEqual([36, 36, 36]);
     expect(hitboxOffsets).toEqual([20, 20, 20]);
   });

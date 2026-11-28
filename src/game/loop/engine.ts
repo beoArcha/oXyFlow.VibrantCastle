@@ -327,23 +327,19 @@ export class GameEngine implements IEngineSubsystemHost {
   // --- Fixed Simulation Step (60 Hz Fixed Timestep) ---
 
   public snapshotPreviousPositions(): void {
-    for (let i = 0; i < this.players.length; i++) {
-      const p = this.players[i];
+    for (const p of this.players) {
       p.prevX = p.x;
       p.prevY = p.y;
     }
-    for (let i = 0; i < this.enemies.length; i++) {
-      const e = this.enemies[i];
+    for (const e of this.enemies) {
       e.prevX = e.x;
       e.prevY = e.y;
     }
-    for (let i = 0; i < this.projectiles.length; i++) {
-      const proj = this.projectiles[i];
+    for (const proj of this.projectiles) {
       proj.prevX = proj.x;
       proj.prevY = proj.y;
     }
-    for (let i = 0; i < this.entities.length; i++) {
-      const ent = this.entities[i];
+    for (const ent of this.entities) {
       if (ent.vx !== undefined || ent.vy !== undefined) {
         ent.prevX = ent.x;
         ent.prevY = ent.y;

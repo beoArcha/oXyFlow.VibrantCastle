@@ -10,10 +10,8 @@ import { defaultSaveApplicator } from "../../logic/save/saveApplicator";
 import { engineLogger } from "../../logger/gameLogger";
 
 class ScriptedInputEngine extends GameInputEngine {
-  private readonly inputs: Record<PlayerId, InputMap> = {
-    [PlayerId.Player1]: ScriptedInputEngine.emptyMap(),
-    [PlayerId.Player2]: ScriptedInputEngine.emptyMap(),
-  };
+  private readonly p1Inputs: InputMap = ScriptedInputEngine.emptyMap();
+  private readonly p2Inputs: InputMap = ScriptedInputEngine.emptyMap();
 
   private static emptyMap(): InputMap {
     return {
@@ -33,11 +31,12 @@ class ScriptedInputEngine extends GameInputEngine {
   }
 
   public setAction(id: PlayerId, action: keyof InputMap, pressed: boolean): void {
-    this.inputs[id][action] = pressed;
+    const target = this.getInputs(id);
+    Object.assign(target, { [action]: pressed });
   }
 
   public override getInputs(id: PlayerId): InputMap {
-    return this.inputs[id];
+    return id === PlayerId.Player1 ? this.p1Inputs : this.p2Inputs;
   }
 }
 
@@ -154,10 +153,14 @@ describe("Game Loop, 60 Hz Fixed Physics & Render Pacing", () => {
         // Assert
         expect(renderTimestamps.length).toBe(cap * 2 + 1);
         let sumDelta = 0;
-        for (let i = 1; i < renderTimestamps.length; i++) {
-          const delta = renderTimestamps[i] - renderTimestamps[i - 1];
-          sumDelta += delta;
-          expect(Math.abs(delta - targetInterval)).toBeLessThanOrEqual(1.0);
+        let prevTs: number | undefined;
+        for (const ts of renderTimestamps) {
+          if (prevTs !== undefined) {
+            const delta = ts - prevTs;
+            sumDelta += delta;
+            expect(Math.abs(delta - targetInterval)).toBeLessThanOrEqual(1.0);
+          }
+          prevTs = ts;
         }
         const meanDelta = sumDelta / (renderTimestamps.length - 1);
         expect(Math.abs(meanDelta - targetInterval)).toBeLessThanOrEqual(0.1);
