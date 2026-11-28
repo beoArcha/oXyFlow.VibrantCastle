@@ -199,7 +199,7 @@ The cards are in sections B2 to I below.
   4. Extend the arch rule from `render()` to `update()`.
 
 ### VC-163 · FPS cap and 60 Hz physics base
-- **Phase:** 5 · **Type:** fix / refactor · **Class:** medium · **Status:** todo
+- **Phase:** 5 · **Type:** fix / refactor · **Class:** medium · **Status:** done (2026-11-28)
 - **Goal:** the configured FPS cap really holds (30 / 60 / 90 / 120). Physics always runs at a 60 Hz fixed step, independent of the render rate. Rendering interpolates between physics states.
 - **How (AI):**
   1. Make the loop accumulator 60 Hz only, while the render pacing follows the cap.

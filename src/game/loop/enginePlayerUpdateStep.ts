@@ -209,6 +209,8 @@ export class EnginePlayerUpdateStep {
     if (debugManager.state.godMode) {
       player.x = spawnPoint.x;
       player.y = spawnPoint.y;
+      player.prevX = player.x;
+      player.prevY = player.y;
       player.vx = 0;
       player.vy = 0;
       this.context.particleSystem.spawnBurst(player.x, player.y, "#22c55e", "spark", 15);

@@ -29,14 +29,12 @@ export const GraphicsQualitySection = ({
 
   const fpsTargets: ReadonlyArray<{
     fps: TargetFps;
-    step: number;
     frameTime: string;
-    multiplier: string;
   }> = [
-      { fps: 30, step: 2, frameTime: "33.3ms", multiplier: "2.00x" },
-      { fps: 60, step: 4, frameTime: "16.6ms", multiplier: "1.00x" },
-      { fps: 90, step: 6, frameTime: "11.1ms", multiplier: "0.67x" },
-      { fps: 120, step: 8, frameTime: "8.3ms", multiplier: "0.50x" },
+      { fps: 30, frameTime: "33.3ms" },
+      { fps: 60, frameTime: "16.7ms" },
+      { fps: 90, frameTime: "11.1ms" },
+      { fps: 120, frameTime: "8.3ms" },
     ];
 
   const assetQualities: ReadonlyArray<{
@@ -129,7 +127,7 @@ export const GraphicsQualitySection = ({
                 selected={activeFps === item.fps}
                 onSelect={() => setDisplaySettings({ targetFps: item.fps })}
                 title={`${item.fps} FPS`}
-                description={`${item.frameTime} • ${item.multiplier} dt`}
+                description={`${item.frameTime} · 60 Hz`}
               />
             ))}
           </div>
