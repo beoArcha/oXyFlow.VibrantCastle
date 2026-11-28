@@ -210,6 +210,9 @@ export class ParallaxSystem implements IParallaxSystem {
   private lastTargetKind: ParallaxZoneKind | null = null;
   private lastTargetWeight = 0;
   private currentBoxHeight = 1200;
+  private unsubscribeQuality: (() => void) | null = null;
+  private unsubscribeRelease: (() => void) | null = null;
+  private disposed = false;
 
   private readonly tierBuckets: Record<BackgroundLayerTier, ParallaxLayerSchema[]> = {
     far: [],
@@ -234,9 +237,10 @@ export class ParallaxSystem implements IParallaxSystem {
     this.loadQueue = deps.loadQueue ?? defaultParallaxLoadQueue;
     this.useExplicitLoadQueue = Boolean(deps.loadQueue);
     this.parallaxQuality = deps.parallaxQuality ?? this.registry.getParallaxQuality?.() ?? "high";
-    this.registry.subscribeQuality?.((quality) => {
-      this.setParallaxQuality(quality);
-    });
+    this.unsubscribeQuality =
+      this.registry.subscribeQuality?.((quality) => {
+        this.setParallaxQuality(quality);
+      }) ?? null;
     this.now = deps.now ?? defaultNow;
     this.zoneCrossfadeDurationMs =
       deps.zoneCrossfadeDurationMs !== undefined
@@ -250,9 +254,10 @@ export class ParallaxSystem implements IParallaxSystem {
       factory: deps.surfaceFactory,
       maxCreationsPerFrame: deps.maxSurfaceCreationsPerFrame,
     });
-    this.loadQueue.subscribeRelease?.((texture) => {
-      this.surfaceCache.evict(texture);
-    });
+    this.unsubscribeRelease =
+      this.loadQueue.subscribeRelease?.((texture) => {
+        this.surfaceCache.evict(texture);
+      }) ?? null;
     this.backdropRenderer = new ParallaxBackdropRenderer(
       (layer) => this.getImage(layer),
       this.atmosphericRenderer,
@@ -281,6 +286,27 @@ export class ParallaxSystem implements IParallaxSystem {
 
   public getActiveZoneAlpha(): number {
     return this.activeZoneAlpha;
+  }
+
+  /**
+   * Detaches from the shared registry and load queue and releases the surfaces and
+   * caches this instance owns. Shared singletons (default atmospheric and placeholder
+   * renderers, global load queue) are left untouched. Idempotent.
+   */
+  public dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.unsubscribeQuality?.();
+    this.unsubscribeQuality = null;
+    this.unsubscribeRelease?.();
+    this.unsubscribeRelease = null;
+    this.backdropRenderer.clearCaches();
+    this.surfaceCache.clear();
+    this.pendingVariantUrls.clear();
+    this.zoneStateLocation = null;
+    this.zoneStateLayers = null;
+    this.cachedClosestLayer = null;
+    this.resetZoneCrossfadeState();
   }
 
   public clearCaches(): void {

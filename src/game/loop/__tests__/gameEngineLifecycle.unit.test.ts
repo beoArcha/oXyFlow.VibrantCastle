@@ -176,6 +176,72 @@ describe("GameEngine Lifecycle, Transitions & State Management", () => {
       expect(engine.settings.isTwoPlayer).toBe(false);
     });
 
+    it("disposes the previous renderer when a canvas is re-attached", () => {
+      // Arrange
+      const first = createMockCanvas(1280, 720).canvas;
+      const second = createMockCanvas(1280, 720).canvas;
+      engine.attachCanvas(first);
+      const previous = engine.getRenderer();
+      expect(previous).not.toBeNull();
+      let disposeCalls = 0;
+      const originalDispose = previous!.dispose.bind(previous);
+      previous!.dispose = () => {
+        disposeCalls++;
+        originalDispose();
+      };
+
+      // Act
+      engine.attachCanvas(second);
+
+      // Assert
+      expect(disposeCalls).toBe(1);
+      expect(engine.getRenderer()).not.toBe(previous);
+    });
+
+    it("does not replace the renderer when the new one fails to construct", () => {
+      // Arrange
+      const first = createMockCanvas(1280, 720).canvas;
+      engine.attachCanvas(first);
+      const previous = engine.getRenderer();
+      let disposeCalls = 0;
+      const originalDispose = previous!.dispose.bind(previous);
+      previous!.dispose = () => {
+        disposeCalls++;
+        originalDispose();
+      };
+      const brokenCanvas = {} as HTMLCanvasElement;
+
+      // Act
+      expect(() => engine.attachCanvas(brokenCanvas)).toThrow();
+
+      // Assert
+      expect(engine.getRenderer()).toBe(previous);
+      expect(disposeCalls).toBe(0);
+    });
+
+    it("dispose() stops the loop and disposes the current renderer once; a second call is a no-op", () => {
+      // Arrange
+      const { canvas } = createMockCanvas(1280, 720);
+      engine.attachCanvas(canvas);
+      engine.start();
+      const renderer = engine.getRenderer();
+      let disposeCalls = 0;
+      const originalDispose = renderer!.dispose.bind(renderer);
+      renderer!.dispose = () => {
+        disposeCalls++;
+        originalDispose();
+      };
+
+      // Act
+      engine.dispose();
+      engine.dispose();
+
+      // Assert
+      expect(disposeCalls).toBe(1);
+      expect(engine.getRenderer()).toBeNull();
+      expect(engine.isRunning).toBe(false);
+    });
+
     it("attaches canvas renderer and configures hardware acceleration", () => {
       const { canvas } = createMockCanvas(1280, 720);
       engine.attachCanvas(canvas);

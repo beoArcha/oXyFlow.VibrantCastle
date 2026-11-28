@@ -183,7 +183,7 @@ export class GameEngine implements IEngineSubsystemHost {
 
   public attachCanvas(canvas: HTMLCanvasElement): void {
     const isGpu = this.settings.display.hardwareAcceleration !== false;
-    this.renderer = new GameRenderer(
+    const next = new GameRenderer(
       canvas,
       {
         actorRenderer: new ActorRenderer(undefined, this.spriteSources),
@@ -192,6 +192,21 @@ export class GameEngine implements IEngineSubsystemHost {
       },
       { hardwareAcceleration: isGpu }
     );
+    const previous = this.renderer;
+    this.renderer = next;
+    previous?.dispose();
+  }
+
+  /**
+   * Stops the loop and releases the renderer's parallax listeners and caches.
+   * Called on canvas unmount. Idempotent: once the renderer is released, further calls
+   * only stop the (already stopped) loop.
+   */
+  public dispose(): void {
+    this.stop();
+    const renderer = this.renderer;
+    this.renderer = null;
+    renderer?.dispose();
   }
 
   public setCanvasDimensions(width: number, height: number, dpr: number, filterMode: ScalingFilterMode = "pixel"): void {

@@ -96,6 +96,14 @@ export class GameRenderer {
     }
   }
 
+  /**
+   * Releases listeners and caches held by the parallax pipeline. Call before discarding
+   * this renderer (for example when its canvas is replaced). Idempotent.
+   */
+  public dispose(): void {
+    this.parallaxSystem.dispose?.();
+  }
+
   public setParallaxQuality(quality: ResolvedParallaxQuality): void {
     this.parallaxSystem.setParallaxQuality?.(quality);
   }

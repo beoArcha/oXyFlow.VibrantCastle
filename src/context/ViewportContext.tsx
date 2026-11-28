@@ -15,7 +15,7 @@ export function attachViewportCanvas(
   engine.attachCanvas(canvas);
   engine.start();
   return () => {
-    engine.stop();
+    engine.dispose();
   };
 }
 
