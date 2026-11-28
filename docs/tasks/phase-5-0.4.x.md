@@ -517,7 +517,7 @@ Follow-up cards created from [`docs/design/gate-phase4-review.md`](../design/gat
 - **How (AI):** route `createDefaultParallaxSystem` preload and fallback loads through `defaultParallaxLoadQueue` (or inject managed eviction for any remaining loader entries) and verify zero stale parallax entries remain in `assetLoader` after `unloadLocation`.
 
 ### VC-205 · Pin CI actions to SHAs, tighten artifact error handling, and run ESLint in `lint`
-- **Phase:** 5 · **Type:** ci · **Class:** small · **Status:** todo
+- **Phase:** 5 · **Type:** ci · **Class:** small · **Status:** partial (2026-11-28; ESLint step deferred: `typescript-eslint` 8.x rejects the TypeScript 7.0 toolchain in `package.json`, so `eslint .` cannot run yet; `lint:eslint` added, `lint` unchanged)
 - **Goal:** make CI builds reproducible and ensure ESLint rules (`eslint.config.js`) actually execute in `bun run lint` and PR checks.
 - **Description:** Workflows (`ci-pr.yml`, `ci-main.yml`, `deploy-pages.yml`, `release-promote.yml`) and `.github/actions/setup-bun-cached/action.yml:8` use mutable tags (`@v4`, `@v2`, `@v5`, `@v3`) and `bun-version: latest`; `ci-pr.yml:94-105` and `ci-main.yml:97-108` set `continue-on-error: true` on coverage artifact downloads; `package.json:15` maps `"lint": "tsc --noEmit"` without running ESLint; `ci-main.yml` and `release-promote.yml:85-106` repeat the full suite.
 - **How (AI):** pin all third-party workflow actions to full commit SHAs and pin a default Bun version, remove `continue-on-error: true` on `download-artifact`, wire ESLint cleanly alongside `tsc --noEmit`, and trim redundant sequential re-runs if artifact/SHA checks allow.

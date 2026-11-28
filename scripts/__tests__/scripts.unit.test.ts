@@ -143,7 +143,26 @@ describe("CI & Distribution Scripts", () => {
       const deployYaml = readFileSync(join(ROOT_DIR, ".github/workflows/deploy-pages.yml"), "utf8");
       expect(deployYaml).not.toMatch(/^on:\n  push:/m);
       expect(deployYaml).toContain("workflow_call:");
-      expect(deployYaml).toContain("actions/deploy-pages@v4");
+      expect(deployYaml).toMatch(/actions\/deploy-pages@[0-9a-f]{40} # v4\.\d+\.\d+/);
+    });
+
+    it("pins every third-party action to a full commit SHA", () => {
+      const files = [
+        ".github/actions/setup-bun-cached/action.yml",
+        ".github/workflows/ci-pr.yml",
+        ".github/workflows/ci-main.yml",
+        ".github/workflows/deploy-pages.yml",
+        ".github/workflows/release-promote.yml",
+      ];
+
+      for (const rel of files) {
+        const yaml = readFileSync(join(ROOT_DIR, rel), "utf8");
+        const usesLines = yaml.split(/\r?\n/).filter((line) => /^\s*(- )?uses:/.test(line));
+        const thirdParty = usesLines.filter((line) => !line.includes("uses: ./"));
+        for (const line of thirdParty) {
+          expect(line).toMatch(/uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+        }
+      }
     });
   });
 });
